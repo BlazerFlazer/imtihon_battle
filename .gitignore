@@ -24,3 +24,9 @@ coverage/
 
 # local Claude settings
 .claude/settings.local.json
+
+# local database
+.local-db/
+
+# generated Prisma client
+lib/db/generated/

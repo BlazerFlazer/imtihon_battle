@@ -63,3 +63,12 @@ export const DEFAULT_LOCALE: Locale = 'uz';
 // ── Author / feedback ──────────────────────────────────────────────────
 export const AUTHOR_TELEGRAM_USERNAME = 'policecoding';
 export const AUTHOR_TELEGRAM_URL = `https://t.me/${AUTHOR_TELEGRAM_USERNAME}`;
+
+// ── XP and levels ──────────────────────────────────────────────────────
+export const XP_PRACTICE_CORRECT = 10;
+export const XP_PRACTICE_WRONG = 2;
+/** Battle XP = points / BATTLE_POINTS_PER_XP, plus a podium bonus. */
+export const BATTLE_POINTS_PER_XP = 50;
+export const BATTLE_PODIUM_XP_BONUS = [50, 30, 20] as const;
+/** Total XP needed to reach level n is LEVEL_XP_STEP * n * (n - 1) / 2: 100, 300, 600, 1000… */
+export const LEVEL_XP_STEP = 100;
