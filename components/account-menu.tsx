@@ -1,0 +1,105 @@
+'use client';
+
+import { ChevronDown, LogOut, MessageCircle, Moon, Sun } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useTheme } from 'next-themes';
+import { DropdownMenu } from 'radix-ui';
+import { useState } from 'react';
+import { toast } from 'sonner';
+import { Avatar } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { apiFetch, ApiRequestError } from '@/lib/client/api';
+import { AUTHOR_TELEGRAM_URL } from '@/lib/shared/constants';
+import type { SessionUser } from '@/lib/shared/auth';
+import { cn } from '@/lib/utils';
+
+const itemClass = cn(
+  'flex min-h-11 cursor-pointer items-center gap-3 rounded-field px-3 text-sm font-semibold outline-none select-none',
+  'data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-muted [&_svg]:size-4 [&_svg]:text-muted-foreground',
+);
+
+export function AccountMenu({ user }: { user: SessionUser }) {
+  const router = useRouter();
+  const { resolvedTheme, setTheme } = useTheme();
+  const [signingOut, setSigningOut] = useState(false);
+  const fullName = [user.firstName, user.lastName].filter(Boolean).join(' ');
+
+  async function signOut() {
+    setSigningOut(true);
+    try {
+      await apiFetch('/api/auth/logout', { method: 'POST' });
+      router.replace('/');
+      router.refresh();
+    } catch (error) {
+      toast.error(error instanceof ApiRequestError ? error.message : 'Chiqib boʻlmadi.');
+      setSigningOut(false);
+    }
+  }
+
+  return (
+    <DropdownMenu.Root>
+      <DropdownMenu.Trigger
+        className={cn(
+          'flex h-11 cursor-pointer items-center gap-2 rounded-button py-1 pr-2 pl-1 transition-colors duration-150',
+          'hover:bg-muted focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-solid data-[state=open]:bg-muted',
+        )}
+        aria-label={`Hisob menyusi: ${fullName}`}
+      >
+        <Avatar name={fullName} src={user.photoUrl} size="sm" pro={user.isPro} />
+        <span className="hidden max-w-32 truncate text-sm font-bold sm:block">
+          {user.firstName}
+        </span>
+        <ChevronDown className="size-4 text-muted-foreground" aria-hidden="true" />
+      </DropdownMenu.Trigger>
+
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content
+          align="end"
+          sideOffset={8}
+          className="z-50 w-64 origin-(--radix-dropdown-menu-content-transform-origin) rounded-card border border-border bg-card p-2 text-card-foreground shadow-(--elev-lg) data-[state=open]:animate-pop-in"
+        >
+          <div className="flex items-center gap-3 px-3 py-2.5">
+            <Avatar name={fullName} src={user.photoUrl} size="md" pro={user.isPro} />
+            <div className="min-w-0">
+              <p className="truncate text-sm font-extrabold">{fullName}</p>
+              <p className="truncate text-xs text-muted-foreground">
+                {user.username ? `@${user.username}` : `Daraja ${user.level}`}
+              </p>
+            </div>
+            {user.isPro ? (
+              <Badge variant="pro" className="ml-auto">
+                PRO
+              </Badge>
+            ) : null}
+          </div>
+          <DropdownMenu.Separator className="my-1 h-px bg-border" />
+          <DropdownMenu.Item
+            className={itemClass}
+            onSelect={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
+          >
+            {resolvedTheme === 'dark' ? <Sun /> : <Moon />}
+            {resolvedTheme === 'dark' ? 'Yorugʻ mavzu' : 'Tungi mavzu'}
+          </DropdownMenu.Item>
+          <DropdownMenu.Item asChild className={itemClass}>
+            <a href={AUTHOR_TELEGRAM_URL} target="_blank" rel="noopener noreferrer">
+              <MessageCircle />
+              Fikr bildirish
+            </a>
+          </DropdownMenu.Item>
+          <DropdownMenu.Separator className="my-1 h-px bg-border" />
+          <DropdownMenu.Item
+            className={cn(itemClass, 'text-error-ink [&_svg]:text-error-ink')}
+            disabled={signingOut}
+            onSelect={(event) => {
+              event.preventDefault();
+              void signOut();
+            }}
+          >
+            <LogOut />
+            {signingOut ? 'Chiqilmoqda…' : 'Chiqish'}
+          </DropdownMenu.Item>
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Root>
+  );
+}

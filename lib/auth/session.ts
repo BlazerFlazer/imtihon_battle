@@ -1,0 +1,79 @@
+import 'server-only';
+import { cookies } from 'next/headers';
+import { after, type NextRequest, type NextResponse } from 'next/server';
+import { cache } from 'react';
+import { db, type User } from '@/lib/db';
+import { ApiError, forbidden, unauthorized } from '@/lib/api/errors';
+import { SESSION_COOKIE, sessionCookieOptions } from './cookies';
+import {
+  signSession,
+  verifySession,
+  WEB_SESSION_MAX_AGE_SECONDS,
+  type SessionClaims,
+} from './tokens';
+
+const LAST_SEEN_THROTTLE_MS = 60_000;
+
+/** Mini App requests carry `Authorization: Bearer <jwt>`; website requests carry the session cookie. */
+export async function getRequestSession(request: NextRequest): Promise<SessionClaims | null> {
+  const authorization = request.headers.get('authorization');
+  if (authorization?.startsWith('Bearer ')) {
+    return verifySession(authorization.slice('Bearer '.length).trim(), 'tma');
+  }
+  const cookie = request.cookies.get(SESSION_COOKIE)?.value;
+  return cookie ? verifySession(cookie, 'web') : null;
+}
+
+async function loadActiveUser(claims: SessionClaims | null): Promise<User | null> {
+  if (!claims) return null;
+  const user = await db.user.findUnique({ where: { id: claims.userId } });
+  if (!user) return null;
+  if (user.isBanned) throw new ApiError(403, 'BANNED');
+
+  const lastSeen = user.lastSeenAt?.getTime() ?? 0;
+  if (Date.now() - lastSeen > LAST_SEEN_THROTTLE_MS) {
+    // After the response is sent, so presence tracking never slows a request down.
+    after(() => db.user.update({ where: { id: user.id }, data: { lastSeenAt: new Date() } }));
+  }
+  return user;
+}
+
+/**
+ * The signed-in user for API routes. The role always comes from the database, never from
+ * the token, so demoting or banning someone takes effect on their next request.
+ */
+export async function requireUser(request: NextRequest): Promise<User> {
+  const user = await loadActiveUser(await getRequestSession(request));
+  if (!user) throw unauthorized();
+  return user;
+}
+
+export async function requireAdmin(request: NextRequest): Promise<User> {
+  const user = await requireUser(request);
+  if (user.role !== 'ADMIN') throw forbidden();
+  return user;
+}
+
+/** Signed-in website user for Server Components (null when signed out or banned). Cached per request. */
+export const getCurrentUser = cache(async (): Promise<User | null> => {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  if (!token) return null;
+  try {
+    return await loadActiveUser(await verifySession(token, 'web'));
+  } catch (error) {
+    if (error instanceof ApiError) return null;
+    throw error;
+  }
+});
+
+export async function setWebSession(
+  response: NextResponse,
+  user: Pick<User, 'id' | 'role'>,
+): Promise<void> {
+  const { token } = await signSession({ userId: user.id, role: user.role, kind: 'web' });
+  response.cookies.set(SESSION_COOKIE, token, sessionCookieOptions(WEB_SESSION_MAX_AGE_SECONDS));
+}
+
+export function clearWebSession(response: NextResponse): void {
+  response.cookies.set(SESSION_COOKIE, '', sessionCookieOptions(0));
+}

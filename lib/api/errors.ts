@@ -1,0 +1,30 @@
+import type { ApiErrorCode } from '@/lib/shared/auth';
+
+// Default (Uzbek) messages; clients may translate by `code`.
+const defaultMessages: Record<ApiErrorCode, string> = {
+  BAD_REQUEST: 'Soʻrov notoʻgʻri tuzilgan.',
+  UNAUTHORIZED: 'Avval tizimga kiring.',
+  FORBIDDEN: 'Bu amal uchun ruxsat yoʻq.',
+  BANNED: 'Hisobingiz bloklangan. Savollar boʻlsa, @policecoding ga yozing.',
+  NOT_FOUND: 'Topilmadi.',
+  TELEGRAM_AUTH_INVALID: 'Telegram maʼlumotlari tasdiqlanmadi. Qaytadan kirib koʻring.',
+  TELEGRAM_AUTH_EXPIRED: 'Kirish havolasi eskirgan. Qaytadan kiring.',
+  RATE_LIMITED: 'Juda koʻp urinish. Birozdan soʻng qayta urinib koʻring.',
+  SERVER_MISCONFIGURED: 'Server sozlanmagan. Administratorga xabar bering.',
+  INTERNAL: 'Kutilmagan xatolik. Birozdan soʻng qayta urinib koʻring.',
+};
+
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: ApiErrorCode,
+    message?: string,
+    readonly headers?: Record<string, string>,
+  ) {
+    super(message ?? defaultMessages[code]);
+    this.name = 'ApiError';
+  }
+}
+
+export const unauthorized = () => new ApiError(401, 'UNAUTHORIZED');
+export const forbidden = () => new ApiError(403, 'FORBIDDEN');

@@ -31,3 +31,25 @@ if (process.env.NODE_ENV !== 'production') globalForDb.prisma = db;
 export { Prisma } from './generated/client';
 export * from './generated/enums';
 export type * from './generated/models';
+export type {
+  Answer,
+  Badge,
+  Battle,
+  BattleAnswer,
+  BattlePlayer,
+  DailyQuestion,
+  DailyUsage,
+  Exam,
+  Friendship,
+  PaymentRequest,
+  Question,
+  QuestionReport,
+  RateLimitHit,
+  Subject,
+  TestAttempt,
+  Topic,
+  TopicStat,
+  User,
+  UserBadge,
+  WeeklyXp,
+} from './generated/client';

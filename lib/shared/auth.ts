@@ -1,0 +1,50 @@
+import type { Locale } from './constants';
+
+export type Role = 'STUDENT' | 'ADMIN';
+
+/** What the client may know about the signed-in user. Never includes secrets or answer data. */
+export interface SessionUser {
+  id: string;
+  /** Telegram ids exceed 2^53 in theory, so they travel as strings. */
+  telegramId: string;
+  firstName: string;
+  lastName: string | null;
+  username: string | null;
+  photoUrl: string | null;
+  language: Locale;
+  role: Role;
+  isPro: boolean;
+  proUntil: string | null;
+  xp: number;
+  level: number;
+  streak: number;
+}
+
+/** Machine-readable error codes returned by the API as `{ error: { code, message } }`. */
+export const API_ERROR_CODES = [
+  'BAD_REQUEST',
+  'UNAUTHORIZED',
+  'FORBIDDEN',
+  'BANNED',
+  'NOT_FOUND',
+  'TELEGRAM_AUTH_INVALID',
+  'TELEGRAM_AUTH_EXPIRED',
+  'RATE_LIMITED',
+  'SERVER_MISCONFIGURED',
+  'INTERNAL',
+] as const;
+export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
+
+export interface ApiErrorBody {
+  error: { code: ApiErrorCode; message: string };
+}
+
+/**
+ * Where to go after login. Only same-site paths are allowed, so `?next=` can't become an open redirect.
+ */
+export function safeNextPath(next: string | null | undefined, fallback = '/'): string {
+  if (!next || !next.startsWith('/') || next.startsWith('//') || next.startsWith('/\\'))
+    return fallback;
+  if (next.startsWith('/login') || next.startsWith('/api/')) return fallback;
+  return next;
+}

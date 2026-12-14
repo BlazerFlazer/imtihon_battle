@@ -4,3 +4,4 @@ export * from './localized';
 export * from './pricing';
 export * from './schemas';
 export * from './progression';
+export * from './auth';
