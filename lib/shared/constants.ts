@@ -1,0 +1,65 @@
+/**
+ * Product rules shared by the server and both clients. Every limit and price lives here;
+ * the server is the only place that enforces them.
+ */
+
+export const APP_NAME = 'Imtihon Battle';
+
+/** Daily limits reset at 00:00 in this zone. */
+export const APP_TIMEZONE = 'Asia/Tashkent';
+
+// ── Practice ───────────────────────────────────────────────────────────
+export const TEST_QUESTION_COUNT = 10;
+export const ANSWER_OPTION_COUNT = 4;
+export const ANSWER_LETTERS = ['A', 'B', 'C', 'D'] as const;
+
+// ── Freemium ───────────────────────────────────────────────────────────
+export const FREE_DAILY_QUESTION_LIMIT = 15;
+
+/**
+ * Ranking fairness: practice answers earn ranking XP only for the first N questions of the
+ * day, for everyone. PRO users can practise without limit, but it does not buy a higher place.
+ * Battles are not capped.
+ */
+export const RANKED_PRACTICE_QUESTIONS_PER_DAY = FREE_DAILY_QUESTION_LIMIT;
+
+// ── PRO ────────────────────────────────────────────────────────────────
+/** One billing month = 30 days of PRO. */
+export const PRO_DAYS_PER_MONTH = 30;
+
+export const PRO_PLANS = [
+  { id: 'pro_1m', months: 1, priceUzs: 35_000 },
+  { id: 'pro_3m', months: 3, priceUzs: 75_000 },
+  { id: 'pro_12m', months: 12, priceUzs: 180_000 },
+] as const;
+
+export type ProPlan = (typeof PRO_PLANS)[number];
+export type ProPlanId = ProPlan['id'];
+
+export const PRO_PLAN_IDS = PRO_PLANS.map((plan) => plan.id) as [ProPlanId, ...ProPlanId[]];
+
+export const DEFAULT_PRO_PLAN_ID: ProPlanId = 'pro_3m';
+
+// ── Mistakes review ("Работа над ошибками") ────────────────────────────
+export const WEAK_TOPIC_ACCURACY_THRESHOLD = 0.7;
+export const WEAK_TOPIC_MIN_ANSWERS = 5;
+
+// ── Live battles ───────────────────────────────────────────────────────
+export const BATTLE_CODE_LENGTH = 6;
+export const BATTLE_QUESTION_TIME_MS = 15_000;
+export const BATTLE_MIN_QUESTIONS = 5;
+export const BATTLE_MAX_QUESTIONS = 20;
+export const BATTLE_DEFAULT_QUESTIONS = 10;
+export const BATTLE_MAX_PLAYERS = 100;
+/** Points for a correct answer, plus up to the same amount again for speed. */
+export const BATTLE_BASE_POINTS = 500;
+export const BATTLE_MAX_SPEED_BONUS = 500;
+
+// ── Locales ────────────────────────────────────────────────────────────
+export const LOCALES = ['uz', 'ru', 'en'] as const;
+export type Locale = (typeof LOCALES)[number];
+export const DEFAULT_LOCALE: Locale = 'uz';
+
+// ── Author / feedback ──────────────────────────────────────────────────
+export const AUTHOR_TELEGRAM_USERNAME = 'policecoding';
+export const AUTHOR_TELEGRAM_URL = `https://t.me/${AUTHOR_TELEGRAM_USERNAME}`;

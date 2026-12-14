@@ -1,0 +1,304 @@
+@import 'tailwindcss';
+
+/* Dark mode is class-based (next-themes); the Mini App maps Telegram themeParams onto the same tokens. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ───────────────────────────── Tokens: light ───────────────────────────── */
+:root {
+  --background: #f7f7fb;
+  --foreground: #15151f;
+  --card: #ffffff;
+  --card-foreground: #15151f;
+  --muted: #eeeef5;
+  --muted-foreground: #5d5e75;
+  --border: #e3e3ed;
+  --border-strong: #d0d0de;
+  --input: #d8d8e5;
+  --ring: #6d5ef5;
+
+  --primary: #6d5ef5;
+  --primary-2: #9b6bff;
+  --primary-edge: #4e3fd4;
+  --primary-foreground: #ffffff;
+  --primary-soft: #eeebff;
+  --primary-soft-edge: #d6cfff;
+  --primary-ink: #4a3bd1;
+
+  --success: #16c784;
+  --success-edge: #0d9f67;
+  --success-foreground: #04281a;
+  --success-soft: #e2f8ee;
+  --success-ink: #087a4e;
+
+  --error: #ff5a5f;
+  /* Filled destructive surfaces use a deeper coral so white text keeps AA contrast. */
+  --error-strong: #d9363c;
+  --error-edge: #a9242a;
+  --error-foreground: #ffffff;
+  --error-soft: #ffeaeb;
+  --error-ink: #c02a30;
+
+  --warning: #ffb020;
+  --warning-edge: #d48a00;
+  --warning-foreground: #2e1f00;
+  --warning-soft: #fff3d9;
+  --warning-ink: #8a5a00;
+
+  --pro-from: #f7b733;
+  --pro-to: #fc4a1a;
+  --pro-edge: #c9380f;
+  --pro-foreground: #2a1200;
+
+  /* Elevation: soft layered shadows in light, glow in dark. */
+  --elev-sm: 0 1px 2px rgb(20 20 43 / 0.05), 0 1px 1px rgb(20 20 43 / 0.03);
+  --elev-md:
+    0 1px 2px rgb(20 20 43 / 0.04), 0 4px 12px -2px rgb(20 20 43 / 0.06),
+    0 12px 32px -12px rgb(20 20 43 / 0.1);
+  --elev-lg:
+    0 2px 4px rgb(20 20 43 / 0.04), 0 12px 24px -6px rgb(20 20 43 / 0.08),
+    0 32px 64px -24px rgb(20 20 43 / 0.16);
+  --elev-primary: 0 10px 24px -10px rgb(109 94 245 / 0.6);
+  --elev-primary-hover: 0 14px 32px -10px rgb(109 94 245 / 0.75);
+  --elev-pro: 0 10px 24px -10px rgb(252 74 26 / 0.5);
+  --elev-pro-hover: 0 14px 32px -10px rgb(252 74 26 / 0.65);
+  --elev-flat: 0 0 0 0 transparent;
+}
+
+/* ───────────────────────────── Tokens: dark ────────────────────────────── */
+.dark {
+  --background: #0b0b12;
+  --foreground: #ececf4;
+  --card: #14141f;
+  --card-foreground: #ececf4;
+  --muted: #1c1c2b;
+  --muted-foreground: #9c9db8;
+  --border: #262638;
+  --border-strong: #34344b;
+  --input: #2f2f45;
+  --ring: #a196ff;
+
+  --primary-soft: #221e45;
+  --primary-soft-edge: #15122e;
+  --primary-ink: #bab1ff;
+
+  --success-soft: #0e2a1f;
+  --success-ink: #52e0a7;
+
+  --error-soft: #34151a;
+  --error-ink: #ff8f93;
+
+  --warning-soft: #2f2410;
+  --warning-ink: #ffc95c;
+
+  --elev-sm: 0 0 0 1px rgb(255 255 255 / 0.03);
+  --elev-md: 0 0 0 1px rgb(255 255 255 / 0.04), 0 8px 32px -16px rgb(109 94 245 / 0.35);
+  --elev-lg: 0 0 0 1px rgb(255 255 255 / 0.05), 0 16px 56px -20px rgb(109 94 245 / 0.5);
+  --elev-primary: 0 0 24px -4px rgb(124 104 255 / 0.55);
+  --elev-primary-hover: 0 0 32px -2px rgb(124 104 255 / 0.75);
+  --elev-pro: 0 0 24px -4px rgb(252 120 40 / 0.45);
+  --elev-pro-hover: 0 0 32px -2px rgb(252 120 40 / 0.65);
+
+  color-scheme: dark;
+}
+
+/* ───────────────────────────── Tailwind theme ──────────────────────────── */
+@theme inline {
+  --font-sans:
+    var(--font-inter), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-primary: var(--primary);
+  --color-primary-2: var(--primary-2);
+  --color-primary-edge: var(--primary-edge);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-edge: var(--primary-soft-edge);
+  --color-primary-ink: var(--primary-ink);
+
+  --color-success: var(--success);
+  --color-success-edge: var(--success-edge);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-soft: var(--success-soft);
+  --color-success-ink: var(--success-ink);
+
+  --color-error: var(--error);
+  --color-error-strong: var(--error-strong);
+  --color-error-edge: var(--error-edge);
+  --color-error-foreground: var(--error-foreground);
+  --color-error-soft: var(--error-soft);
+  --color-error-ink: var(--error-ink);
+
+  --color-warning: var(--warning);
+  --color-warning-edge: var(--warning-edge);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-ink: var(--warning-ink);
+
+  --color-pro-from: var(--pro-from);
+  --color-pro-to: var(--pro-to);
+  --color-pro-edge: var(--pro-edge);
+  --color-pro-foreground: var(--pro-foreground);
+
+  --shadow-sm: var(--elev-sm);
+  --shadow-md: var(--elev-md);
+  --shadow-lg: var(--elev-lg);
+}
+
+@theme {
+  /* Type scale: 12 / 14 / 16 / 20 / 24 / 32 / 48 — nothing else. */
+  --text-*: initial;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.75rem;
+  --text-lg--letter-spacing: -0.01em;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 2rem;
+  --text-xl--letter-spacing: -0.015em;
+  --text-2xl: 2rem;
+  --text-2xl--line-height: 2.5rem;
+  --text-2xl--letter-spacing: -0.025em;
+  --text-3xl: 3rem;
+  --text-3xl--line-height: 3.25rem;
+  --text-3xl--letter-spacing: -0.035em;
+
+  /* Radii: fields 12, buttons 16, cards 24. */
+  --radius-field: 12px;
+  --radius-button: 16px;
+  --radius-card: 24px;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-shine: shine 4.5s ease-in-out infinite;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-overlay-in: overlay-in 180ms ease-out;
+  --animate-overlay-out: overlay-out 150ms ease-in;
+  --animate-dialog-in: dialog-in 200ms var(--ease-out-soft);
+  --animate-dialog-out: dialog-out 150ms ease-in;
+  --animate-pop-in: pop-in 160ms var(--ease-out-soft);
+
+  @keyframes shine {
+    0%,
+    70% {
+      transform: translateX(-120%) skewX(-20deg);
+    }
+    100% {
+      transform: translateX(340%) skewX(-20deg);
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+  @keyframes overlay-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes overlay-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.96);
+    }
+  }
+  @keyframes dialog-out {
+    to {
+      opacity: 0;
+      transform: translateY(4px) scale(0.97);
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+}
+
+/* ───────────────────────────── Utilities ───────────────────────────────── */
+@utility bg-gradient-primary {
+  background-image: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
+}
+
+@utility bg-gradient-pro {
+  background-image: linear-gradient(135deg, var(--pro-from) 0%, var(--pro-to) 100%);
+}
+
+@utility text-gradient-primary {
+  background-image: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
+  background-clip: text;
+  color: transparent;
+}
+
+/* Hides scrollbars on horizontally scrolling rails while keeping them scrollable. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ───────────────────────────── Base ────────────────────────────────────── */
+@layer base {
+  *,
+  ::after,
+  ::before {
+    border-color: var(--border);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    /* Inter: single-storey a and open digits read friendlier at small sizes. */
+    font-feature-settings:
+      'cv11' 1,
+      'ss01' 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--primary) 25%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
