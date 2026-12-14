@@ -259,7 +259,8 @@ model Answer {
   userId        String
   questionId    String
   attemptId     String?
-  selectedIndex Int
+  /// Original (unshuffled) option index; null when the timer ran out.
+  selectedIndex Int?
   isCorrect     Boolean
   timeMs        Int?
   /// XP granted for this answer (0 once the daily ranked cap is used up for rankedXp purposes).

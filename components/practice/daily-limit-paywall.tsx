@@ -1,0 +1,94 @@
+'use client';
+
+import { Check, Crown, Hourglass } from 'lucide-react';
+import type { Route } from 'next';
+import Link from 'next/link';
+import { PRO_HREF } from '@/lib/routes';
+import { useEffect, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { FREE_DAILY_QUESTION_LIMIT } from '@/lib/shared/constants';
+import { cn } from '@/lib/utils';
+
+function formatCountdown(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  return [h, m, s].map((part) => String(part).padStart(2, '0')).join(':');
+}
+
+const perks = [
+  'Cheksiz savollar — limit yoʻq',
+  'Har bir savolga bosqichma-bosqich yechim',
+  '“Xatolar ustida ishlash” — shaxsiy test',
+] as const;
+
+/** Shown instead of an error when the free daily questions are used up. */
+export function DailyLimitPaywall({
+  resetsAt,
+  backHref,
+  onBack,
+  className,
+}: {
+  resetsAt: string;
+  backHref: Route;
+  /** Inside a dialog: close it instead of navigating to the page that is already open. */
+  onBack?: () => void;
+  className?: string;
+}) {
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    setNow(Date.now());
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  const left = now === null ? null : Date.parse(resetsAt) - now;
+
+  return (
+    <section
+      aria-labelledby="paywall-title"
+      className={cn('mx-auto flex w-full max-w-md flex-col items-center text-center', className)}
+    >
+      <span className="mb-5 grid size-20 place-items-center rounded-full bg-warning-soft text-warning-ink">
+        <Hourglass className="size-10" aria-hidden="true" />
+      </span>
+      <h2 id="paywall-title" className="text-2xl font-extrabold text-balance">
+        Bugungi {FREE_DAILY_QUESTION_LIMIT} ta bepul savol tugadi
+      </h2>
+      <p className="mt-2 text-base text-pretty text-muted-foreground">
+        Yangi savollar ochilishiga qoldi:
+      </p>
+      <p className="mt-1 font-mono text-3xl font-extrabold tabular-nums" aria-live="off">
+        {left === null ? '––:––:––' : formatCountdown(left)}
+      </p>
+
+      <div className="mt-6 w-full rounded-card border-2 border-pro-to/40 bg-card p-5 text-left shadow-(--elev-pro)">
+        <p className="flex items-center gap-2 font-extrabold">
+          <Crown className="size-5 text-pro-to" aria-hidden="true" />
+          Kutmasdan davom eting
+        </p>
+        <ul className="mt-3 flex flex-col gap-2">
+          {perks.map((perk) => (
+            <li key={perk} className="flex items-start gap-2 text-sm">
+              <Check className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
+              {perk}
+            </li>
+          ))}
+        </ul>
+        <Button asChild variant="pro" size="lg" fullWidth className="mt-5">
+          <Link href={PRO_HREF}>PRO olish</Link>
+        </Button>
+      </div>
+
+      {onBack ? (
+        <Button variant="ghost" className="mt-3" onClick={onBack}>
+          Mavzularga qaytish
+        </Button>
+      ) : (
+        <Button asChild variant="ghost" className="mt-3">
+          <Link href={backHref}>Mavzularga qaytish</Link>
+        </Button>
+      )}
+    </section>
+  );
+}

@@ -30,3 +30,9 @@ export function maskCardNumber(cardNumber: string): string {
   if (digits.length < 8) return '•••• ••••';
   return `${digits.slice(0, 4)} •••• •••• ${digits.slice(-4)}`;
 }
+
+/** Next 00:00 in Asia/Tashkent (UTC+5 all year, no daylight saving). */
+export function nextTashkentMidnight(now: Date = new Date()): Date {
+  const today = new Date(`${tashkentDateKey(now)}T00:00:00+05:00`);
+  return new Date(today.getTime() + 24 * 60 * 60 * 1000);
+}

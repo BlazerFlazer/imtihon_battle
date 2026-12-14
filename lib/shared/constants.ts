@@ -12,6 +12,10 @@ export const APP_TIMEZONE = 'Asia/Tashkent';
 export const TEST_QUESTION_COUNT = 10;
 export const ANSWER_OPTION_COUNT = 4;
 export const ANSWER_LETTERS = ['A', 'B', 'C', 'D'] as const;
+/** Optional practice timer: seconds per question before it counts as unanswered. */
+export const PRACTICE_SECONDS_PER_QUESTION = 60;
+/** An unfinished test of the same topic is resumed instead of starting over within this window. */
+export const PRACTICE_RESUME_HOURS = 24;
 
 // ── Freemium ───────────────────────────────────────────────────────────
 export const FREE_DAILY_QUESTION_LIMIT = 15;
