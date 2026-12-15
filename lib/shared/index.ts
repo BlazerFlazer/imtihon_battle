@@ -6,3 +6,6 @@ export * from './schemas';
 export * from './progression';
 export * from './auth';
 export * from './practice';
+export * from './weak-topics';
+export * from './profile';
+export * from './activity';

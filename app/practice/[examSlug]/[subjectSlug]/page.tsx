@@ -5,7 +5,7 @@ import { notFound, redirect } from 'next/navigation';
 import { accuracyTone, percent } from '@/components/practice/accuracy';
 import { DailyUsagePill } from '@/components/practice/daily-usage-pill';
 import { SubjectIcon } from '@/components/practice/subject-icon';
-import { SiteHeader } from '@/components/site-header';
+import { AppShell } from '@/components/app-shell';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { getCurrentUser } from '@/lib/auth/session';
@@ -45,9 +45,8 @@ export default async function SubjectPage({ params }: { params: Promise<Params> 
   const backHref = `/practice/${exam.slug}/${subject.slug}` as Route;
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
+    <AppShell>
+      <div className="max-w-3xl">
         <Link
           href="/practice"
           className="inline-flex min-h-11 items-center gap-1 rounded-field pr-2 text-sm font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-solid"
@@ -128,7 +127,7 @@ export default async function SubjectPage({ params }: { params: Promise<Params> 
             );
           })}
         </ul>
-      </main>
-    </div>
+      </div>
+    </AppShell>
   );
 }

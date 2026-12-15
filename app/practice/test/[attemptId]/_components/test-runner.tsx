@@ -67,7 +67,11 @@ export function TestRunner({ initial }: { initial: AttemptState }) {
   const question = finished ? null : questions[index];
   const answered = question?.answer ?? null;
   const topicHref = (
-    initial.topic ? `/practice/${initial.topic.examSlug}/${initial.topic.subjectSlug}` : '/practice'
+    initial.mode === 'MISTAKES'
+      ? '/practice/mistakes'
+      : initial.topic
+        ? `/practice/${initial.topic.examSlug}/${initial.topic.subjectSlug}`
+        : '/practice'
   ) as Route;
 
   useEffect(() => {
@@ -162,6 +166,7 @@ export function TestRunner({ initial }: { initial: AttemptState }) {
       <ResultsView
         attemptId={initial.id}
         topic={initial.topic}
+        mode={initial.mode}
         questions={questions}
         correctCount={counters.correctCount}
         xpEarned={counters.xpEarned}
@@ -206,7 +211,12 @@ export function TestRunner({ initial }: { initial: AttemptState }) {
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 pt-6 pb-48">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm font-semibold text-muted-foreground">
-            {initial.topic ? localize(initial.topic.title, locale) : 'Test'} · {index + 1}-savol
+            {initial.mode === 'MISTAKES'
+              ? 'Xatolar ustida ishlash'
+              : initial.topic
+                ? localize(initial.topic.title, locale)
+                : 'Test'}{' '}
+            · {index + 1}-savol
           </p>
           <DailyUsagePill usage={usage} />
         </div>

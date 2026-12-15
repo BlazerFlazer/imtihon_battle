@@ -36,3 +36,46 @@ export function nextTashkentMidnight(now: Date = new Date()): Date {
   const today = new Date(`${tashkentDateKey(now)}T00:00:00+05:00`);
   return new Date(today.getTime() + 24 * 60 * 60 * 1000);
 }
+
+const UZ_MONTHS = [
+  'yanvar',
+  'fevral',
+  'mart',
+  'aprel',
+  'may',
+  'iyun',
+  'iyul',
+  'avgust',
+  'sentabr',
+  'oktabr',
+  'noyabr',
+  'dekabr',
+] as const;
+
+/** "14-dekabr", with the year when it is not the current one (Asia/Tashkent). */
+export function formatDayUz(value: string | Date, now: Date = new Date()): string {
+  const key = tashkentDateKey(typeof value === 'string' ? new Date(value) : value);
+  const [year, month, day] = key.split('-').map(Number) as [number, number, number];
+  const label = `${day}-${UZ_MONTHS[month - 1] ?? ''}`;
+  return year === Number(tashkentDateKey(now).slice(0, 4)) ? label : `${year}-yil ${label}`;
+}
+
+const UZ_MONTHS_SHORT = [
+  'Yan',
+  'Fev',
+  'Mar',
+  'Apr',
+  'May',
+  'Iyn',
+  'Iyl',
+  'Avg',
+  'Sen',
+  'Okt',
+  'Noy',
+  'Dek',
+] as const;
+
+/** Short month name for chart axes: "Dek" (iyun/iyul stay distinct: "Iyn"/"Iyl"). */
+export function shortMonthUz(month: number): string {
+  return UZ_MONTHS_SHORT[month - 1] ?? '';
+}

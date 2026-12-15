@@ -126,6 +126,7 @@ type QuestionRow = Pick<
   | 'correctIndex'
   | 'shortExplanation'
   | 'fullSolution'
+  | 'topicId'
 >;
 
 const questionSelect = {
@@ -137,6 +138,7 @@ const questionSelect = {
   correctIndex: true,
   shortExplanation: true,
   fullSolution: true,
+  topicId: true,
 } as const;
 
 function revealAnswer(
@@ -223,6 +225,7 @@ export async function getAttemptState(user: User, attemptId: string): Promise<At
           examSlug: topic.subject.exam.slug,
         }
       : null,
+    mode: attempt.mode,
     timerEnabled: attempt.timerEnabled,
     secondsPerQuestion: PRACTICE_SECONDS_PER_QUESTION,
     questions,
@@ -271,7 +274,8 @@ export async function submitAnswer(
   const now = new Date();
   const dayKey = tashkentDateKey(now);
   const weekKey = tashkentWeekStartKey(now);
-  const topicId = attempt.topicId;
+  // The question's own topic: MISTAKES attempts span several topics.
+  const topicId = question.topicId;
   const totalQuestions = attempt.questionIds.length;
 
   try {
@@ -316,16 +320,14 @@ export async function submitAnswer(
       if (finished)
         await tx.testAttempt.update({ where: { id: attempt.id }, data: { finishedAt: now } });
 
-      if (topicId) {
-        await tx.$executeRaw`
-          INSERT INTO "TopicStat" ("userId", "topicId", "correct", "total", "lastWrongAt", "lastAnsweredAt")
-          VALUES (${user.id}, ${topicId}, ${isCorrect ? 1 : 0}, 1, ${isCorrect ? null : now}, ${now})
-          ON CONFLICT ("userId", "topicId") DO UPDATE SET
-            "correct" = "TopicStat"."correct" + EXCLUDED."correct",
-            "total" = "TopicStat"."total" + 1,
-            "lastWrongAt" = COALESCE(EXCLUDED."lastWrongAt", "TopicStat"."lastWrongAt"),
-            "lastAnsweredAt" = EXCLUDED."lastAnsweredAt"`;
-      }
+      await tx.$executeRaw`
+        INSERT INTO "TopicStat" ("userId", "topicId", "correct", "total", "lastWrongAt", "lastAnsweredAt")
+        VALUES (${user.id}, ${topicId}, ${isCorrect ? 1 : 0}, 1, ${isCorrect ? null : now}, ${now})
+        ON CONFLICT ("userId", "topicId") DO UPDATE SET
+          "correct" = "TopicStat"."correct" + EXCLUDED."correct",
+          "total" = "TopicStat"."total" + 1,
+          "lastWrongAt" = COALESCE(EXCLUDED."lastWrongAt", "TopicStat"."lastWrongAt"),
+          "lastAnsweredAt" = EXCLUDED."lastAnsweredAt"`;
 
       if (rankedXp > 0) {
         await tx.$executeRaw`

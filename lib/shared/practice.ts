@@ -45,8 +45,12 @@ export interface AttemptTopicInfo {
   examSlug: string;
 }
 
+export type AttemptMode = 'TOPIC' | 'MISTAKES';
+
 export interface AttemptState {
   id: string;
+  mode: AttemptMode;
+  /** Null for MISTAKES attempts, which mix several topics. */
   topic: AttemptTopicInfo | null;
   timerEnabled: boolean;
   secondsPerQuestion: number;
@@ -75,3 +79,17 @@ export interface AnswerResponse {
 
 export const REPORT_REASONS = ['WRONG_ANSWER', 'TYPO', 'UNCLEAR', 'OTHER'] as const;
 export type ReportReason = (typeof REPORT_REASONS)[number];
+
+export interface WeakTopic {
+  id: string;
+  slug: string;
+  title: LocalizedText;
+  subjectSlug: string;
+  subjectTitle: LocalizedText;
+  examSlug: string;
+  isPremium: boolean;
+  correct: number;
+  total: number;
+  /** ISO time of the latest wrong answer. */
+  lastWrongAt: string | null;
+}

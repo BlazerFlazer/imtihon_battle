@@ -10,9 +10,10 @@ const defaultMessages: Record<ApiErrorCode, string> = {
   TELEGRAM_AUTH_INVALID: 'Telegram maʼlumotlari tasdiqlanmadi. Qaytadan kirib koʻring.',
   TELEGRAM_AUTH_EXPIRED: 'Kirish havolasi eskirgan. Qaytadan kiring.',
   RATE_LIMITED: 'Juda koʻp urinish. Birozdan soʻng qayta urinib koʻring.',
-  PRO_REQUIRED: 'Bu mavzu faqat PRO obunachilari uchun.',
+  PRO_REQUIRED: 'Bu imkoniyat faqat PRO obunachilari uchun.',
   DAILY_LIMIT: 'Bugungi bepul savollar tugadi.',
   ATTEMPT_FINISHED: 'Bu test allaqachon yakunlangan.',
+  NO_WEAK_TOPICS: 'Hozircha zaif mavzular yoʻq. Avval bir nechta test yeching.',
   SERVER_MISCONFIGURED: 'Server sozlanmagan. Administratorga xabar bering.',
   INTERNAL: 'Kutilmagan xatolik. Birozdan soʻng qayta urinib koʻring.',
 };

@@ -24,6 +24,7 @@ import { useApiFetch } from '@/lib/client/api-context';
 import { ANSWER_LETTERS, type Locale } from '@/lib/shared/constants';
 import { localize } from '@/lib/shared/localized';
 import type {
+  AttemptMode,
   AttemptTopicInfo,
   PracticeQuestion,
   StartAttemptResponse,
@@ -50,6 +51,7 @@ function verdict(ratio: number): { Icon: LucideIcon; tone: string; title: string
 
 export function ResultsView({
   topic,
+  mode,
   questions,
   correctCount,
   xpEarned,
@@ -58,6 +60,7 @@ export function ResultsView({
 }: {
   attemptId: string;
   topic: AttemptTopicInfo | null;
+  mode: AttemptMode;
   questions: PracticeQuestion[];
   correctCount: number;
   xpEarned: number;
@@ -73,12 +76,18 @@ export function ResultsView({
   const { Icon, tone, title } = verdict(ratio);
 
   async function restart() {
-    if (!topic) return;
+    const body =
+      mode === 'MISTAKES'
+        ? { path: '/api/practice/mistakes', payload: { restart: true } }
+        : topic
+          ? { path: '/api/practice/attempts', payload: { topicId: topic.id, restart: true } }
+          : null;
+    if (!body) return;
     setRestarting(true);
     try {
-      const result = await apiFetch<StartAttemptResponse>('/api/practice/attempts', {
+      const result = await apiFetch<StartAttemptResponse>(body.path, {
         method: 'POST',
-        body: JSON.stringify({ topicId: topic.id, restart: true }),
+        body: JSON.stringify(body.payload),
       });
       router.push(`/practice/test/${result.attemptId}` as Route);
     } catch (error) {
@@ -106,8 +115,10 @@ export function ResultsView({
         <h1 id="results-title" className="mt-4 text-2xl font-extrabold sm:text-3xl">
           {title}
         </h1>
-        {topic ? (
-          <p className="mt-1 text-base text-muted-foreground">{localize(topic.title, locale)}</p>
+        {mode === 'MISTAKES' || topic ? (
+          <p className="mt-1 text-base text-muted-foreground">
+            {mode === 'MISTAKES' ? 'Xatolar ustida ishlash' : localize(topic?.title, locale)}
+          </p>
         ) : null}
 
         <dl className="mt-8 grid w-full grid-cols-2 gap-3">
@@ -128,7 +139,7 @@ export function ResultsView({
         </dl>
 
         <div className="mt-6 grid w-full grid-cols-1 gap-3 sm:auto-cols-fr sm:grid-flow-col">
-          {topic ? (
+          {mode === 'MISTAKES' || topic ? (
             <Button
               size="lg"
               fullWidth
