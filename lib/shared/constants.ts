@@ -58,6 +58,19 @@ export const BATTLE_MAX_PLAYERS = 100;
 /** Points for a correct answer, plus up to the same amount again for speed. */
 export const BATTLE_BASE_POINTS = 500;
 export const BATTLE_MAX_SPEED_BONUS = 500;
+/** Pause between "question N" appearing and the timer starting, so every screen starts together. */
+export const BATTLE_QUESTION_LEAD_MS = 2_500;
+/** How long the answer and leaderboard stay up before the host's screen moves on by itself. */
+export const BATTLE_REVEAL_MS = 7_000;
+/**
+ * If the host's client is gone, any participant may end a question or move on once this much
+ * longer has passed. The server still refuses anything before the deadline.
+ */
+export const BATTLE_FALLBACK_GRACE_MS = 4_000;
+/** Battle XP counts for the ranking only with this many players (no solo farming). */
+export const BATTLE_RANKED_MIN_PLAYERS = 2;
+/** The podium XP bonus needs at least this many players. */
+export const BATTLE_PODIUM_MIN_PLAYERS = 3;
 
 // ── Locales ────────────────────────────────────────────────────────────
 export const LOCALES = ['uz', 'ru', 'en'] as const;

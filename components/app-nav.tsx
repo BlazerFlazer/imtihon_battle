@@ -1,6 +1,6 @@
 'use client';
 
-import { BookOpen, Crown, House, Target, UserRound, type LucideIcon } from 'lucide-react';
+import { BookOpen, Crown, House, Swords, Target, UserRound, type LucideIcon } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -14,6 +14,8 @@ interface NavItem {
   icon: LucideIcon;
   match: (path: string) => boolean;
   pro?: boolean;
+  /** Left out of the five-slot mobile tab bar (still reachable from the pages). */
+  desktopOnly?: boolean;
 }
 
 const items: NavItem[] = [
@@ -32,11 +34,19 @@ const items: NavItem[] = [
     match: (path) => path.startsWith('/practice') && !path.startsWith('/practice/mistakes'),
   },
   {
+    href: '/battle' as Route,
+    label: 'Jonli battle',
+    short: 'Battle',
+    icon: Swords,
+    match: (path) => path.startsWith('/battle'),
+  },
+  {
     href: '/practice/mistakes' as Route,
     label: 'Xatolar ustida ishlash',
     short: 'Xatolar',
     icon: Target,
     match: (path) => path.startsWith('/practice/mistakes'),
+    desktopOnly: true,
   },
   {
     href: '/profile' as Route,
@@ -103,36 +113,38 @@ export function BottomNav() {
       className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
     >
       <ul className="mx-auto grid max-w-lg grid-cols-5">
-        {items.map((item) => {
-          const active = item.match(pathname);
-          const Icon = item.icon;
-          return (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                aria-current={active ? 'page' : undefined}
-                className={cn(
-                  'flex h-16 flex-col items-center justify-center gap-1 text-xs font-bold transition-colors',
-                  active ? 'text-primary-ink' : 'text-muted-foreground hover:text-foreground',
-                  focusRing,
-                )}
-              >
-                <span
+        {items
+          .filter((item) => !item.desktopOnly)
+          .map((item) => {
+            const active = item.match(pathname);
+            const Icon = item.icon;
+            return (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'grid h-7 w-12 place-items-center rounded-full transition-colors',
-                    active && 'bg-primary-soft',
+                    'flex h-16 flex-col items-center justify-center gap-1 text-xs font-bold transition-colors',
+                    active ? 'text-primary-ink' : 'text-muted-foreground hover:text-foreground',
+                    focusRing,
                   )}
                 >
-                  <Icon
-                    className={cn('size-5', item.pro && !active && 'text-pro-to')}
-                    aria-hidden="true"
-                  />
-                </span>
-                {item.short}
-              </Link>
-            </li>
-          );
-        })}
+                  <span
+                    className={cn(
+                      'grid h-7 w-12 place-items-center rounded-full transition-colors',
+                      active && 'bg-primary-soft',
+                    )}
+                  >
+                    <Icon
+                      className={cn('size-5', item.pro && !active && 'text-pro-to')}
+                      aria-hidden="true"
+                    />
+                  </span>
+                  {item.short}
+                </Link>
+              </li>
+            );
+          })}
       </ul>
     </nav>
   );

@@ -1,4 +1,14 @@
-import { ArrowRight, Flame, PlayCircle, Sparkles, Target, TriangleAlert, Zap } from 'lucide-react';
+import {
+  ArrowRight,
+  Flame,
+  LogIn,
+  PlayCircle,
+  Sparkles,
+  Swords,
+  Target,
+  TriangleAlert,
+  Zap,
+} from 'lucide-react';
 import type { Metadata, Route } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -124,6 +134,29 @@ export default async function DashboardPage() {
           </Button>
         </section>
       ) : null}
+
+      <section className="mt-4 flex flex-col gap-4 overflow-hidden rounded-card bg-gradient-primary p-5 text-primary-foreground shadow-(--elev-primary) sm:flex-row sm:items-center">
+        <Swords className="hidden size-12 shrink-0 sm:block" aria-hidden="true" />
+        <div className="min-w-0 flex-1">
+          <h2 className="text-lg font-extrabold">Doʻstlar bilan jonli battle</h2>
+          <p className="text-sm opacity-90">
+            Xona oching, kodni yuboring va kim tezroq ekanini aniqlang. Kunlik limit sarflanmaydi.
+          </p>
+        </div>
+        <div className="flex flex-col gap-2 min-[400px]:flex-row">
+          <Button asChild variant="outline" leftIcon={<Swords />} className="border-transparent">
+            <Link href={'/battle' as Route}>Battle boshlash</Link>
+          </Button>
+          <Button
+            asChild
+            variant="ghost"
+            leftIcon={<LogIn />}
+            className="text-primary-foreground hover:text-foreground"
+          >
+            <Link href={'/battle#join' as Route}>Kod bilan</Link>
+          </Button>
+        </div>
+      </section>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <section className="rounded-card border border-border bg-card p-5">

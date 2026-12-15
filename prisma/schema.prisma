@@ -343,6 +343,9 @@ model Battle {
   /// Server time is the only source of truth for the timer.
   questionStartedAt DateTime?
   deadline          DateTime?
+  /// Index of the last question whose answer was revealed (question_ended); -1 before the first.
+  revealedIndex     Int          @default(-1)
+  revealedAt        DateTime?
   createdAt         DateTime     @default(now())
   startedAt         DateTime?
   finishedAt        DateTime?

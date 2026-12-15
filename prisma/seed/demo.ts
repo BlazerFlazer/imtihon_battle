@@ -460,11 +460,11 @@ export async function seedDemoWorld(db: PrismaClient, adminId: string | null) {
     });
 
     results.forEach((result, place) => {
-      const xp = battleXp(result.score, place + 1);
+      const { xp, rankedXp } = battleXp(result.score, place + 1, results.length);
       result.aggregate.xp += xp;
-      result.aggregate.rankedXp += xp;
+      result.aggregate.rankedXp += rankedXp;
       const weekKey = tashkentWeekStartKey(finishedAt);
-      result.aggregate.weekly.set(weekKey, (result.aggregate.weekly.get(weekKey) ?? 0) + xp);
+      result.aggregate.weekly.set(weekKey, (result.aggregate.weekly.get(weekKey) ?? 0) + rankedXp);
       result.aggregate.activeDays.add(dayKey);
       if (!result.aggregate.lastActivityAt || result.aggregate.lastActivityAt < finishedAt) {
         result.aggregate.lastActivityAt = finishedAt;

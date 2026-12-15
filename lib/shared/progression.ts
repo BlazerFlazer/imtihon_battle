@@ -1,7 +1,9 @@
 import {
   APP_TIMEZONE,
+  BATTLE_PODIUM_MIN_PLAYERS,
   BATTLE_PODIUM_XP_BONUS,
   BATTLE_POINTS_PER_XP,
+  BATTLE_RANKED_MIN_PLAYERS,
   LEVEL_XP_STEP,
   RANKED_PRACTICE_QUESTIONS_PER_DAY,
   XP_PRACTICE_CORRECT,
@@ -38,10 +40,19 @@ export function practiceAnswerXp(isCorrect: boolean, answeredTodayBefore: number
   return { xp, rankedXp: ranked ? xp : 0 };
 }
 
-/** Battle XP always counts for ranking. `place` is 1-based. */
-export function battleXp(points: number, place: number): number {
-  const bonus = BATTLE_PODIUM_XP_BONUS[place - 1] ?? 0;
-  return Math.floor(points / BATTLE_POINTS_PER_XP) + bonus;
+/**
+ * XP for a finished battle. `place` is 1-based. Ranking XP needs at least two players and the
+ * podium bonus at least three, so playing alone cannot climb the ranking.
+ */
+export function battleXp(
+  points: number,
+  place: number,
+  playerCount: number,
+): { xp: number; rankedXp: number } {
+  const bonus =
+    playerCount >= BATTLE_PODIUM_MIN_PLAYERS ? (BATTLE_PODIUM_XP_BONUS[place - 1] ?? 0) : 0;
+  const xp = Math.floor(points / BATTLE_POINTS_PER_XP) + bonus;
+  return { xp, rankedXp: playerCount >= BATTLE_RANKED_MIN_PLAYERS ? xp : 0 };
 }
 
 /** Monday of the Tashkent week containing `date`, as YYYY-MM-DD. */

@@ -98,3 +98,21 @@ export function publicAppUrl(): string | null {
   const url = process.env.NEXT_PUBLIC_APP_URL;
   return url?.startsWith('https://') ? url.replace(/\/$/, '') : null;
 }
+
+export interface RealtimeEnv {
+  url: string;
+  anonKey: string;
+  serviceRoleKey: string;
+  /** Signs the short-lived tokens that let a browser join a private battle channel. */
+  jwtSecret: string;
+}
+
+/** Supabase Realtime for battles, or null when any part is missing. */
+export function realtimeEnv(): RealtimeEnv | null {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const jwtSecret = process.env.SUPABASE_JWT_SECRET;
+  if (!url || !anonKey || !serviceRoleKey || !jwtSecret) return null;
+  return { url: url.replace(/\/$/, ''), anonKey, serviceRoleKey, jwtSecret };
+}
