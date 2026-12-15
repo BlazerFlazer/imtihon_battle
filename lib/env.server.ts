@@ -35,3 +35,66 @@ export function serverEnv(): ServerEnv {
 export function isDevLoginEnabled(): boolean {
   return process.env.NODE_ENV === 'development' && process.env.DEV_LOGIN === '1';
 }
+
+const cardEnvSchema = z.object({
+  PAYMENT_CARD_NUMBER: z
+    .string()
+    .transform((value) => value.replace(/[\s-]/g, ''))
+    .pipe(z.string().regex(/^\d{16}$/, 'PAYMENT_CARD_NUMBER must have 16 digits')),
+  PAYMENT_CARD_HOLDER: z.string().trim().min(2).max(64),
+  PAYMENT_CARD_TYPE: z.enum(['UZCARD', 'HUMO']).default('UZCARD'),
+});
+export type PaymentCardEnv = z.infer<typeof cardEnvSchema>;
+
+/** The card for manual transfers, or null when it is not configured (checkout is then unavailable). */
+export function paymentCardEnv(): PaymentCardEnv | null {
+  const parsed = cardEnvSchema.safeParse(process.env);
+  if (parsed.success) return parsed.data;
+  if (process.env.PAYMENT_CARD_NUMBER) {
+    console.error(
+      '[env] PAYMENT_CARD_* is invalid:',
+      parsed.error.issues.map((i) => i.message),
+    );
+  }
+  return null;
+}
+
+/** Telegram allows 1–256 characters of A–Z, a–z, 0–9, _ and -; we require at least 16. */
+export function telegramWebhookSecret(): string | null {
+  const secret = process.env.TELEGRAM_WEBHOOK_SECRET;
+  return secret && /^[\w-]{16,256}$/.test(secret) ? secret : null;
+}
+
+/**
+ * Bot API base URL. Overridable outside production only, so tests can point the bot at a
+ * local mock and a misconfigured deployment can never send the token elsewhere.
+ */
+export function telegramApiRoot(): string {
+  const override = process.env.TELEGRAM_API_ROOT;
+  if (override && process.env.NODE_ENV !== 'production') return override.replace(/\/$/, '');
+  return 'https://api.telegram.org';
+}
+
+export interface StorageEnv {
+  url: string;
+  serviceRoleKey: string;
+  receiptsBucket: string;
+}
+
+/** Supabase Storage for receipts, or null when not configured (local development uses the disk). */
+export function storageEnv(): StorageEnv | null {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !serviceRoleKey) return null;
+  return {
+    url: url.replace(/\/$/, ''),
+    serviceRoleKey,
+    receiptsBucket: process.env.SUPABASE_STORAGE_BUCKET_RECEIPTS || 'receipts',
+  };
+}
+
+/** Public site URL for links in bot messages; Telegram rejects non-HTTPS button URLs. */
+export function publicAppUrl(): string | null {
+  const url = process.env.NEXT_PUBLIC_APP_URL;
+  return url?.startsWith('https://') ? url.replace(/\/$/, '') : null;
+}

@@ -1,11 +1,15 @@
-import { Check, Crown, Minus } from 'lucide-react';
+import { Check, ChevronRight, Clock, Crown, Minus } from 'lucide-react';
 import type { Metadata, Route } from 'next';
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { AppShell } from '@/components/app-shell';
 import { getCurrentUser } from '@/lib/auth/session';
 import { isProActive } from '@/lib/auth/users';
+import { listPayments } from '@/lib/payments/service';
 import { FREE_DAILY_QUESTION_LIMIT } from '@/lib/shared/constants';
-import { formatDayUz } from '@/lib/shared/format';
+import { formatDateTimeUz, formatDayUz, formatUzs } from '@/lib/shared/format';
+import type { PaymentStatus } from '@/lib/shared/payments';
+import { cn } from '@/lib/utils';
 import { PlanPicker } from './_components/plan-picker';
 
 export const metadata: Metadata = { title: 'PRO obuna' };
@@ -36,6 +40,12 @@ const faq = [
   },
 ] as const;
 
+const statusLabel: Record<PaymentStatus, { text: string; className: string }> = {
+  PENDING: { text: 'Tekshirilmoqda', className: 'bg-warning-soft text-warning-ink' },
+  APPROVED: { text: 'Tasdiqlandi', className: 'bg-success-soft text-success-ink' },
+  REJECTED: { text: 'Rad etildi', className: 'bg-error-soft text-error-ink' },
+};
+
 function CellValue({ value, pro }: { value: Cell; pro?: boolean }) {
   if (value === true)
     return (
@@ -53,6 +63,8 @@ export default async function ProPage() {
   const user = await getCurrentUser();
   if (!user) redirect('/login?next=/pro' as Route);
   const isPro = isProActive(user);
+  const payments = await listPayments(user.id, 5);
+  const pending = payments.find((payment) => payment.status === 'PENDING');
 
   return (
     <AppShell>
@@ -69,11 +81,27 @@ export default async function ProPage() {
           </p>
         </section>
 
+        {pending ? (
+          <Link
+            href={`/pro/payments/${pending.id}` as Route}
+            className="mt-4 flex items-center gap-3 rounded-card border-2 border-warning/40 bg-warning-soft/50 p-4 transition-colors hover:bg-warning-soft"
+          >
+            <Clock className="size-6 shrink-0 text-warning" aria-hidden="true" />
+            <span className="min-w-0 flex-1">
+              <span className="block font-extrabold">Toʻlovingiz tekshirilmoqda</span>
+              <span className="block text-sm text-muted-foreground">
+                PRO {pending.months} oy · {formatUzs(pending.amount)}
+              </span>
+            </span>
+            <ChevronRight className="size-5 text-muted-foreground" aria-hidden="true" />
+          </Link>
+        ) : null}
+
         <section className="mt-8" aria-labelledby="plans-title">
           <h2 id="plans-title" className="mb-5 text-lg font-extrabold">
             Tarifni tanlang
           </h2>
-          <PlanPicker isPro={isPro} />
+          <PlanPicker isPro={isPro} pendingId={pending?.id ?? null} />
         </section>
 
         <section className="mt-10" aria-labelledby="compare-title">
@@ -113,6 +141,41 @@ export default async function ProPage() {
             </table>
           </div>
         </section>
+
+        {payments.length > 0 ? (
+          <section className="mt-10" aria-labelledby="payments-title">
+            <h2 id="payments-title" className="text-lg font-extrabold">
+              Toʻlovlar
+            </h2>
+            <ul className="mt-4 overflow-hidden rounded-card border border-border bg-card">
+              {payments.map((payment) => (
+                <li key={payment.id} className="border-b border-border last:border-0">
+                  <Link
+                    href={`/pro/payments/${payment.id}` as Route}
+                    className="flex min-h-14 items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/50"
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-bold">
+                        PRO {payment.months} oy · {formatUzs(payment.amount)}
+                      </span>
+                      <span className="block text-sm text-muted-foreground">
+                        {payment.submittedAt ? formatDateTimeUz(payment.submittedAt) : ''}
+                      </span>
+                    </span>
+                    <span
+                      className={cn(
+                        'rounded-full px-2.5 py-0.5 text-xs font-bold',
+                        statusLabel[payment.status].className,
+                      )}
+                    >
+                      {statusLabel[payment.status].text}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
         <section className="mt-10" aria-labelledby="faq-title">
           <h2 id="faq-title" className="text-lg font-extrabold">

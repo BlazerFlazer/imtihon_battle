@@ -30,3 +30,6 @@ coverage/
 
 # generated Prisma client
 lib/db/generated/
+
+# local receipt storage (development without Supabase)
+.local-storage/

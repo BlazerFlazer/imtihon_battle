@@ -87,10 +87,10 @@ model User {
   proUntil DateTime?
 
   /// All XP ever earned; drives the level.
-  xp        Int @default(0)
-  level     Int @default(1)
+  xp       Int @default(0)
+  level    Int @default(1)
   /// XP that counts for the overall ranking: practice is capped per day for everyone, battles are not.
-  rankedXp  Int @default(0)
+  rankedXp Int @default(0)
 
   streak         Int       @default(0)
   longestStreak  Int       @default(0)
@@ -112,15 +112,15 @@ model User {
   dailyUsage       DailyUsage[]
   topicStats       TopicStat[]
   weeklyXp         WeeklyXp[]
-  hostedBattles    Battle[]          @relation("BattleHost")
+  hostedBattles    Battle[]         @relation("BattleHost")
   battlePlayers    BattlePlayer[]
   battleAnswers    BattleAnswer[]
   badges           UserBadge[]
-  payments         PaymentRequest[]  @relation("PaymentUser")
-  reviewedPayments PaymentRequest[]  @relation("PaymentReviewer")
+  payments         PaymentRequest[] @relation("PaymentUser")
+  reviewedPayments PaymentRequest[] @relation("PaymentReviewer")
   reports          QuestionReport[]
-  friends          Friendship[]      @relation("FriendshipUser")
-  friendOf         Friendship[]      @relation("FriendshipFriend")
+  friends          Friendship[]     @relation("FriendshipUser")
+  friendOf         Friendship[]     @relation("FriendshipFriend")
 
   @@index([rankedXp(sort: Desc)])
   @@index([createdAt])
@@ -234,18 +234,18 @@ model Question {
 
 /// One run of a test: the question list is fixed when it starts.
 model TestAttempt {
-  id           String      @id @default(cuid())
-  userId       String
+  id            String      @id @default(cuid())
+  userId        String
   /// Null for MISTAKES attempts, which span several topics.
-  topicId      String?
-  mode         AttemptMode @default(TOPIC)
-  questionIds  String[]
-  timerEnabled Boolean     @default(false)
-  correctCount Int         @default(0)
-  answeredCount Int        @default(0)
-  xpEarned     Int         @default(0)
-  startedAt    DateTime    @default(now())
-  finishedAt   DateTime?
+  topicId       String?
+  mode          AttemptMode @default(TOPIC)
+  questionIds   String[]
+  timerEnabled  Boolean     @default(false)
+  correctCount  Int         @default(0)
+  answeredCount Int         @default(0)
+  xpEarned      Int         @default(0)
+  startedAt     DateTime    @default(now())
+  finishedAt    DateTime?
 
   user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   topic   Topic?   @relation(fields: [topicId], references: [id], onDelete: SetNull)
@@ -327,25 +327,25 @@ model DailyQuestion {
 // ───────────────────────────── Battles ───────────────────────────
 
 model Battle {
-  id            String       @id @default(cuid())
+  id                String       @id @default(cuid())
   /// 6-digit room code.
-  code          String       @unique
-  hostId        String
-  subjectId     String
+  code              String       @unique
+  hostId            String
+  subjectId         String
   /// Null = questions from the whole subject.
-  topicId       String?
-  status        BattleStatus @default(LOBBY)
-  questionCount Int
+  topicId           String?
+  status            BattleStatus @default(LOBBY)
+  questionCount     Int
   /// Fixed when the host starts the game.
-  questionIds   String[]
+  questionIds       String[]
   /// -1 in the lobby, then the index of the question being played.
-  currentIndex  Int          @default(-1)
+  currentIndex      Int          @default(-1)
   /// Server time is the only source of truth for the timer.
   questionStartedAt DateTime?
   deadline          DateTime?
-  createdAt     DateTime     @default(now())
-  startedAt     DateTime?
-  finishedAt    DateTime?
+  createdAt         DateTime     @default(now())
+  startedAt         DateTime?
+  finishedAt        DateTime?
 
   host    User           @relation("BattleHost", fields: [hostId], references: [id], onDelete: Cascade)
   subject Subject        @relation(fields: [subjectId], references: [id], onDelete: Cascade)
@@ -437,7 +437,10 @@ model PaymentRequest {
   provider     PaymentProvider @default(MANUAL_CARD)
   /// Transaction id at Payme / Click / Telegram for automatic providers.
   externalId   String?
+  /// Storage object key of the receipt screenshot (private bucket), not a public URL.
   receiptUrl   String?
+  /// Set when the receipt is uploaded. PENDING without it = the user opened checkout but has not paid yet.
+  submittedAt  DateTime?
   status       PaymentStatus   @default(PENDING)
   reviewedById String?
   reviewedAt   DateTime?

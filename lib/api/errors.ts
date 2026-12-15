@@ -14,6 +14,10 @@ const defaultMessages: Record<ApiErrorCode, string> = {
   DAILY_LIMIT: 'Bugungi bepul savollar tugadi.',
   ATTEMPT_FINISHED: 'Bu test allaqachon yakunlangan.',
   NO_WEAK_TOPICS: 'Hozircha zaif mavzular yoʻq. Avval bir nechta test yeching.',
+  PAYMENT_PENDING: 'Oldingi toʻlovingiz hali tekshirilmoqda. Natijani kuting.',
+  RECEIPT_INVALID: 'Chek JPG, PNG yoki WEBP formatidagi rasm boʻlishi kerak.',
+  RECEIPT_TOO_LARGE: 'Rasm hajmi 4 MB dan oshmasligi kerak.',
+  PAYMENTS_UNAVAILABLE: 'Toʻlov vaqtincha mavjud emas. Birozdan soʻng urinib koʻring.',
   SERVER_MISCONFIGURED: 'Server sozlanmagan. Administratorga xabar bering.',
   INTERNAL: 'Kutilmagan xatolik. Birozdan soʻng qayta urinib koʻring.',
 };
@@ -32,3 +36,4 @@ export class ApiError extends Error {
 
 export const unauthorized = () => new ApiError(401, 'UNAUTHORIZED');
 export const forbidden = () => new ApiError(403, 'FORBIDDEN');
+export const notFound = () => new ApiError(404, 'NOT_FOUND');

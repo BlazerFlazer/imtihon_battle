@@ -60,6 +60,18 @@ export function formatDayUz(value: string | Date, now: Date = new Date()): strin
   return year === Number(tashkentDateKey(now).slice(0, 4)) ? label : `${year}-yil ${label}`;
 }
 
+/** "15-dekabr, 14:05" in Tashkent time. */
+export function formatDateTimeUz(value: string | Date, now: Date = new Date()): string {
+  const date = typeof value === 'string' ? new Date(value) : value;
+  const time = new Intl.DateTimeFormat('en-GB', {
+    timeZone: APP_TIMEZONE,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(date);
+  return `${formatDayUz(date, now)}, ${time}`;
+}
+
 const UZ_MONTHS_SHORT = [
   'Yan',
   'Fev',

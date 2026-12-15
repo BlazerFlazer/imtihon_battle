@@ -16,7 +16,7 @@ const planNames: Record<ProPlanId, string> = {
   pro_12m: '12 oy',
 };
 
-export function PlanPicker({ isPro }: { isPro: boolean }) {
+export function PlanPicker({ isPro, pendingId }: { isPro: boolean; pendingId: string | null }) {
   const [selected, setSelected] = useState<ProPlanId>(DEFAULT_PRO_PLAN_ID);
 
   return (
@@ -80,9 +80,13 @@ export function PlanPicker({ isPro }: { isPro: boolean }) {
         </div>
       </fieldset>
       <Button asChild variant="pro" size="xl" fullWidth className="mt-5">
-        <Link href={`/pro/checkout?plan=${selected}` as Route}>
-          {isPro ? 'PRO muddatini uzaytirish' : 'PRO olish'}
-        </Link>
+        {pendingId ? (
+          <Link href={`/pro/payments/${pendingId}` as Route}>Toʻlov holatini koʻrish</Link>
+        ) : (
+          <Link href={`/pro/checkout?plan=${selected}` as Route}>
+            {isPro ? 'PRO muddatini uzaytirish' : 'PRO olish'}
+          </Link>
+        )}
       </Button>
       <p className="mt-2 text-center text-sm text-muted-foreground">
         Toʻlov Uzcard yoki Humo kartasiga oʻtkazma orqali. Muddat toʻlov tasdiqlangan kundan

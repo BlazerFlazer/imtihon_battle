@@ -17,7 +17,7 @@ export function savingsPercent(plan: ProPlan): number {
   return Math.round((1 - monthlyPriceUzs(plan) / baseMonthly) * 100);
 }
 
-export function proDurationDays(plan: ProPlan): number {
+export function proDurationDays(plan: { months: number }): number {
   return plan.months * PRO_DAYS_PER_MONTH;
 }
 
@@ -25,7 +25,11 @@ export function proDurationDays(plan: ProPlan): number {
  * Extends PRO from whichever is later: now or the current expiry,
  * so paying early never loses days.
  */
-export function extendProUntil(current: Date | null, plan: ProPlan, now = new Date()): Date {
+export function extendProUntil(
+  current: Date | null,
+  plan: { months: number },
+  now = new Date(),
+): Date {
   const start = current && current > now ? current : now;
   return new Date(start.getTime() + proDurationDays(plan) * 24 * 60 * 60 * 1000);
 }

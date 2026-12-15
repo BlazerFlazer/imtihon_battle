@@ -9,3 +9,4 @@ export * from './practice';
 export * from './weak-topics';
 export * from './profile';
 export * from './activity';
+export * from './payments';
