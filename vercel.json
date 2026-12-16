@@ -3,5 +3,15 @@
   "framework": "nextjs",
   "installCommand": "pnpm install --frozen-lockfile",
   "buildCommand": "pnpm build",
-  "regions": ["fra1"]
+  "regions": ["fra1"],
+  "crons": [
+    {
+      "path": "/api/cron/daily-question",
+      "schedule": "0 4 * * *"
+    },
+    {
+      "path": "/api/cron/streak-reminder",
+      "schedule": "0 15 * * *"
+    }
+  ]
 }

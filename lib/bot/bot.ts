@@ -1,8 +1,8 @@
 import 'server-only';
 import { Bot } from 'grammy';
-import { db } from '@/lib/db';
 import { serverEnv, telegramApiRoot } from '@/lib/env.server';
 import { FRIEND_START_PARAM_PREFIX } from '@/lib/friends/service';
+import { handleStart, registerCommands } from './commands';
 import { handleFriendInvite } from './friend-handlers';
 import { registerPaymentHandlers } from './payment-handlers';
 
@@ -30,15 +30,10 @@ export function getBot(): Bot {
       return;
     }
     // Starting the bot is what allows it to message the user (payment results, reminders).
-    await db.user.updateMany({
-      where: { telegramId: BigInt(ctx.from.id) },
-      data: { botStarted: true },
-    });
-    await ctx.reply(
-      'Imtihon Battle botiga xush kelibsiz! Toʻlov natijalari va eslatmalar shu yerga keladi.',
-    );
+    await handleStart(ctx, payload);
   });
 
+  registerCommands(safe);
   registerPaymentHandlers(safe);
   bot = instance;
   return bot;

@@ -74,6 +74,23 @@ export async function setWebSession(
   response.cookies.set(SESSION_COOKIE, token, sessionCookieOptions(WEB_SESSION_MAX_AGE_SECONDS));
 }
 
+/**
+ * Website session for a verified Mini App launch, so the Mini App can show the same pages.
+ * Telegram Web runs Mini Apps in an iframe: the cookie must be SameSite=None and partitioned
+ * there (CSRF stays covered by the same-origin check on every mutating route).
+ */
+export async function setMiniAppWebSession(
+  response: NextResponse,
+  user: Pick<User, 'id' | 'role'>,
+): Promise<void> {
+  const { token } = await signSession({ userId: user.id, role: user.role, kind: 'web' });
+  const secure = process.env.NODE_ENV === 'production';
+  response.cookies.set(SESSION_COOKIE, token, {
+    ...sessionCookieOptions(WEB_SESSION_MAX_AGE_SECONDS),
+    ...(secure ? { sameSite: 'none' as const, partitioned: true } : {}),
+  });
+}
+
 export function clearWebSession(response: NextResponse): void {
   response.cookies.set(SESSION_COOKIE, '', sessionCookieOptions(0));
 }

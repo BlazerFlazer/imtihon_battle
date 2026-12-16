@@ -3,6 +3,7 @@
 import { MotionConfig } from 'framer-motion';
 import { ThemeProvider } from 'next-themes';
 import type { ReactNode } from 'react';
+import { TelegramBridge } from '@/components/telegram-bridge';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 
@@ -14,6 +15,7 @@ export function Providers({ children }: { children: ReactNode }) {
         <TooltipProvider delayDuration={300}>
           {children}
           <Toaster />
+          <TelegramBridge />
         </TooltipProvider>
       </MotionConfig>
     </ThemeProvider>

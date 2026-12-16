@@ -56,7 +56,7 @@ export function TmaSessionProvider({ children }: { children: ReactNode }) {
   const exchange = useCallback(async (initData: string) => {
     const result = await apiFetch<ExchangeResponse>('/api/auth/telegram/webapp', {
       method: 'POST',
-      body: JSON.stringify({ initData }),
+      body: JSON.stringify({ initData, cookie: true }),
     });
     tokenRef.current = { token: result.token, expiresAt: Date.parse(result.expiresAt) };
     return result;

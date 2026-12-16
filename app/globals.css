@@ -316,3 +316,11 @@
     }
   }
 }
+
+/* Inside the Telegram Mini App: page background and text follow the user's Telegram theme.
+   The class is added only after the SDK has bound the --tg-theme-* variables. */
+:root.tma {
+  --color-background: var(--tg-theme-bg-color);
+  --color-foreground: var(--tg-theme-text-color);
+  --color-muted-foreground: var(--tg-theme-hint-color);
+}

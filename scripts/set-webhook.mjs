@@ -31,3 +31,19 @@ await call('setWebhook', {
 const info = await call('getWebhookInfo');
 console.log(`Webhook: ${info.url}\nPending updates: ${info.pending_update_count}`);
 if (info.last_error_message) console.log(`Last error: ${info.last_error_message}`);
+
+// Command menu and the "Open app" button next to the message field.
+await call('setMyCommands', {
+  commands: [
+    { command: 'start', description: 'Boshlash va ilovani ochish' },
+    { command: 'battle', description: 'Battle yaratish' },
+    { command: 'stats', description: 'Mening statistikam' },
+    { command: 'pro', description: 'PRO obuna haqida' },
+    { command: 'settings', description: 'Eslatmalar' },
+    { command: 'feedback', description: 'Muallifga yozish' },
+  ],
+});
+await call('setChatMenuButton', {
+  menu_button: { type: 'web_app', text: 'Ilova', web_app: { url: `${appUrl}/tma` } },
+});
+console.log('Commands and menu button set.');
