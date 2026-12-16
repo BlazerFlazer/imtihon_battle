@@ -1,4 +1,13 @@
-import { CheckCircle2, Crown, Flame, Lock, Sparkles, TriangleAlert } from 'lucide-react';
+import {
+  CheckCircle2,
+  Crown,
+  Flame,
+  Lock,
+  MessageCircleQuestion,
+  Send,
+  Sparkles,
+  TriangleAlert,
+} from 'lucide-react';
 import type { Metadata, Route } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -10,6 +19,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { getCurrentUser } from '@/lib/auth/session';
+import { AUTHOR_TELEGRAM_URL } from '@/lib/shared/constants';
 import { getBattleHistory, getProfileOverview, getTestHistory } from '@/lib/profile/stats';
 import { formatDayUz, formatNumber, tashkentDateKey } from '@/lib/shared/format';
 import { localize } from '@/lib/shared/localized';
@@ -280,6 +290,21 @@ export default async function ProfilePage() {
       <Section title="Tarix" className="mt-4">
         <HistoryTabs tests={tests} battles={battles} locale={locale} />
       </Section>
+
+      <Card className="mt-4 flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
+        <MessageCircleQuestion className="size-10 shrink-0 text-primary-ink" aria-hidden="true" />
+        <div className="flex-1">
+          <h2 className="text-lg font-extrabold">Fikr bildirish</h2>
+          <p className="text-sm text-muted-foreground">
+            Gʻoya bormi yoki xato topdingizmi? Muallifga Telegramda yozing.
+          </p>
+        </div>
+        <Button asChild variant="secondary" leftIcon={<Send />}>
+          <a href={AUTHOR_TELEGRAM_URL} target="_blank" rel="noopener noreferrer">
+            Telegramda yozish
+          </a>
+        </Button>
+      </Card>
     </AppShell>
   );
 }

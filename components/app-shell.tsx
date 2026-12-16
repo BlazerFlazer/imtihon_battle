@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { BottomNav, SidebarNav } from '@/components/app-nav';
 import { BadgeCelebration } from '@/components/badge-celebration';
+import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { cn } from '@/lib/utils';
 
@@ -17,12 +18,15 @@ export function AppShell({ children, className }: { children: ReactNode; classNa
         </aside>
         <main
           className={cn(
-            'w-full min-w-0 flex-1 px-4 pt-8 pb-28 sm:px-6 sm:pt-10 lg:pb-16 lg:pl-4',
+            'w-full min-w-0 flex-1 px-4 pt-8 pb-12 sm:px-6 sm:pt-10 lg:pb-16 lg:pl-4',
             className,
           )}
         >
           {children}
         </main>
+      </div>
+      <div className="pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">
+        <SiteFooter />
       </div>
       <BottomNav />
       <BadgeCelebration />
