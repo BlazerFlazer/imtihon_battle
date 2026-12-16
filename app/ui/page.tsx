@@ -8,6 +8,7 @@ import { CardsSection } from './_sections/cards';
 import { ColorsSection } from './_sections/colors';
 import { FeedbackSection } from './_sections/feedback';
 import { FormsSection } from './_sections/forms';
+import { ThreeSection } from './_sections/three';
 import { TypographySection } from './_sections/typography';
 
 export const metadata: Metadata = {
@@ -21,6 +22,7 @@ const nav = [
   { id: 'cards', label: 'Карточки' },
   { id: 'forms', label: 'Поля и вкладки' },
   { id: 'feedback', label: 'Загрузка и диалоги' },
+  { id: 'three', label: '3D' },
   { id: 'colors', label: 'Цвета' },
   { id: 'type', label: 'Типографика' },
 ] as const;
@@ -85,6 +87,7 @@ export default function UiKitPage() {
             <CardsSection />
             <FormsSection />
             <FeedbackSection />
+            <ThreeSection />
             <ColorsSection />
             <TypographySection />
           </div>
