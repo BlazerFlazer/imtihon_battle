@@ -3,122 +3,169 @@
 /* Dark mode is class-based (next-themes); the Mini App maps Telegram themeParams onto the same tokens. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ───────────────────────────── Tokens: light ───────────────────────────── */
+/* ───────────────────────────── Tokens: light ─────────────────────────────
+   "An exam sheet that comes alive": paper, ink, a blue pen, the checker's red pen and a yellow
+   highlighter. Text colours meet WCAG AA on --paper; --ok and --check are for fills and marks,
+   their *-ink variants for text. */
 :root {
-  --background: #f7f7fb;
-  --foreground: #15151f;
-  --card: #ffffff;
-  --card-foreground: #15151f;
-  --muted: #eeeef5;
-  /* Charts: one bar hue and a one-hue sequential ramp (empty → busiest). */
-  --chart-1: #6d5ef5;
-  --heat-0: #ecebf5;
-  --heat-1: #d9d4fd;
-  --heat-2: #b0a6fa;
-  --heat-3: #8577f6;
-  --heat-4: #5b4be0;
-  --muted-foreground: #5d5e75;
-  --border: #e3e3ed;
-  --border-strong: #d0d0de;
-  --input: #d8d8e5;
-  --ring: #6d5ef5;
+  --paper: #f6f1e7;
+  --paper-2: #efe7d8;
+  --ink: #1c2340;
+  --ink-soft: #5a6075;
+  --pen: #2747d6;
+  --check: #e5484d;
+  --marker: #ffe45c;
+  --ok: #1e9e6a;
+  --grid: rgb(39 71 214 / 0.1);
+  --grid-major: rgb(39 71 214 / 0.18);
+  /* Outline + hard shadow of "sticker" surfaces (buttons, stamps). */
+  --edge: var(--ink);
+  --grain-opacity: 0.2;
 
-  --primary: #6d5ef5;
-  --primary-2: #9b6bff;
-  --primary-edge: #4e3fd4;
-  --primary-foreground: #ffffff;
-  --primary-soft: #eeebff;
-  --primary-soft-edge: #d6cfff;
-  --primary-ink: #4a3bd1;
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--paper);
+  --card-foreground: var(--ink);
+  --muted: var(--paper-2);
+  --muted-foreground: var(--ink-soft);
+  /* Charts: the pen colour, and a paper → pen sequential ramp (empty → busiest). */
+  --chart-1: var(--pen);
+  --heat-0: #e8dfcd;
+  --heat-1: #c9d2f2;
+  --heat-2: #93a6ec;
+  --heat-3: #5a75e0;
+  --heat-4: #2747d6;
+  /* Hairlines are faded ink; strong outlines are ink itself. */
+  --border: rgb(28 35 64 / 0.16);
+  --border-strong: var(--ink);
+  --input: var(--ink-soft);
+  --ring: var(--pen);
 
-  --success: #16c784;
-  --success-edge: #0d9f67;
-  --success-foreground: #04281a;
-  --success-soft: #e2f8ee;
-  --success-ink: #087a4e;
+  --primary: var(--pen);
+  --primary-2: #3d5ce8;
+  --primary-edge: var(--edge);
+  --primary-foreground: var(--paper);
+  --primary-soft: #e3e8fb;
+  --primary-soft-edge: #c5cff5;
+  --primary-ink: var(--pen);
 
-  --error: #ff5a5f;
-  /* Filled destructive surfaces use a deeper coral so white text keeps AA contrast. */
-  --error-strong: #d9363c;
-  --error-edge: #a9242a;
-  --error-foreground: #ffffff;
-  --error-soft: #ffeaeb;
-  --error-ink: #c02a30;
+  --success: var(--ok);
+  --success-edge: var(--edge);
+  --success-foreground: var(--ink);
+  --success-soft: #ddefe3;
+  --success-ink: #12704a;
 
-  --warning: #ffb020;
-  --warning-edge: #d48a00;
-  --warning-foreground: #2e1f00;
-  --warning-soft: #fff3d9;
-  --warning-ink: #8a5a00;
+  --error: var(--check);
+  /* Filled destructive surfaces use a deeper red so paper-coloured text keeps AA contrast. */
+  --error-strong: #c42f35;
+  --error-edge: var(--edge);
+  --error-foreground: var(--paper);
+  --error-soft: #f8dedb;
+  --error-ink: #b4232a;
 
-  --pro-from: #f7b733;
-  --pro-to: #fc4a1a;
-  --pro-edge: #c9380f;
-  --pro-foreground: #2a1200;
+  --warning: var(--marker);
+  --warning-edge: var(--edge);
+  --warning-foreground: var(--ink);
+  --warning-soft: #fff4b8;
+  --warning-ink: #6e5200;
 
-  /* Elevation: soft layered shadows in light, glow in dark. */
-  --elev-sm: 0 1px 2px rgb(20 20 43 / 0.05), 0 1px 1px rgb(20 20 43 / 0.03);
-  --elev-md:
-    0 1px 2px rgb(20 20 43 / 0.04), 0 4px 12px -2px rgb(20 20 43 / 0.06),
-    0 12px 32px -12px rgb(20 20 43 / 0.1);
-  --elev-lg:
-    0 2px 4px rgb(20 20 43 / 0.04), 0 12px 24px -6px rgb(20 20 43 / 0.08),
-    0 32px 64px -24px rgb(20 20 43 / 0.16);
-  --elev-primary: 0 10px 24px -10px rgb(109 94 245 / 0.6);
-  --elev-primary-hover: 0 14px 32px -10px rgb(109 94 245 / 0.75);
-  --elev-pro: 0 10px 24px -10px rgb(252 74 26 / 0.5);
-  --elev-pro-hover: 0 14px 32px -10px rgb(252 74 26 / 0.65);
+  /* PRO: an iridescent foil. --pro-to doubles as a readable accent for icons and text. */
+  --pro-from: #ffc4dc;
+  --pro-to: #2747d6;
+  --pro-edge: var(--edge);
+  --pro-foreground: var(--ink);
+  --iridescent: linear-gradient(
+    115deg,
+    #ffc4dc 0%,
+    #c7ecff 26%,
+    #fff1a8 50%,
+    #c6f4dc 72%,
+    #d3dcff 100%
+  );
+
+  /* Elevation: paper resting on paper (soft, low) and stickers (hard, no blur). No glow. */
+  --elev-sm: 0 1px 0 rgb(28 35 64 / 0.08), 0 2px 6px -2px rgb(28 35 64 / 0.14);
+  --elev-md: 0 2px 0 rgb(28 35 64 / 0.08), 0 12px 18px -12px rgb(28 35 64 / 0.38);
+  --elev-lg: 0 3px 0 rgb(28 35 64 / 0.1), 0 24px 32px -20px rgb(28 35 64 / 0.45);
+  --elev-primary: 0 4px 0 var(--edge);
+  --elev-primary-hover: 0 6px 0 var(--edge);
+  --elev-pro: 0 4px 0 var(--edge);
+  --elev-pro-hover: 0 6px 0 var(--edge);
+  --elev-sticker: 3px 3px 0 var(--edge);
   --elev-flat: 0 0 0 0 transparent;
 }
 
-/* ───────────────────────────── Tokens: dark ────────────────────────────── */
+/* ───────────────────────────── Tokens: dark ("night desk") ──────────────── */
 .dark {
-  --background: #0b0b12;
-  --foreground: #ececf4;
-  --card: #14141f;
-  --card-foreground: #ececf4;
-  --muted: #1c1c2b;
-  /* Dark ramp is its own steps: busier days get lighter against the dark surface. */
-  --chart-1: #8b7ef7;
-  --heat-0: #1c1c2a;
-  --heat-1: #2d2763;
-  --heat-2: #483ca6;
-  --heat-3: #6d5ef5;
-  --heat-4: #a79dff;
-  --muted-foreground: #9c9db8;
-  --border: #262638;
-  --border-strong: #34344b;
-  --input: #2f2f45;
-  --ring: #a196ff;
+  --paper: #141a2e;
+  --paper-2: #1b2340;
+  --ink: #ede8dc;
+  --ink-soft: #a3a9bf;
+  --check: #ff7a7e;
+  --ok: #3fcb8e;
+  --grid: rgb(143 162 255 / 0.09);
+  --grid-major: rgb(143 162 255 / 0.16);
+  --edge: #070a14;
+  --grain-opacity: 0.14;
 
-  --primary-soft: #221e45;
-  --primary-soft-edge: #15122e;
-  --primary-ink: #bab1ff;
+  --chart-1: #8fa2ff;
+  --heat-0: #1f2846;
+  --heat-1: #283b80;
+  --heat-2: #3a55c4;
+  --heat-3: #6f86ff;
+  --heat-4: #b3c0ff;
+  --border: rgb(237 232 220 / 0.14);
+  --border-strong: rgb(237 232 220 / 0.6);
+  --ring: #8fa2ff;
 
-  --success-soft: #0e2a1f;
-  --success-ink: #52e0a7;
+  --primary-foreground: #ede8dc;
+  --primary-soft: #1f2b5c;
+  --primary-soft-edge: #16204a;
+  --primary-ink: #8fa2ff;
 
-  --error-soft: #34151a;
-  --error-ink: #ff8f93;
+  --success: #1e9e6a;
+  --success-foreground: #0b1022;
+  --success-soft: #12352a;
+  --success-ink: #3fcb8e;
 
-  --warning-soft: #2f2410;
-  --warning-ink: #ffc95c;
+  --error: #e5484d;
+  --error-foreground: #ede8dc;
+  --error-soft: #3a1a22;
+  --error-ink: #ff7a7e;
 
-  --elev-sm: 0 0 0 1px rgb(255 255 255 / 0.03);
-  --elev-md: 0 0 0 1px rgb(255 255 255 / 0.04), 0 8px 32px -16px rgb(109 94 245 / 0.35);
-  --elev-lg: 0 0 0 1px rgb(255 255 255 / 0.05), 0 16px 56px -20px rgb(109 94 245 / 0.5);
-  --elev-primary: 0 0 24px -4px rgb(124 104 255 / 0.55);
-  --elev-primary-hover: 0 0 32px -2px rgb(124 104 255 / 0.75);
-  --elev-pro: 0 0 24px -4px rgb(252 120 40 / 0.45);
-  --elev-pro-hover: 0 0 32px -2px rgb(252 120 40 / 0.65);
+  --warning-foreground: #1c2340;
+  --warning-soft: #3a3418;
+  --warning-ink: #ffe45c;
+
+  --pro-to: #8fa2ff;
+  --pro-foreground: #1c2340;
+
+  --elev-sm: 0 1px 0 rgb(0 0 0 / 0.25);
+  --elev-md: 0 2px 0 rgb(0 0 0 / 0.3), 0 12px 18px -12px rgb(0 0 0 / 0.6);
+  --elev-lg: 0 3px 0 rgb(0 0 0 / 0.3), 0 24px 32px -20px rgb(0 0 0 / 0.7);
 
   color-scheme: dark;
 }
 
 /* ───────────────────────────── Tailwind theme ──────────────────────────── */
 @theme inline {
+  /* The okina patches (unicode-range U+02BB only) go first: they supply ʻ, the real font the rest.
+     Unbounded has its own ʻ. */
   --font-sans:
-    var(--font-inter), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    var(--font-manrope-okina), var(--font-manrope), ui-sans-serif, system-ui, -apple-system,
+    'Segoe UI', Roboto, sans-serif;
+  --font-display: var(--font-unbounded), ui-sans-serif, sans-serif;
+  --font-hand: var(--font-caveat-okina), var(--font-caveat), 'Segoe Print', cursive;
+
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-pen: var(--pen);
+  --color-check: var(--check);
+  --color-marker: var(--marker);
+  --color-ok: var(--ok);
+  --color-edge: var(--edge);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -190,10 +237,10 @@
   --text-3xl--line-height: 3.25rem;
   --text-3xl--letter-spacing: -0.035em;
 
-  /* Radii: fields 12, buttons 16, cards 24. */
-  --radius-field: 12px;
-  --radius-button: 16px;
-  --radius-card: 24px;
+  /* Radii: paper is barely rounded — fields 6, buttons 10, cards 8. */
+  --radius-field: 6px;
+  --radius-button: 10px;
+  --radius-card: 8px;
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -204,6 +251,10 @@
   --animate-dialog-in: dialog-in 200ms var(--ease-out-soft);
   --animate-dialog-out: dialog-out 150ms ease-in;
   --animate-pop-in: pop-in 160ms var(--ease-out-soft);
+  --animate-draw: draw 420ms var(--ease-out-soft) both;
+  --animate-shake: shake 360ms ease-in-out;
+  --animate-thermal: thermal-drift 14s ease-in-out infinite alternate;
+  --animate-place: place 420ms var(--ease-out-soft) both;
 
   @keyframes shine {
     0%,
@@ -250,21 +301,192 @@
       transform: scale(0.96);
     }
   }
+  /* Handwritten strokes: set stroke-dasharray to the path length (pathLength="1" → 1). */
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes shake {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    20%,
+    60% {
+      transform: translateX(-4px);
+    }
+    40%,
+    80% {
+      transform: translateX(4px);
+    }
+  }
+  @keyframes thermal-drift {
+    0% {
+      background-position:
+        0% 0%,
+        100% 0%,
+        50% 100%,
+        0 0;
+    }
+    100% {
+      background-position:
+        30% 40%,
+        70% 30%,
+        40% 60%,
+        0 0;
+    }
+  }
+  /* "Put on the desk": a small turn and drop. */
+  @keyframes place {
+    from {
+      opacity: 0;
+      transform: translateY(-10px) rotate(-2.5deg) scale(1.02);
+    }
+  }
 }
 
-/* ───────────────────────────── Utilities ───────────────────────────────── */
+/* ───────────────────────────── Utilities ─────────────────────────────────
+   Texture rules (each effect has one job, nothing else is added):
+   paper → page background · grid → hero and maths · grain → buttons, badges, accent blocks ·
+   iridescent → hero / PRO · thermal → battles · halftone → wins, podium, badges ·
+   fluted → PRO card · contour → footer. */
+:root {
+  /* Fine fibres for paper, and coarser grain for fills; both tiny inline SVGs. */
+  --noise-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.11 0 0 0 0 0.137 0 0 0 0 0.25 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --noise-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --contour-lines: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='360' viewBox='0 0 640 360' fill='none' stroke='%231c2340' stroke-opacity='0.12' stroke-width='1.2'%3E%3Cpath d='M-20 300C80 250 140 310 230 270S380 180 470 220 600 300 660 250'/%3E%3Cpath d='M-20 260C70 215 150 270 235 232S370 150 465 185 610 255 660 210'/%3E%3Cpath d='M-20 220C60 180 160 230 240 195S365 120 460 150 615 210 660 170'/%3E%3Cpath d='M-20 180C55 145 165 190 245 158S360 92 455 115 620 165 660 130'/%3E%3Cpath d='M-20 140C50 110 170 150 250 121S355 64 450 80 625 120 660 90'/%3E%3Cpath d='M-20 100C45 75 175 110 255 84S350 36 445 45 630 75 660 50'/%3E%3Cpath d='M360 330c30-34 92-38 120-6s-8 58-58 54-88-16-62-48Z'/%3E%3Cpath d='M380 330c20-20 64-22 82-4s-6 36-40 34-58-12-42-30Z'/%3E%3Cpath d='M90 60c34-22 90-14 98 14s-42 40-80 30-48-28-18-44Z'/%3E%3C/svg%3E");
+}
+.dark {
+  --noise-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.91 0 0 0 0 0.86 0 0 0 0.035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --contour-lines: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='360' viewBox='0 0 640 360' fill='none' stroke='%23ede8dc' stroke-opacity='0.08' stroke-width='1.2'%3E%3Cpath d='M-20 300C80 250 140 310 230 270S380 180 470 220 600 300 660 250'/%3E%3Cpath d='M-20 260C70 215 150 270 235 232S370 150 465 185 610 255 660 210'/%3E%3Cpath d='M-20 220C60 180 160 230 240 195S365 120 460 150 615 210 660 170'/%3E%3Cpath d='M-20 180C55 145 165 190 245 158S360 92 455 115 620 165 660 130'/%3E%3Cpath d='M-20 140C50 110 170 150 250 121S355 64 450 80 625 120 660 90'/%3E%3Cpath d='M-20 100C45 75 175 110 255 84S350 36 445 45 630 75 660 50'/%3E%3Cpath d='M360 330c30-34 92-38 120-6s-8 58-58 54-88-16-62-48Z'/%3E%3Cpath d='M380 330c20-20 64-22 82-4s-6 36-40 34-58-12-42-30Z'/%3E%3Cpath d='M90 60c34-22 90-14 98 14s-42 40-80 30-48-28-18-44Z'/%3E%3C/svg%3E");
+}
+
+/* Paper fibres on any surface (the body has them already). */
+@utility texture-paper {
+  background-color: var(--paper);
+  background-image: var(--noise-paper);
+}
+
+/* Exercise-book / blueprint grid: a major line every 5 cells. */
+@utility bg-grid {
+  background-image:
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:
+    120px 120px,
+    120px 120px,
+    24px 24px,
+    24px 24px;
+  background-position: -1px -1px;
+}
+
+/* Grain over any fill (gradients are never smooth). The host gets its own stacking context. */
+@utility grain {
+  position: relative;
+  isolation: isolate;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    background-image: var(--noise-grain);
+    mix-blend-mode: overlay;
+    opacity: var(--grain-opacity);
+    pointer-events: none;
+  }
+}
+
+/* Comic halftone dots fading out towards one corner. */
+@utility bg-halftone {
+  background-image: radial-gradient(circle at center, currentColor 1.4px, transparent 1.8px);
+  background-size: 9px 9px;
+  mask-image: linear-gradient(135deg, #000 10%, transparent 75%);
+}
+
+/* Fluted (reeded) glass for the PRO card. */
+@utility bg-fluted {
+  background-color: rgb(255 255 255 / 0.18);
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgb(255 255 255 / 0.42) 0 2px,
+    rgb(255 255 255 / 0.06) 2px 9px,
+    rgb(28 35 64 / 0.07) 9px 12px
+  );
+  backdrop-filter: blur(10px) saturate(1.2);
+}
+
+/* Topographic lines (footer). */
+@utility bg-contour {
+  background-image: var(--contour-lines);
+  background-size: 640px 360px;
+}
+
+/* Thermal map (CSS fallback for the battle shader, and the Mini App version). */
+@utility bg-thermal {
+  background-color: #fff3c4;
+  background-image:
+    radial-gradient(40% 55% at 20% 30%, rgb(229 72 77 / 0.55), transparent 70%),
+    radial-gradient(45% 50% at 80% 25%, rgb(255 150 60 / 0.55), transparent 70%),
+    radial-gradient(55% 60% at 50% 90%, rgb(255 228 92 / 0.85), transparent 70%), var(--noise-grain);
+  background-size:
+    160% 160%,
+    160% 160%,
+    160% 160%,
+    160px 160px;
+}
+
+/* Iridescent foil (PRO), always with grain. */
+@utility bg-iridescent {
+  background-image: var(--iridescent);
+}
+
+/* Yellow highlighter behind a word. */
+@utility mark-marker {
+  background-image: linear-gradient(
+    100deg,
+    transparent 0.2em,
+    var(--marker) 0.35em,
+    var(--marker) calc(100% - 0.35em),
+    transparent calc(100% - 0.2em)
+  );
+  background-size: 100% 62%;
+  background-position: 0 78%;
+  background-repeat: no-repeat;
+  padding-inline: 0.18em;
+  margin-inline: -0.18em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  color: var(--ink);
+}
+.dark .mark-marker {
+  color: #1c2340;
+}
+
+/* Handwritten margin notes. */
+@utility font-hand {
+  font-family: var(--font-hand);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* Kept for existing markup: the pen fill and the PRO foil, now with texture via `grain`. */
 @utility bg-gradient-primary {
-  background-image: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
+  background-image: linear-gradient(160deg, var(--primary-2) 0%, var(--primary) 70%);
 }
 
 @utility bg-gradient-pro {
-  background-image: linear-gradient(135deg, var(--pro-from) 0%, var(--pro-to) 100%);
+  background-image: var(--iridescent);
 }
 
 @utility text-gradient-primary {
-  background-image: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
-  background-clip: text;
-  color: transparent;
+  color: var(--primary-ink);
 }
 
 /* Hides scrollbars on horizontally scrolling rails while keeping them scrollable. */
@@ -290,19 +512,33 @@
 
   body {
     background-color: var(--background);
+    background-image: var(--noise-paper);
     color: var(--foreground);
     font-family: var(--font-sans);
-    /* Inter: single-storey a and open digits read friendlier at small sizes. */
-    font-feature-settings:
-      'cv11' 1,
-      'ss01' 1;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
 
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  /* Timers, scores and ranks never jitter. */
+  time,
+  .tabular-nums,
+  [data-numeric] {
+    font-variant-numeric: tabular-nums;
+  }
+
   ::selection {
-    background-color: color-mix(in oklab, var(--primary) 25%, transparent);
+    background-color: var(--marker);
+    color: #1c2340;
   }
 
   @media (prefers-reduced-motion: reduce) {
