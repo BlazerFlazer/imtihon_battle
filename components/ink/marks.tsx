@@ -11,16 +11,25 @@ const stroke =
 export function InkCircle({
   className,
   animate = true,
+  stretch = false,
 }: {
   className?: string;
   animate?: boolean;
+  /** Stretch into an oval to fill a wide box (a score like 7/10); the line keeps its weight. */
+  stretch?: boolean;
 }) {
   return (
-    <svg viewBox="0 0 56 56" aria-hidden="true" className={cn('pointer-events-none', className)}>
+    <svg
+      viewBox="0 0 56 56"
+      preserveAspectRatio={stretch ? 'none' : undefined}
+      aria-hidden="true"
+      className={cn('pointer-events-none', className)}
+    >
       <path
         pathLength={1}
         d="M31 6C17 4 5 14 6 29s13 22 25 21 20-11 19-24S39 5 23 9c-4 1-7 3-9 6"
-        className={cn(stroke, 'stroke-[2.6]', animate && 'animate-draw')}
+        vectorEffect={stretch ? 'non-scaling-stroke' : undefined}
+        className={cn(stroke, stretch ? 'stroke-[3]' : 'stroke-[2.6]', animate && 'animate-draw')}
       />
     </svg>
   );

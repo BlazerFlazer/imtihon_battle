@@ -1,23 +1,15 @@
 'use client';
 
 import { motion, useReducedMotion } from 'framer-motion';
-import {
-  BookOpen,
-  Check,
-  Dumbbell,
-  PartyPopper,
-  RotateCcw,
-  Sparkles,
-  Trophy,
-  X,
-  type LucideIcon,
-} from 'lucide-react';
+import { RotateCcw, Sparkles, X } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { InkCheck, InkCircle } from '@/components/ink/marks';
 import { MathText } from '@/components/math-text';
+import { ScoreSheet } from '@/components/paper/score-sheet';
 import { AnimatedNumber } from '@/components/ui/animated-number';
 import { Button } from '@/components/ui/button';
 import { ApiRequestError } from '@/lib/client/api';
@@ -32,22 +24,12 @@ import type {
 } from '@/lib/shared/practice';
 import { cn } from '@/lib/utils';
 
-function verdict(ratio: number): { Icon: LucideIcon; tone: string; title: string } {
-  if (ratio >= 0.9)
-    return { Icon: Trophy, tone: 'bg-gradient-pro text-pro-foreground', title: 'Ajoyib natija!' };
-  if (ratio >= 0.7)
-    return { Icon: PartyPopper, tone: 'bg-success-soft text-success-ink', title: 'Yaxshi ish!' };
-  if (ratio >= 0.4)
-    return {
-      Icon: Dumbbell,
-      tone: 'bg-warning-soft text-warning-ink',
-      title: 'Yomon emas, davom eting',
-    };
-  return {
-    Icon: BookOpen,
-    tone: 'bg-primary-soft text-primary-ink',
-    title: 'Mavzuni yana takrorlang',
-  };
+/** The teacher's remark under the grade. */
+function verdict(ratio: number): string {
+  if (ratio >= 0.9) return 'Ajoyib natija!';
+  if (ratio >= 0.7) return 'Yaxshi ish!';
+  if (ratio >= 0.4) return 'Yomon emas, davom eting';
+  return 'Mavzuni yana takrorlang';
 }
 
 export function ResultsView({
@@ -74,7 +56,7 @@ export function ResultsView({
   const [restarting, setRestarting] = useState(false);
   const total = questions.length;
   const ratio = total > 0 ? correctCount / total : 0;
-  const { Icon, tone, title } = verdict(ratio);
+  const title = verdict(ratio);
 
   async function restart() {
     const body =
@@ -103,41 +85,62 @@ export function ResultsView({
 
   return (
     <main className="mx-auto w-full max-w-2xl px-4 py-10 sm:py-14">
+      {/* The marked paper: the grade circled in red pen in the corner, the remark beside it. */}
       <motion.section
-        initial={reduceMotion ? false : { opacity: 0, scale: 0.96 }}
-        animate={{ opacity: 1, scale: 1 }}
+        initial={reduceMotion ? false : { opacity: 0, y: 12, rotate: -1 }}
+        animate={{ opacity: 1, y: 0, rotate: 0 }}
         transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-        className="flex flex-col items-center text-center"
+        className="relative rounded-card border border-border bg-card bg-margin py-7 pr-5 pl-14 shadow-md sm:pr-8 sm:pl-16"
         aria-labelledby="results-title"
       >
-        <span className={cn('grid size-20 place-items-center rounded-full', tone)}>
-          <Icon className="size-10" aria-hidden="true" />
-        </span>
-        <h1 id="results-title" className="mt-4 text-2xl font-extrabold sm:text-3xl">
-          {title}
-        </h1>
-        {mode === 'MISTAKES' || topic ? (
-          <p className="mt-1 text-base text-muted-foreground">
-            {mode === 'MISTAKES' ? 'Xatolar ustida ishlash' : localize(topic?.title, locale)}
-          </p>
-        ) : null}
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            {mode === 'MISTAKES' || topic ? (
+              <p className="text-sm font-semibold text-ink-soft">
+                {mode === 'MISTAKES' ? 'Xatolar ustida ishlash' : localize(topic?.title, locale)}
+              </p>
+            ) : null}
+            <h1
+              id="results-title"
+              className="mt-1 font-hand text-[2.1rem] leading-none font-semibold tracking-normal text-error-ink"
+            >
+              {title}
+            </h1>
+          </div>
+          {/* The score sheet below states the same result for screen readers. */}
+          <span
+            aria-hidden="true"
+            className="relative shrink-0 px-3 py-2 font-hand text-[2.6rem] leading-none text-error-ink tabular-nums"
+          >
+            <InkCircle
+              stretch
+              className="absolute -inset-1 h-[calc(100%+0.5rem)] w-[calc(100%+0.5rem)] text-error-ink"
+            />
+            {correctCount}/{total}
+          </span>
+        </div>
 
-        <dl className="mt-8 grid w-full grid-cols-2 gap-3">
-          <div className="rounded-card border border-border bg-card p-5">
-            <dt className="text-sm font-semibold text-muted-foreground">Toʻgʻri javoblar</dt>
-            <dd className="mt-1 text-3xl font-extrabold tabular-nums">
-              <AnimatedNumber value={correctCount} />
-              <span className="text-muted-foreground">/{total}</span>
-            </dd>
-          </div>
-          <div className="rounded-card border border-border bg-card p-5">
-            <dt className="text-sm font-semibold text-muted-foreground">Olingan XP</dt>
-            <dd className="mt-1 flex items-center justify-center gap-1.5 text-3xl font-extrabold text-primary-ink tabular-nums">
-              <Sparkles className="size-6" aria-hidden="true" />
-              <AnimatedNumber value={xpEarned} />
-            </dd>
-          </div>
-        </dl>
+        <ScoreSheet
+          label="Natija"
+          dense
+          className="mt-6"
+          items={[
+            {
+              label: 'toʻgʻri javoblar',
+              value: (
+                <>
+                  <AnimatedNumber value={correctCount} />
+                  <span className="text-ink-soft">/{total}</span>
+                </>
+              ),
+            },
+            {
+              icon: <Sparkles aria-hidden="true" />,
+              label: 'olingan XP',
+              value: <AnimatedNumber value={xpEarned} />,
+            },
+          ]}
+        />
 
         <div className="mt-6 grid w-full grid-cols-1 gap-3 sm:auto-cols-fr sm:grid-flow-col">
           {mode === 'MISTAKES' || topic ? (
@@ -151,17 +154,18 @@ export function ResultsView({
               Yana bir bor
             </Button>
           ) : null}
-          <Button asChild size="lg" variant="outline" fullWidth>
+          <Button asChild size="lg" variant="secondary" fullWidth>
             <Link href={backHref}>Mavzularga qaytish</Link>
           </Button>
         </div>
       </motion.section>
 
       <section className="mt-12" aria-labelledby="review-title">
-        <h2 id="review-title" className="text-lg font-extrabold">
+        <h2 id="review-title" className="text-lg">
           Javoblar tahlili
         </h2>
-        <ol className="mt-4 flex flex-col gap-3">
+        {/* One ruled sheet, each answer ticked or crossed in the margin. */}
+        <ol className="mt-4 rounded-card border border-border bg-card bg-margin shadow-md">
           {questions.map((question, index) => {
             const answer = question.answer;
             const correct = answer?.isCorrect ?? false;
@@ -171,26 +175,29 @@ export function ResultsView({
             return (
               <li
                 key={question.id}
-                className="flex gap-3 rounded-card border border-border bg-card p-4"
+                className="relative border-b border-dashed border-border py-4 pr-4 pl-16 last:border-b-0"
               >
                 <span
                   className={cn(
-                    'grid size-8 shrink-0 place-items-center rounded-full',
-                    correct ? 'bg-success-soft text-success-ink' : 'bg-error-soft text-error-ink',
+                    'absolute top-3 left-2 grid size-8 place-items-center',
+                    correct ? 'text-success-ink' : 'text-error-ink',
                   )}
                 >
                   {correct ? (
-                    <Check className="size-4" strokeWidth={3} aria-label="Toʻgʻri" />
+                    <>
+                      <InkCheck animate={false} className="size-8" />
+                      <span className="sr-only">Toʻgʻri</span>
+                    </>
                   ) : (
-                    <X className="size-4" strokeWidth={3} aria-label="Notoʻgʻri" />
+                    <X className="size-7" strokeWidth={2.6} aria-label="Notoʻgʻri" />
                   )}
                 </span>
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0">
                   <p className="font-semibold text-pretty">
                     {index + 1}. <MathText text={localize(question.text, locale)} />
                   </p>
                   {answer ? (
-                    <p className="mt-1 text-sm text-muted-foreground">
+                    <p className="mt-1 text-sm text-ink-soft">
                       Toʻgʻri javob:{' '}
                       <span className="font-bold text-foreground">
                         {ANSWER_LETTERS[answer.correctIndex]}) {correctText}

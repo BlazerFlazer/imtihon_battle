@@ -28,9 +28,15 @@ export default async function PaymentStatusPage({
   const botUsername = process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME;
   const status = payment.status;
   const tone = {
-    PENDING: 'border-warning/40 bg-warning-soft/50',
-    APPROVED: 'border-success/40 bg-success-soft/60',
-    REJECTED: 'border-error/40 bg-error-soft/50',
+    PENDING: 'bg-warning-soft',
+    APPROVED: 'bg-success-soft',
+    REJECTED: 'bg-error-soft',
+  }[status];
+  // The verdict is stamped on the receipt like an office stamp.
+  const stamp = {
+    PENDING: { text: 'Tekshiruvda', className: 'border-warning-ink text-warning-ink' },
+    APPROVED: { text: 'Tasdiqlandi', className: 'border-success-ink text-success-ink' },
+    REJECTED: { text: 'Rad etildi', className: 'border-error-ink text-error-ink' },
   }[status];
 
   const details: [string, string][] = [
@@ -44,19 +50,36 @@ export default async function PaymentStatusPage({
     <AppShell>
       {status === 'PENDING' ? <StatusPoller /> : null}
       <div className="max-w-2xl">
-        <h1 className="text-2xl font-extrabold sm:text-3xl">Toʻlov holati</h1>
+        <h1 className="font-display text-[1.75rem] leading-[1.15] sm:text-[2.25rem]">
+          Toʻlov holati
+        </h1>
 
-        <section className={cn('mt-6 rounded-card border-2 p-5 sm:p-6', tone)} aria-live="polite">
+        <section
+          className={cn(
+            'relative mt-6 overflow-hidden rounded-card border-2 border-edge p-5 shadow-(--elev-sticker) sm:p-6',
+            tone,
+          )}
+          aria-live="polite"
+        >
+          <span
+            aria-hidden="true"
+            className={cn(
+              'absolute top-4 right-4 rotate-[8deg] rounded-[6px] border-[3px] px-2.5 py-1 font-display text-sm opacity-80 sm:text-base',
+              stamp.className,
+            )}
+          >
+            {stamp.text}
+          </span>
           {status === 'PENDING' ? (
             <>
-              <Clock className="size-10 text-warning" aria-hidden="true" />
-              <h2 className="mt-3 text-xl font-extrabold">Chek tekshirilmoqda</h2>
-              <p className="mt-1 text-pretty text-muted-foreground">
+              <Clock className="size-10 text-warning-ink" aria-hidden="true" />
+              <h2 className="mt-3 text-xl">Chek tekshirilmoqda</h2>
+              <p className="mt-1 text-pretty text-ink-soft">
                 Administrator tasdiqlashi bilan PRO yoqiladi
                 {botUsername ? ' va botga xabar keladi' : ''}. Sahifani yopishingiz mumkin.
               </p>
               {botUsername ? (
-                <Button asChild variant="outline" leftIcon={<Send />} className="mt-4">
+                <Button asChild variant="secondary" leftIcon={<Send />} className="mt-4">
                   <a
                     href={`https://t.me/${botUsername}?start=payment`}
                     target="_blank"
@@ -69,9 +92,9 @@ export default async function PaymentStatusPage({
             </>
           ) : status === 'APPROVED' ? (
             <>
-              <CircleCheck className="size-10 text-success" aria-hidden="true" />
-              <h2 className="mt-3 text-xl font-extrabold">PRO faollashtirildi</h2>
-              <p className="mt-1 text-pretty text-muted-foreground">
+              <CircleCheck className="size-10 text-success-ink" aria-hidden="true" />
+              <h2 className="mt-3 text-xl">PRO faollashtirildi</h2>
+              <p className="mt-1 text-pretty text-ink-soft">
                 {isProActive(user) && user.proUntil
                   ? `Obuna ${formatDayUz(user.proUntil)}gacha faol. Cheksiz savollar va bosqichma-bosqich yechimlar ochildi.`
                   : 'Toʻlov tasdiqlangan.'}
@@ -80,25 +103,25 @@ export default async function PaymentStatusPage({
                 <Button asChild leftIcon={<LayoutDashboard />}>
                   <Link href={'/dashboard' as Route}>Bosh sahifa</Link>
                 </Button>
-                <Button asChild variant="outline">
+                <Button asChild variant="secondary">
                   <Link href={'/practice/mistakes' as Route}>Xatolar ustida ishlash</Link>
                 </Button>
               </div>
             </>
           ) : (
             <>
-              <CircleX className="size-10 text-error" aria-hidden="true" />
-              <h2 className="mt-3 text-xl font-extrabold">Toʻlov tasdiqlanmadi</h2>
+              <CircleX className="size-10 text-error-ink" aria-hidden="true" />
+              <h2 className="mt-3 text-xl">Toʻlov tasdiqlanmadi</h2>
               {payment.rejectReason ? (
                 <p className="mt-1 font-semibold text-pretty">Sabab: {payment.rejectReason}</p>
               ) : null}
-              <p className="mt-1 text-pretty text-muted-foreground">
+              <p className="mt-1 text-pretty text-ink-soft">
                 Xato deb hisoblasangiz,{' '}
                 <a
                   href="https://t.me/policecoding"
                   target="_blank"
                   rel="noreferrer"
-                  className="font-bold text-primary-ink underline-offset-2 hover:underline"
+                  className="link-ink"
                 >
                   @policecoding
                 </a>{' '}
@@ -112,13 +135,13 @@ export default async function PaymentStatusPage({
         </section>
 
         <div className="mt-4 grid gap-4 sm:grid-cols-[1fr_auto]">
-          <dl className="rounded-card border border-border bg-card p-5">
+          <dl className="rounded-card border border-border bg-card p-5 shadow-md">
             {details.map(([label, value]) => (
               <div
                 key={label}
-                className="flex justify-between gap-4 border-b border-border py-2.5 first:pt-0 last:border-0 last:pb-0"
+                className="flex items-baseline justify-between gap-4 border-b border-dashed border-border py-2.5 first:pt-0 last:border-0 last:pb-0"
               >
-                <dt className="text-muted-foreground">{label}</dt>
+                <dt className="font-hand text-lg leading-none text-ink-soft">{label}</dt>
                 <dd className="text-right font-bold">{value}</dd>
               </div>
             ))}
@@ -127,7 +150,7 @@ export default async function PaymentStatusPage({
             href={`/api/payments/${payment.id}/receipt`}
             target="_blank"
             rel="noreferrer"
-            className="group block self-start overflow-hidden rounded-card border border-border bg-card sm:w-40"
+            className="group block self-start overflow-hidden rounded-[6px] border-2 border-edge bg-card shadow-[2px_2px_0_var(--edge)] transition-transform hover:-rotate-1 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid sm:w-40"
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- private, cookie-authenticated image */}
             <img
@@ -139,8 +162,8 @@ export default async function PaymentStatusPage({
           </a>
         </div>
 
-        <p className="mt-6 flex items-center gap-2 text-sm text-muted-foreground">
-          <Crown className="size-4 text-pro-to" aria-hidden="true" />
+        <p className="mt-6 flex items-center gap-2 text-sm text-ink-soft">
+          <Crown className="size-4 text-primary-ink" aria-hidden="true" />
           PRO reytingda ustunlik bermaydi: reyting hamma uchun bir xil hisoblanadi.
         </p>
       </div>

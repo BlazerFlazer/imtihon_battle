@@ -109,15 +109,17 @@ export function SidebarNav() {
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'flex min-h-11 items-center gap-3 rounded-field px-3 text-sm font-bold transition-colors',
+                  // The current page is a marker-yellow index tab stuck on the sheet.
+                  'flex min-h-11 items-center gap-3 rounded-[4px] border-[1.5px] px-3 text-sm font-bold transition-[background-color,color,transform]',
                   active
-                    ? 'bg-primary-soft text-primary-ink'
-                    : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                    ? 'translate-x-1 border-edge bg-marker text-[#1c2340] shadow-[2px_2px_0_var(--edge)]'
+                    : 'border-transparent text-ink-soft hover:bg-paper-2 hover:text-foreground',
                   focusRing,
                 )}
               >
                 <Icon
                   className={cn('size-5 shrink-0', item.pro && !active && 'text-pro-to')}
+                  strokeWidth={active ? 2.4 : 2}
                   aria-hidden="true"
                 />
                 {item.label}
@@ -136,7 +138,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Asosiy menyu"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-edge bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
     >
       <ul className="mx-auto grid max-w-lg grid-cols-5">
         {items
@@ -151,14 +153,15 @@ export function BottomNav() {
                   aria-current={active ? 'page' : undefined}
                   className={cn(
                     'flex h-16 flex-col items-center justify-center gap-1 text-xs font-bold transition-colors',
-                    active ? 'text-primary-ink' : 'text-muted-foreground hover:text-foreground',
+                    active ? 'text-foreground' : 'text-ink-soft hover:text-foreground',
                     focusRing,
                   )}
                 >
                   <span
                     className={cn(
-                      'grid h-7 w-12 place-items-center rounded-full transition-colors',
-                      active && 'bg-primary-soft',
+                      'grid h-7 w-12 place-items-center rounded-[5px] border-[1.5px] border-transparent transition-colors',
+                      active &&
+                        'border-edge bg-marker text-[#1c2340] shadow-[1.5px_1.5px_0_var(--edge)]',
                     )}
                   >
                     <Icon

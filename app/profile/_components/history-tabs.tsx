@@ -47,16 +47,24 @@ function useHistory<T>(type: HistoryType, initial: HistoryPage<T>) {
   return { items, hasMore: cursor !== null, loading, loadMore };
 }
 
+/** The grade's pen colour: green for a good result, red for a poor one. */
 function scoreTone(ratio: number) {
-  if (ratio >= 0.7) return 'bg-success-soft text-success-ink';
-  if (ratio >= 0.4) return 'bg-warning-soft text-warning-ink';
-  return 'bg-error-soft text-error-ink';
+  if (ratio >= 0.7) return 'text-success-ink';
+  if (ratio >= 0.4) return 'text-warning-ink';
+  return 'text-error-ink';
 }
+
+/** A journal: rows on one ruled sheet rather than a stack of cards. */
+const journalClass = 'flex flex-col rounded-card border border-border bg-card bg-margin';
+const rowClass = 'flex items-center gap-4 border-b border-dashed border-border py-3 pr-3 pl-0.5';
+/** The grade sits in the margin, written by hand. */
+const gradeClass =
+  'flex w-9 shrink-0 justify-end font-hand text-lg leading-none font-semibold whitespace-nowrap tabular-nums';
 
 function LoadMore({ loading, onClick }: { loading: boolean; onClick: () => void }) {
   return (
     <div className="mt-4 flex justify-center">
-      <Button variant="outline" loading={loading} onClick={onClick}>
+      <Button variant="secondary" loading={loading} onClick={onClick}>
         Yana koʻrsatish
       </Button>
     </div>
@@ -68,7 +76,7 @@ function TestsList({ initial, locale }: { initial: HistoryPage<TestHistoryItem>;
   if (items.length === 0) {
     return (
       <EmptyState
-        art={<BookOpen className="size-9 text-primary" />}
+        art={<BookOpen className="size-9 text-primary-ink" />}
         title="Hali yakunlangan test yoʻq"
         description="Birinchi testni yeching, natijalar shu yerda saqlanadi."
         action={
@@ -81,18 +89,21 @@ function TestsList({ initial, locale }: { initial: HistoryPage<TestHistoryItem>;
   }
   return (
     <>
-      <ul className="flex flex-col gap-2">
+      <ul className={journalClass}>
         {items.map((item) => {
           const mistakes = item.mode === 'MISTAKES';
           return (
-            <li key={item.id}>
+            <li key={item.id} className="last:[&>a]:border-b-0">
               <Link
                 href={`/practice/test/${item.id}` as Route}
-                className="flex items-center gap-3 rounded-card border border-border bg-card p-3 transition-colors hover:border-primary/50 focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-solid"
+                className={cn(
+                  rowClass,
+                  'transition-colors hover:bg-marker/25 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring focus-visible:outline-solid',
+                )}
               >
                 <span
                   className={cn(
-                    'grid h-11 min-w-14 place-items-center rounded-field px-2 text-sm font-extrabold tabular-nums',
+                    gradeClass,
                     scoreTone(item.total > 0 ? item.correctCount / item.total : 0),
                   )}
                 >
@@ -102,14 +113,14 @@ function TestsList({ initial, locale }: { initial: HistoryPage<TestHistoryItem>;
                   <span className="flex items-center gap-1.5 truncate font-bold">
                     {mistakes ? (
                       <>
-                        <Target className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                        <Target className="size-4 shrink-0 text-primary-ink" aria-hidden="true" />
                         Xatolar ustida ishlash
                       </>
                     ) : (
                       localize(item.topicTitle, locale)
                     )}
                   </span>
-                  <span className="block truncate text-sm text-muted-foreground">
+                  <span className="block truncate text-sm text-ink-soft">
                     {item.subjectTitle ? `${localize(item.subjectTitle, locale)} · ` : ''}
                     {formatDayUz(item.finishedAt)}
                   </span>
@@ -138,7 +149,7 @@ function BattlesList({
   if (items.length === 0) {
     return (
       <EmptyState
-        art={<Swords className="size-9 text-primary" />}
+        art={<Swords className="size-9 text-primary-ink" />}
         title="Hali battlelarda qatnashmagansiz"
         description="Doʻstlaringiz bilan jonli bellashuvlar tez orada shu yerda koʻrinadi."
       />
@@ -146,20 +157,18 @@ function BattlesList({
   }
   return (
     <>
-      <ul className="flex flex-col gap-2">
+      <ul className={journalClass}>
         {items.map((item) => (
-          <li
-            key={item.id}
-            className="flex items-center gap-3 rounded-card border border-border bg-card p-3"
-          >
+          <li key={item.id} className={cn(rowClass, 'last:border-b-0')}>
             <span
               className={cn(
-                'grid h-11 min-w-14 place-items-center rounded-field px-2 text-sm font-extrabold tabular-nums',
+                gradeClass,
+                // A win is highlighted with the marker; podium places in blue pen.
                 item.rank === 1
-                  ? 'bg-gradient-pro text-pro-foreground'
+                  ? 'rounded-[3px] bg-marker px-1 py-1 text-[#1c2340]'
                   : item.rank !== null && item.rank <= 3
-                    ? 'bg-primary-soft text-primary-ink'
-                    : 'bg-muted text-foreground',
+                    ? 'text-primary-ink'
+                    : 'text-ink-soft',
               )}
               aria-label={item.rank ? `${item.rank}-oʻrin` : 'Oʻrin yoʻq'}
             >
@@ -171,7 +180,7 @@ function BattlesList({
                   ? localize(item.topicTitle, locale)
                   : localize(item.subjectTitle, locale)}
               </span>
-              <span className="block truncate text-sm text-muted-foreground">
+              <span className="block truncate text-sm text-ink-soft">
                 {item.players} ishtirokchi · {item.correctCount}/{item.questionCount} toʻgʻri ·{' '}
                 {formatDayUz(item.finishedAt)}
               </span>

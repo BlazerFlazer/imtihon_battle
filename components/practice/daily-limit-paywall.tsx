@@ -49,28 +49,26 @@ export function DailyLimitPaywall({
       aria-labelledby="paywall-title"
       className={cn('mx-auto flex w-full max-w-md flex-col items-center text-center', className)}
     >
-      <span className="mb-5 grid size-20 place-items-center rounded-full bg-warning-soft text-warning-ink">
+      <span className="relative mb-5 grid size-20 -rotate-3 place-items-center rounded-full border-2 border-edge bg-warning-soft text-warning-ink">
         <Hourglass className="size-10" aria-hidden="true" />
       </span>
-      <h2 id="paywall-title" className="text-2xl font-extrabold text-balance">
+      <h2 id="paywall-title" className="text-2xl text-balance">
         Bugungi {FREE_DAILY_QUESTION_LIMIT} ta bepul savol tugadi
       </h2>
-      <p className="mt-2 text-base text-pretty text-muted-foreground">
-        Yangi savollar ochilishiga qoldi:
-      </p>
-      <p className="mt-1 font-mono text-3xl font-extrabold tabular-nums" aria-live="off">
+      <p className="mt-2 text-base text-pretty text-ink-soft">Yangi savollar ochilishiga qoldi:</p>
+      <p className="mt-1 font-display text-3xl text-primary-ink tabular-nums" aria-live="off">
         {left === null ? '––:––:––' : formatCountdown(left)}
       </p>
 
-      <div className="mt-6 w-full rounded-card border-2 border-pro-to/40 bg-card p-5 text-left shadow-(--elev-pro)">
-        <p className="flex items-center gap-2 font-extrabold">
+      <div className="mt-6 w-full rounded-card border-2 border-edge bg-card p-5 text-left shadow-(--elev-sticker)">
+        <p className="flex items-center gap-2 font-display">
           <Crown className="size-5 text-pro-to" aria-hidden="true" />
           Kutmasdan davom eting
         </p>
         <ul className="mt-3 flex flex-col gap-2">
           {perks.map((perk) => (
             <li key={perk} className="flex items-start gap-2 text-sm">
-              <Check className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
+              <Check className="mt-0.5 size-4 shrink-0 text-success-ink" aria-hidden="true" />
               {perk}
             </li>
           ))}

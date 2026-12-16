@@ -14,6 +14,7 @@ const twMerge = extendTailwindMerge({
         'bg-ruled',
         'bg-margin',
         'bg-lines',
+        'bg-dots',
         'bg-halftone',
         'bg-fluted',
         'bg-contour',

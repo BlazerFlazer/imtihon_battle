@@ -1,7 +1,9 @@
-import type { HTMLAttributes } from 'react';
+import type { ElementType, HTMLAttributes } from 'react';
 import { cn } from '@/lib/utils';
 
-interface CardProps extends HTMLAttributes<HTMLDivElement> {
+interface CardProps extends HTMLAttributes<HTMLElement> {
+  /** Element to render, `div` by default (`section`, `article`, `li`…). */
+  as?: ElementType;
   /** sheet: paper resting on paper · outlined: a printed box in ink · sticker: ink box with a hard shadow. */
   variant?: 'sheet' | 'outlined' | 'sticker';
   /** Slightly turned, like a sheet stuck on the desk. */
@@ -10,9 +12,17 @@ interface CardProps extends HTMLAttributes<HTMLDivElement> {
   tape?: boolean;
 }
 
-export function Card({ className, variant = 'sheet', tilt, tape, children, ...props }: CardProps) {
+export function Card({
+  as: Tag = 'div',
+  className,
+  variant = 'sheet',
+  tilt,
+  tape,
+  children,
+  ...props
+}: CardProps) {
   return (
-    <div
+    <Tag
       className={cn(
         'relative rounded-card bg-card text-card-foreground',
         variant === 'sheet' && 'border border-border shadow-md',
@@ -26,7 +36,7 @@ export function Card({ className, variant = 'sheet', tilt, tape, children, ...pr
     >
       {tape ? <Tape /> : null}
       {children}
-    </div>
+    </Tag>
   );
 }
 

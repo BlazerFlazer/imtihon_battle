@@ -19,14 +19,15 @@ export function DialogContent({
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay
         className={cn(
-          'fixed inset-0 z-50 bg-[rgb(11_11_18/0.55)] backdrop-blur-[2px]',
+          'fixed inset-0 z-50 bg-[rgb(28_35_64/0.5)] backdrop-blur-[2px]',
           'data-[state=closed]:animate-overlay-out data-[state=open]:animate-overlay-in',
         )}
       />
       <DialogPrimitive.Content
         className={cn(
           'fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2',
-          'rounded-card border border-border bg-card p-6 shadow-lg outline-none',
+          // A sheet put down on top of the page: ink frame, hard shadow.
+          'max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-card border-2 border-edge bg-card p-6 shadow-[4px_5px_0_var(--edge)] outline-none',
           'data-[state=closed]:animate-dialog-out data-[state=open]:animate-dialog-in',
           className,
         )}
@@ -35,7 +36,7 @@ export function DialogContent({
         {children}
         <DialogPrimitive.Close
           className={cn(
-            'absolute top-3 right-3 grid size-11 cursor-pointer place-items-center rounded-full text-muted-foreground',
+            'absolute top-3 right-3 grid size-11 cursor-pointer place-items-center rounded-full text-ink-soft',
             'transition-colors hover:bg-muted hover:text-foreground',
             'focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-solid',
           )}
@@ -62,7 +63,7 @@ export function DialogFooter({ className, ...props }: HTMLAttributes<HTMLDivElem
 }
 
 export function DialogTitle({ className, ...props }: ComponentProps<typeof DialogPrimitive.Title>) {
-  return <DialogPrimitive.Title className={cn('text-xl font-extrabold', className)} {...props} />;
+  return <DialogPrimitive.Title className={cn('font-display text-xl', className)} {...props} />;
 }
 
 export function DialogDescription({

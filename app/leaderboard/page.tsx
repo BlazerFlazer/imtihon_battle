@@ -3,6 +3,7 @@ import type { Metadata, Route } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { AppShell } from '@/components/app-shell';
+import { PageHeader } from '@/components/paper/page-header';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { getCurrentUser } from '@/lib/auth/session';
@@ -60,18 +61,21 @@ export default async function LeaderboardPage({
 
   return (
     <AppShell>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-extrabold sm:text-3xl">Reyting</h1>
-          <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
+      <PageHeader
+        title="Reyting"
+        note="haftaning eng kuchlilari"
+        description={
+          <span className="flex items-center gap-1.5">
             <ShieldCheck className="size-4 shrink-0 text-success-ink" aria-hidden="true" />
             Oʻrin faqat bilim bilan olinadi: uni sotib olib boʻlmaydi.
-          </p>
-        </div>
-        <Button variant="secondary" size="sm" leftIcon={<UserPlus />} asChild>
-          <Link href={'/friends' as Route}>Doʻst taklif qilish</Link>
-        </Button>
-      </div>
+          </span>
+        }
+        actions={
+          <Button variant="secondary" size="sm" leftIcon={<UserPlus />} asChild>
+            <Link href={'/friends' as Route}>Doʻst taklif qilish</Link>
+          </Button>
+        }
+      />
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <SegmentNav
@@ -95,7 +99,7 @@ export default async function LeaderboardPage({
       </div>
 
       {period === 'week' ? (
-        <p className="mt-4 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+        <p className="mt-4 flex items-center gap-2 text-sm font-semibold text-ink-soft">
           <CalendarClock className="size-4 shrink-0" aria-hidden="true" />
           Haftalik reyting {timeLeft(ranking.weekEndsAt, now)}dan keyin yangilanadi (dushanba
           00:00).
@@ -141,7 +145,7 @@ export default async function LeaderboardPage({
             {scope === 'global' &&
             !ranking.me &&
             !ranking.entries.some((e) => e.userId === user.id) ? (
-              <p className="mt-4 rounded-card border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
+              <p className="mt-4 rounded-card border-2 border-dashed border-border-strong/40 p-4 text-center font-hand text-lg leading-snug text-primary-ink">
                 {period === 'week'
                   ? 'Bu hafta hali XP toʻplamadingiz. Bitta test ham sizni jadvalga olib chiqadi.'
                   : 'Reytingga chiqish uchun test yeching yoki battle oʻynang.'}
@@ -151,7 +155,7 @@ export default async function LeaderboardPage({
         )}
       </div>
 
-      <p className="mt-6 text-xs text-muted-foreground">
+      <p className="mt-6 text-xs text-ink-soft">
         Reyting XP: mashqda kuniga birinchi 15 ta savol va kamida 2 kishilik battlelar hisoblanadi.
       </p>
     </AppShell>
@@ -168,7 +172,8 @@ function SegmentNav({
   return (
     <nav
       aria-label={label}
-      className="grid grid-cols-2 gap-1 rounded-button bg-muted p-1 sm:inline-grid"
+      // Index dividers, like the tabs in /ui: the active one is a raised sheet on the baseline.
+      className="grid grid-cols-2 items-end gap-0.5 border-b-2 border-border-strong sm:inline-grid"
     >
       {items.map((item) => (
         <Link
@@ -177,11 +182,11 @@ function SegmentNav({
           scroll={false}
           aria-current={item.active ? 'page' : undefined}
           className={cn(
-            'grid min-h-11 place-items-center rounded-field px-5 text-sm font-bold transition-colors',
-            'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+            'relative -mb-0.5 grid min-h-11 place-items-center rounded-t-button border-2 border-b-0 px-5 text-sm font-bold whitespace-nowrap transition-colors',
+            'focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-ring focus-visible:outline-solid',
             item.active
-              ? 'bg-card text-foreground shadow-(--elev-sm)'
-              : 'text-muted-foreground hover:text-foreground',
+              ? "border-border-strong bg-card text-foreground after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:bg-card after:content-['']"
+              : 'border-transparent text-ink-soft hover:bg-paper-2 hover:text-foreground',
           )}
         >
           {item.label}

@@ -1,7 +1,7 @@
 'use client';
 
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { CheckCircle2, Sparkles, X, XCircle } from 'lucide-react';
+import { Sparkles, X, XCircle } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -12,6 +12,7 @@ import { DailyLimitPaywall } from '@/components/practice/daily-limit-paywall';
 import { DailyUsagePill } from '@/components/practice/daily-usage-pill';
 import { LockedSolution } from '@/components/practice/locked-solution';
 import { AnswerOption, type AnswerState } from '@/components/ui/answer-option';
+import { InkCheck } from '@/components/ink/marks';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { ApiRequestError } from '@/lib/client/api';
@@ -190,7 +191,7 @@ export function TestRunner({ initial }: { initial: AttemptState }) {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b-2 border-edge bg-background/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 w-full max-w-3xl items-center gap-3 px-4">
           <Button asChild variant="ghost" size="icon" aria-label="Testdan chiqish">
             <Link href={topicHref}>
@@ -211,7 +212,7 @@ export function TestRunner({ initial }: { initial: AttemptState }) {
               onExpire={() => void submit(null)}
             />
           ) : (
-            <span className="min-w-12 text-right text-sm font-bold text-muted-foreground tabular-nums">
+            <span className="min-w-12 text-right font-hand text-xl leading-none text-primary-ink tabular-nums">
               {Math.min(index + 1, total)}/{total}
             </span>
           )}
@@ -220,7 +221,7 @@ export function TestRunner({ initial }: { initial: AttemptState }) {
 
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 pt-6 pb-48">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm font-semibold text-muted-foreground">
+          <p className="text-sm font-semibold text-ink-soft">
             {initial.mode === 'MISTAKES'
               ? 'Xatolar ustida ishlash'
               : initial.topic
@@ -239,10 +240,20 @@ export function TestRunner({ initial }: { initial: AttemptState }) {
             animate={{ opacity: 1, x: 0 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: -24 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            // The question sheet: a red margin with the question number written in it.
+            className="relative rounded-card border border-border bg-card bg-margin py-6 pr-4 pl-14 shadow-md sm:py-8 sm:pr-8 sm:pl-16"
           >
+            <span
+              aria-hidden="true"
+              // Right-aligned against the margin line; a two-digit number grows into the left edge.
+              className="absolute top-6 left-0 flex w-10 justify-end font-hand text-3xl leading-none whitespace-nowrap text-error-ink sm:top-8"
+            >
+              {index + 1}.
+            </span>
+            {/* Printed in the body face: long questions and formulas read better than in Unbounded. */}
             <h1
               id={`q-${question.id}`}
-              className="text-xl leading-snug font-extrabold text-pretty sm:text-2xl"
+              className="font-sans text-xl leading-snug font-bold tracking-normal text-pretty sm:text-2xl"
             >
               <MathText text={localize(question.text, locale)} />
             </h1>
@@ -252,7 +263,7 @@ export function TestRunner({ initial }: { initial: AttemptState }) {
               <img
                 src={question.imageUrl}
                 alt=""
-                className="mt-4 max-h-72 rounded-card border border-border object-contain"
+                className="mt-4 max-h-72 rounded-[4px] border-2 border-edge bg-white object-contain"
               />
             ) : null}
 
@@ -272,16 +283,21 @@ export function TestRunner({ initial }: { initial: AttemptState }) {
 
             {answered ? (
               <div className="mt-6 flex flex-col gap-4">
-                <div className="rounded-card border border-border bg-card p-5">
-                  <h2 className="text-sm font-extrabold text-muted-foreground">Izoh</h2>
+                {/* The teacher's note in red pen, then the full solution on ruled paper. */}
+                <div className="rounded-[4px] border-l-4 border-check bg-error-soft/40 py-3 pr-4 pl-4">
+                  <h2 className="font-hand text-xl leading-none font-semibold tracking-normal text-error-ink">
+                    izoh
+                  </h2>
                   <div className="mt-2 text-base">
                     <SolutionText text={localize(answered.shortExplanation, locale)} />
                   </div>
                 </div>
                 {answered.fullSolution ? (
-                  <div className="rounded-card border border-border bg-card p-5">
-                    <h2 className="text-sm font-extrabold text-muted-foreground">Toʻliq yechim</h2>
-                    <div className="mt-3 text-base">
+                  <div className="rounded-[4px] border border-dashed border-border-strong/40 bg-lines px-4 pt-2 pb-4">
+                    <h2 className="font-hand text-xl leading-8 font-semibold tracking-normal text-primary-ink">
+                      toʻliq yechim
+                    </h2>
+                    <div className="text-base leading-8">
                       <SolutionText text={localize(answered.fullSolution, locale)} />
                     </div>
                   </div>
@@ -333,9 +349,9 @@ function FooterBar({
       layout={!reduceMotion}
       className={cn(
         'fixed inset-x-0 bottom-0 z-30 border-t-2 pb-[max(env(safe-area-inset-bottom),1rem)] transition-colors duration-200',
-        tone === 'neutral' && 'border-border bg-background',
-        tone === 'correct' && 'border-success/40 bg-success-soft',
-        tone === 'wrong' && 'border-error/40 bg-error-soft',
+        tone === 'neutral' && 'border-edge bg-background',
+        tone === 'correct' && 'border-edge bg-success-soft',
+        tone === 'wrong' && 'border-edge bg-error-soft',
       )}
     >
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 px-4 pt-4 sm:flex-row sm:items-center sm:justify-between">
@@ -347,14 +363,15 @@ function FooterBar({
               className="flex items-center gap-3"
             >
               {answered.isCorrect ? (
-                <CheckCircle2 className="size-9 shrink-0 text-success" aria-hidden="true" />
+                <InkCheck className="size-10 shrink-0 text-success-ink" />
               ) : (
-                <XCircle className="size-9 shrink-0 text-error" aria-hidden="true" />
+                <XCircle className="size-9 shrink-0 text-error-ink" aria-hidden="true" />
               )}
               <div>
                 <p
                   className={cn(
-                    'text-lg font-extrabold',
+                    // The verdict is written by hand, like a teacher's mark.
+                    'font-hand text-[1.75rem] leading-none',
                     answered.isCorrect ? 'text-success-ink' : 'text-error-ink',
                   )}
                 >
@@ -364,7 +381,7 @@ function FooterBar({
                       ? 'Vaqt tugadi'
                       : 'Notoʻgʻri'}
                 </p>
-                <p className="flex items-center gap-1 text-sm font-bold text-foreground/80">
+                <p className="mt-1 flex items-center gap-1 text-sm font-bold text-foreground/80">
                   <Sparkles className="size-4" aria-hidden="true" />+{answered.xpAwarded} XP
                   {!answered.isCorrect ? (
                     <span className="font-semibold">
@@ -376,7 +393,7 @@ function FooterBar({
               </div>
             </motion.div>
           ) : (
-            <p className="hidden text-sm text-muted-foreground sm:block">
+            <p className="hidden text-sm text-ink-soft sm:block">
               Variantni tanlang: <kbd className="font-bold">1–4</kbd> yoki{' '}
               <kbd className="font-bold">A–D</kbd>
             </p>

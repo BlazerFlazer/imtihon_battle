@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { accuracyTone, percent } from '@/components/practice/accuracy';
 import { AppShell } from '@/components/app-shell';
+import { PageHeader } from '@/components/paper/page-header';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Progress } from '@/components/ui/progress';
@@ -53,18 +54,15 @@ export default async function MistakesPage() {
   return (
     <AppShell>
       <div className="max-w-3xl">
-        <h1 className="text-2xl font-extrabold sm:text-3xl">Xatolar ustida ishlash</h1>
-        <p className="mt-1 text-base text-pretty text-muted-foreground">
-          Har bir mavzu boʻyicha xatolaringiz hisoblanadi va eng zaif mavzulardan shaxsiy test
-          tuziladi.
-        </p>
-        <ul className="mt-4 flex flex-wrap gap-2">
+        <PageHeader
+          title="Xatolar ustida ishlash"
+          note="xatolar — eng yaxshi oʻqituvchi"
+          description="Har bir mavzu boʻyicha xatolaringiz hisoblanadi va eng zaif mavzulardan shaxsiy test tuziladi."
+        />
+        <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1">
           {rules.map((rule) => (
-            <li
-              key={rule}
-              className="inline-flex h-8 items-center gap-1.5 rounded-full bg-muted px-3 text-sm font-semibold"
-            >
-              <Check className="size-4 text-success" aria-hidden="true" />
+            <li key={rule} className="inline-flex items-center gap-1.5 text-sm font-semibold">
+              <Check className="size-4 text-success-ink" strokeWidth={3} aria-hidden="true" />
               {rule}
             </li>
           ))}
@@ -73,7 +71,7 @@ export default async function MistakesPage() {
         {topics.length === 0 ? (
           <EmptyState
             className="mt-8 rounded-card border border-border bg-card"
-            art={<Target className="size-9 text-primary" />}
+            art={<Target className="size-9 text-primary-ink" />}
             title="Hozircha zaif mavzular yoʻq"
             description={`Mavzu zaif hisoblanishi uchun unda kamida ${WEAK_TOPIC_MIN_ANSWERS} ta javob boʻlishi kerak. Koʻproq test yeching — tizim xatolaringizni oʻzi topadi.`}
             action={
@@ -85,10 +83,10 @@ export default async function MistakesPage() {
         ) : (
           <>
             {isPro ? (
-              <section className="mt-8 flex flex-col gap-4 rounded-card border-2 border-primary/30 bg-primary-soft/40 p-5 sm:flex-row sm:items-center sm:justify-between">
+              <section className="mt-8 flex flex-col gap-4 rounded-card border-2 border-edge bg-card bg-grid p-5 shadow-(--elev-sticker) sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <h2 className="text-lg font-extrabold">Shaxsiy test tayyor</h2>
-                  <p className="text-sm text-muted-foreground">
+                  <h2 className="text-lg">Shaxsiy test tayyor</h2>
+                  <p className="text-sm text-ink-soft">
                     10 ta savol eng zaif {Math.min(5, topics.length)} ta mavzudan: avval xato
                     qilganlaringiz, keyin yangilari.
                   </p>
@@ -96,15 +94,15 @@ export default async function MistakesPage() {
                 <StartMistakes resumable={unfinished !== null} />
               </section>
             ) : (
-              <section className="mt-8 overflow-hidden rounded-card border-2 border-pro-to/40 bg-card shadow-(--elev-pro)">
+              <section className="mt-8 overflow-hidden rounded-card border-2 border-edge bg-card shadow-(--elev-sticker)">
                 <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-start gap-3">
-                    <span className="grid size-11 shrink-0 place-items-center rounded-full bg-gradient-pro text-pro-foreground">
+                    <span className="grid size-11 shrink-0 -rotate-6 place-items-center rounded-full border-2 border-edge fill-grain text-pro-foreground [--fill:var(--iridescent)]">
                       <Lock className="size-5" aria-hidden="true" />
                     </span>
                     <div>
-                      <h2 className="text-lg font-extrabold">Shaxsiy test — PRO imkoniyati</h2>
-                      <p className="text-sm text-muted-foreground">
+                      <h2 className="text-lg">Shaxsiy test — PRO imkoniyati</h2>
+                      <p className="text-sm text-ink-soft">
                         Zaif mavzularingiz quyida. PRO bilan ulardan avtomatik test tuziladi.
                       </p>
                     </div>
@@ -116,21 +114,25 @@ export default async function MistakesPage() {
               </section>
             )}
 
-            <h2 className="mt-8 text-lg font-extrabold">Zaif mavzular</h2>
-            <ul className="mt-3 flex flex-col gap-3">
+            <h2 className="mt-8 text-lg">Zaif mavzular</h2>
+            {/* Weakest first, numbered in red in the margin of one ruled sheet. */}
+            <ol className="mt-3 rounded-card border border-border bg-card bg-margin shadow-md">
               {topics.map((topic, index) => {
                 const tone = accuracyTone(topic.correct, topic.total);
                 return (
                   <li
                     key={topic.id}
-                    className="flex flex-col gap-3 rounded-card border border-border bg-card p-4 sm:flex-row sm:items-center"
+                    className="relative flex flex-col gap-3 border-b border-dashed border-border py-4 pr-4 pl-16 last:border-b-0 sm:flex-row sm:items-center"
                   >
-                    <span className="hidden size-8 shrink-0 place-items-center rounded-full bg-muted text-sm font-extrabold text-muted-foreground sm:grid">
-                      {index + 1}
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-4 left-0 flex w-10 justify-end font-hand text-2xl leading-none whitespace-nowrap text-error-ink"
+                    >
+                      {index + 1}.
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="font-bold">{localize(topic.title, locale)}</p>
-                      <p className="text-sm text-muted-foreground">
+                      <p className="text-sm text-ink-soft">
                         {localize(topic.subjectTitle, locale)} · {topic.total} javob
                         {topic.lastWrongAt
                           ? ` · oxirgi xato ${formatDayUz(topic.lastWrongAt)}`
@@ -146,7 +148,7 @@ export default async function MistakesPage() {
                         />
                         <span className="flex items-center gap-1 text-sm font-bold tabular-nums">
                           {tone === 'error' ? (
-                            <TriangleAlert className="size-4 text-error" aria-hidden="true" />
+                            <TriangleAlert className="size-4 text-error-ink" aria-hidden="true" />
                           ) : null}
                           {percent(topic.correct, topic.total)}%
                         </span>
@@ -154,7 +156,7 @@ export default async function MistakesPage() {
                     </div>
                     <Button
                       asChild
-                      variant="outline"
+                      variant="secondary"
                       size="sm"
                       className="self-start sm:self-center"
                     >
@@ -165,7 +167,7 @@ export default async function MistakesPage() {
                   </li>
                 );
               })}
-            </ul>
+            </ol>
           </>
         )}
       </div>

@@ -39,13 +39,15 @@ export default async function CheckoutPage({
       <div className="max-w-2xl">
         <Link
           href="/pro"
-          className="inline-flex min-h-10 items-center gap-1.5 text-sm font-bold text-muted-foreground hover:text-foreground"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-field pr-2 text-sm font-bold text-ink-soft hover:text-foreground focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-solid"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
           Tariflar
         </Link>
-        <h1 className="mt-2 text-2xl font-extrabold sm:text-3xl">PRO uchun toʻlov</h1>
-        <p className="mt-1 text-base text-pretty text-muted-foreground">
+        <h1 className="mt-2 font-display text-[1.75rem] leading-[1.15] sm:text-[2.25rem]">
+          PRO uchun toʻlov
+        </h1>
+        <p className="mt-2 text-base text-pretty text-ink-soft">
           {isPro && user.proUntil
             ? `Hozirgi obuna ${formatDayUz(user.proUntil)}gacha. Yangi muddat unga qoʻshiladi.`
             : 'Kartaga oʻtkazma qiling va chek rasmini yuboring. Administrator tekshirgach, PRO yoqiladi.'}
@@ -56,11 +58,11 @@ export default async function CheckoutPage({
         ) : (
           <EmptyState
             className="mt-8 rounded-card border border-border bg-card"
-            art={<CircleAlert className="size-9 text-warning" />}
+            art={<CircleAlert className="size-9 text-warning-ink" />}
             title="Toʻlov vaqtincha mavjud emas"
             description="Toʻlov kartasi hali sozlanmagan. Birozdan soʻng qayta urinib koʻring yoki @policecoding ga yozing."
             action={
-              <Button asChild variant="outline">
+              <Button asChild variant="secondary">
                 <Link href="/pro">Tariflarga qaytish</Link>
               </Button>
             }

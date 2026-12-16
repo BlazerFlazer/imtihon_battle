@@ -5,6 +5,7 @@ import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import { useEffect, useId, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { InkCheck } from '@/components/ink/marks';
 import { Button } from '@/components/ui/button';
 import { ApiRequestError } from '@/lib/client/api';
 import { useApiFetch } from '@/lib/client/api-context';
@@ -34,23 +35,29 @@ function Step({
   children: React.ReactNode;
 }) {
   return (
+    // A form filled in by hand: the step number is written in the margin and ticked off when done.
     <li className="relative flex gap-4 pb-8 last:pb-0">
       <span
         aria-hidden="true"
-        className="absolute top-10 bottom-1 left-[19px] w-0.5 rounded-full bg-border [li:last-child>&]:hidden"
+        className="absolute top-10 bottom-1 left-[19px] border-l-2 border-dashed border-border-strong/30 [li:last-child>&]:hidden"
       />
       <span
         className={cn(
-          'grid size-10 shrink-0 place-items-center rounded-full border-2 text-base font-extrabold tabular-nums transition-colors',
-          done
-            ? 'border-success bg-success text-white'
-            : 'border-primary/40 bg-primary-soft text-primary-ink',
+          'relative grid size-10 shrink-0 place-items-center font-hand text-[1.75rem] leading-none transition-colors',
+          done ? 'text-success-ink' : 'text-primary-ink',
         )}
       >
-        {done ? <Check className="size-5" strokeWidth={3} aria-label="Bajarildi" /> : index}
+        {done ? (
+          <>
+            <InkCheck className="size-9" />
+            <span className="sr-only">Bajarildi</span>
+          </>
+        ) : (
+          `${index})`
+        )}
       </span>
       <div className="min-w-0 flex-1 pt-1.5">
-        <h2 className="text-lg font-extrabold">{title}</h2>
+        <h2 className="text-lg">{title}</h2>
         <div className="mt-3">{children}</div>
       </div>
     </li>
@@ -171,10 +178,10 @@ export function CheckoutFlow({ card, initialPlan }: { card: CardDisplay; initial
               <label
                 key={option.id}
                 className={cn(
-                  'flex min-h-16 cursor-pointer flex-col items-center justify-center rounded-field border-2 px-2 text-center transition-colors',
+                  'flex min-h-16 cursor-pointer flex-col items-center justify-center rounded-field border-2 px-2 text-center transition-[border-color,box-shadow,translate]',
                   option.id === planId
-                    ? 'border-primary bg-primary-soft/60'
-                    : 'border-border bg-card hover:border-primary/40',
+                    ? '-translate-y-0.5 border-edge bg-card shadow-[3px_3px_0_var(--edge)]'
+                    : 'border-dashed border-border-strong/40 bg-card hover:border-solid hover:border-edge',
                   'has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring has-focus-visible:outline-solid',
                 )}
               >
@@ -187,8 +194,8 @@ export function CheckoutFlow({ card, initialPlan }: { card: CardDisplay; initial
                   disabled={sending}
                   className="sr-only"
                 />
-                <span className="font-extrabold">{option.months} oy</span>
-                <span className="text-xs font-semibold text-muted-foreground tabular-nums sm:text-sm">
+                <span className="font-display">{option.months} oy</span>
+                <span className="text-xs font-semibold text-ink-soft tabular-nums sm:text-sm">
                   {formatUzs(option.priceUzs)}
                 </span>
               </label>
@@ -198,10 +205,11 @@ export function CheckoutFlow({ card, initialPlan }: { card: CardDisplay; initial
       </Step>
 
       <Step index={2} title="Kartaga oʻtkazing" done={copied}>
-        <div className="overflow-hidden rounded-card bg-[linear-gradient(135deg,var(--primary)_0%,color-mix(in_oklab,var(--primary)_55%,black)_100%)] p-5 text-white shadow-(--elev-2)">
+        {/* The bank card, printed in ink with grain rather than a smooth gradient. */}
+        <div className="overflow-hidden rounded-card border-2 border-edge fill-grain p-5 text-white shadow-(--elev-sticker) [--fill:linear-gradient(135deg,#2747d6,#1c2340_75%)]">
           <div className="flex items-center justify-between">
             <span className="text-sm font-bold tracking-wide opacity-80">Toʻlov kartasi</span>
-            <span className="rounded-md bg-white/15 px-2 py-0.5 text-xs font-extrabold">
+            <span className="rounded-[4px] border border-white/50 px-2 py-0.5 text-xs font-extrabold">
               {card.type === 'HUMO' ? 'Humo' : 'Uzcard'}
             </span>
           </div>
@@ -222,14 +230,14 @@ export function CheckoutFlow({ card, initialPlan }: { card: CardDisplay; initial
           >
             {copied ? 'Raqam nusxalandi' : 'Karta raqamini nusxalash'}
           </Button>
-          <Button variant="outline" leftIcon={<Copy />} onClick={() => void copyAmount()}>
+          <Button variant="secondary" leftIcon={<Copy />} onClick={() => void copyAmount()}>
             Summa: {formatUzs(plan.priceUzs)}
           </Button>
         </div>
-        <p className="mt-3 text-sm text-pretty text-muted-foreground">
+        <p className="mt-3 text-sm text-pretty text-ink-soft">
           Bank ilovasi, Click yoki Payme orqali aynan{' '}
-          <strong className="text-foreground">{formatUzs(plan.priceUzs)}</strong> oʻtkazing va
-          chekning skrinshotini oling.
+          <strong className="mark-marker text-foreground">{formatUzs(plan.priceUzs)}</strong>{' '}
+          oʻtkazing va chekning skrinshotini oling.
         </p>
       </Step>
 
@@ -247,16 +255,16 @@ export function CheckoutFlow({ card, initialPlan }: { card: CardDisplay; initial
           disabled={sending}
         />
         {file && preview ? (
-          <div className="flex items-center gap-4 rounded-card border border-border bg-card p-3">
+          <div className="flex items-center gap-4 rounded-card border-2 border-edge bg-card p-3 shadow-[2px_2px_0_var(--edge)]">
             {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
             <img
               src={preview}
               alt="Tanlangan chek"
-              className="size-20 shrink-0 rounded-field border border-border object-cover"
+              className="size-20 shrink-0 -rotate-2 rounded-[4px] border-2 border-edge object-cover"
             />
             <div className="min-w-0 flex-1">
               <p className="truncate font-bold">{file.name}</p>
-              <p className="text-sm text-muted-foreground">{formatSize(file.size)}</p>
+              <p className="text-sm text-ink-soft">{formatSize(file.size)}</p>
             </div>
             <Button
               variant="ghost"
@@ -276,11 +284,11 @@ export function CheckoutFlow({ card, initialPlan }: { card: CardDisplay; initial
               event.preventDefault();
               pickFile(event.dataTransfer.files[0]);
             }}
-            className="flex min-h-36 cursor-pointer flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed border-border bg-muted/40 px-4 text-center transition-colors hover:border-primary/50 hover:bg-primary-soft/30"
+            className="flex min-h-36 cursor-pointer flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed border-border-strong/50 bg-paper-2 bg-grid px-4 text-center transition-colors hover:border-edge has-focus-visible:outline-3 has-focus-visible:outline-ring has-focus-visible:outline-solid"
           >
-            <ImageUp className="size-8 text-primary" aria-hidden="true" />
+            <ImageUp className="size-8 text-primary-ink" aria-hidden="true" />
             <span className="font-bold">Chek rasmini tanlang</span>
-            <span className="text-sm text-muted-foreground">JPG, PNG yoki WEBP · 4 MB gacha</span>
+            <span className="text-sm text-ink-soft">JPG, PNG yoki WEBP · 4 MB gacha</span>
           </label>
         )}
         <Button
@@ -294,7 +302,7 @@ export function CheckoutFlow({ card, initialPlan }: { card: CardDisplay; initial
         >
           Chekni yuborish
         </Button>
-        <p className="mt-2 text-center text-sm text-muted-foreground">
+        <p className="mt-2 text-center text-sm text-ink-soft">
           Odatda bir necha soat ichida tekshiriladi. Natija Telegram bot orqali keladi.
         </p>
       </Step>

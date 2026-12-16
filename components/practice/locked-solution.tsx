@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
  */
 export function LockedSolution() {
   return (
-    <div className="relative overflow-hidden rounded-card border border-border bg-muted/40 p-5">
+    <div className="relative overflow-hidden rounded-card border-2 border-dashed border-border-strong/40 bg-card bg-lines p-5">
       <div aria-hidden="true" className="flex flex-col gap-3 blur-[5px] select-none">
         {[92, 78, 85, 60, 88, 70, 82, 45].map((width, index) => (
           <div
@@ -20,7 +20,7 @@ export function LockedSolution() {
         ))}
       </div>
       <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-card/40 px-4 text-center">
-        <span className="grid size-11 place-items-center rounded-full bg-gradient-pro text-pro-foreground shadow-(--elev-pro)">
+        <span className="grid size-11 -rotate-6 place-items-center rounded-full border-2 border-edge fill-grain text-pro-foreground shadow-[2px_2px_0_var(--edge)] [--fill:var(--iridescent)]">
           <Lock className="size-5" aria-hidden="true" />
         </span>
         <p className="text-sm font-bold">Bosqichma-bosqich yechim PRO obunachilari uchun</p>

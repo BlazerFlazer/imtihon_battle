@@ -14,7 +14,7 @@ export function DailyUsagePill({
     return (
       <span
         className={cn(
-          'inline-flex h-9 items-center gap-1.5 rounded-full bg-gradient-pro px-3.5 text-sm font-bold text-pro-foreground',
+          'inline-flex h-9 -rotate-1 items-center gap-1.5 rounded-[6px] border-2 border-edge fill-grain px-3.5 text-sm font-bold text-pro-foreground [--fill:var(--iridescent)]',
           className,
         )}
       >
@@ -27,15 +27,16 @@ export function DailyUsagePill({
   const remaining = usage.remaining ?? 0;
   const tone =
     remaining === 0
-      ? 'bg-error-soft text-error-ink'
+      ? 'border-error-ink/70 bg-error-soft text-error-ink'
       : remaining <= 5
-        ? 'bg-warning-soft text-warning-ink'
-        : 'bg-primary-soft text-primary-ink';
+        ? 'border-warning-ink/60 bg-warning-soft text-warning-ink'
+        : 'border-primary-ink/70 bg-primary-soft text-primary-ink';
 
   return (
     <span
       className={cn(
-        'inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-bold',
+        // A rubber stamp, like the badges.
+        'inline-flex h-9 -rotate-1 items-center gap-1.5 rounded-[6px] border-2 px-3.5 text-sm font-bold',
         tone,
         className,
       )}

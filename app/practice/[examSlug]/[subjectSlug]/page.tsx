@@ -6,6 +6,8 @@ import { accuracyTone, percent } from '@/components/practice/accuracy';
 import { DailyUsagePill } from '@/components/practice/daily-usage-pill';
 import { SubjectIcon } from '@/components/practice/subject-icon';
 import { AppShell } from '@/components/app-shell';
+import { cn } from '@/lib/utils';
+import { ruledRow } from '@/components/paper/panel';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { getCurrentUser } from '@/lib/auth/session';
@@ -49,25 +51,31 @@ export default async function SubjectPage({ params }: { params: Promise<Params> 
       <div className="max-w-3xl">
         <Link
           href="/practice"
-          className="inline-flex min-h-11 items-center gap-1 rounded-field pr-2 text-sm font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-solid"
+          className="inline-flex min-h-11 items-center gap-1 rounded-field pr-2 text-sm font-semibold text-ink-soft hover:text-foreground focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-solid"
         >
           <ChevronLeft className="size-4" aria-hidden="true" />
           {localize(exam.title, locale)}
         </Link>
         <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
-            <span className="grid size-14 shrink-0 place-items-center rounded-card bg-primary-soft text-primary-ink">
+            <span className="grid size-14 shrink-0 -rotate-3 place-items-center rounded-[6px] border-2 border-edge bg-primary-soft text-primary-ink shadow-[2px_2px_0_var(--edge)]">
               <SubjectIcon name={subject.icon} className="size-7" />
             </span>
-            <h1 className="text-2xl font-extrabold sm:text-3xl">
-              {localize(subject.title, locale)}
-            </h1>
+            <div>
+              <h1 className="font-display text-[1.75rem] leading-[1.15] sm:text-[2.25rem]">
+                {localize(subject.title, locale)}
+              </h1>
+              <p className="mt-1 font-hand text-xl leading-none text-primary-ink">
+                mundarija · {subject.topics.length} mavzu
+              </p>
+            </div>
           </div>
           <DailyUsagePill usage={usage} className="self-start sm:self-auto" />
         </div>
 
-        <ul className="mt-8 flex flex-col gap-3">
-          {subject.topics.map((topic) => {
+        {/* The table of contents of an exercise book: one ruled sheet, topic numbers in the margin. */}
+        <ol className="mt-8 rounded-card border border-border bg-card bg-margin shadow-md">
+          {subject.topics.map((topic, index) => {
             const stat = progress.get(topic.id);
             const locked = topic.isPremium && !isPro;
             const tone = stat ? accuracyTone(stat.correct, stat.total) : null;
@@ -75,11 +83,20 @@ export default async function SubjectPage({ params }: { params: Promise<Params> 
             return (
               <li
                 key={topic.id}
-                className="flex flex-col gap-4 rounded-card border border-border bg-card p-5 shadow-(--elev-sm) sm:flex-row sm:items-center"
+                className={cn(
+                  'relative flex flex-col gap-4 py-5 pr-5 pl-16 sm:flex-row sm:items-center',
+                  ruledRow,
+                )}
               >
+                <span
+                  aria-hidden="true"
+                  className="absolute top-5 left-0 flex w-10 justify-end font-hand text-2xl leading-none whitespace-nowrap text-error-ink"
+                >
+                  {index + 1}.
+                </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-lg font-extrabold">{title}</h2>
+                    <h2 className="text-base sm:text-lg">{title}</h2>
                     {topic.isPremium ? (
                       <Badge variant="pro">
                         <Crown aria-hidden="true" />
@@ -88,7 +105,7 @@ export default async function SubjectPage({ params }: { params: Promise<Params> 
                     ) : null}
                   </div>
                   {topic.description ? (
-                    <p className="mt-1 text-sm text-pretty text-muted-foreground">
+                    <p className="mt-1 text-sm text-pretty text-ink-soft">
                       {localize(topic.description, locale)}
                     </p>
                   ) : null}
@@ -101,14 +118,15 @@ export default async function SubjectPage({ params }: { params: Promise<Params> 
                         className="h-2 max-w-48"
                         aria-label={`${title}: aniqlik`}
                       />
-                      <span className="text-xs font-semibold whitespace-nowrap text-muted-foreground">
+                      <span className="text-xs font-semibold whitespace-nowrap text-ink-soft">
                         <span className="tabular-nums">{percent(stat.correct, stat.total)}%</span> ·{' '}
                         {toneLabels[tone]} · {stat.total} javob
                       </span>
                     </div>
                   ) : (
-                    <p className="mt-2 text-xs font-semibold text-muted-foreground">
-                      {topic.questionCount} savol · hali yechilmagan
+                    <p className="mt-2 text-xs font-semibold text-ink-soft">
+                      {topic.questionCount} savol ·{' '}
+                      <span className="font-hand text-base text-primary-ink">hali yechilmagan</span>
                     </p>
                   )}
                 </div>
@@ -126,7 +144,7 @@ export default async function SubjectPage({ params }: { params: Promise<Params> 
               </li>
             );
           })}
-        </ul>
+        </ol>
       </div>
     </AppShell>
   );

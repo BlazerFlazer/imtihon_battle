@@ -3,6 +3,7 @@
 import { Copy, Send, Share2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import type { InviteLinks } from '@/lib/shared/ranking';
 
 const INVITE_TEXT =
@@ -35,13 +36,16 @@ export function InviteCard({ links }: { links: InviteLinks }) {
   };
 
   return (
-    <section className="rounded-card bg-linear-to-br from-primary to-primary-2 p-5 text-primary-foreground sm:p-6">
-      <h2 className="text-xl font-extrabold">Doʻstlaringizni taklif qiling</h2>
-      <p className="mt-1 max-w-prose text-primary-foreground/85">
+    // An invitation card pinned to the page; the link is filled into a form field.
+    <Card as="section" variant="sticker" tape tilt="left" className="bg-grid p-5 sm:p-6">
+      <h2 className="text-xl">Doʻstlaringizni taklif qiling</h2>
+      <p className="mt-1 max-w-prose text-ink-soft">
         Havola orqali kirgan har bir doʻst ikkalangizning doʻstlar reytingingizga qoʻshiladi.
       </p>
-      <div className="mt-4 flex min-h-12 items-center gap-2 rounded-field bg-black/20 py-1.5 pr-1.5 pl-4">
-        <code className="min-w-0 flex-1 truncate text-sm font-semibold">{link}</code>
+      <div className="mt-4 flex min-h-12 items-center gap-2 rounded-field border-2 border-dashed border-border-strong/50 bg-card py-1.5 pr-1.5 pl-4">
+        <code className="min-w-0 flex-1 truncate font-mono text-sm font-semibold text-primary-ink">
+          {link}
+        </code>
         <Button
           size="sm"
           variant="secondary"
@@ -53,20 +57,20 @@ export function InviteCard({ links }: { links: InviteLinks }) {
         </Button>
       </div>
       <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-        <Button variant="secondary" leftIcon={<Send />} asChild className="sm:flex-1">
+        <Button leftIcon={<Send />} asChild className="sm:flex-1">
           <a href={telegramShare} target="_blank" rel="noopener noreferrer">
             Telegramda yuborish
           </a>
         </Button>
         <Button
-          variant="ghost"
+          variant="secondary"
           leftIcon={<Share2 />}
-          className="text-primary-foreground hover:bg-white/15 sm:flex-1"
+          className="sm:flex-1"
           onClick={() => void share()}
         >
           Boshqa ilova orqali
         </Button>
       </div>
-    </section>
+    </Card>
   );
 }

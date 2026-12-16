@@ -13,15 +13,17 @@ interface EmptyStateProps {
 export function EmptyState({ art, title, description, action, className }: EmptyStateProps) {
   return (
     <div className={cn('flex flex-col items-center gap-3 px-6 py-10 text-center', className)}>
+      {/* A rubber stamp: ink ring over halftone dots. */}
       <div
         aria-hidden="true"
-        className="mb-2 grid size-20 place-items-center rounded-card bg-primary-soft text-[2.5rem] leading-none"
+        className="relative mb-2 grid size-20 -rotate-3 place-items-center rounded-full border-2 border-edge bg-paper-2 text-[2.5rem] leading-none"
       >
-        {art}
+        <span className="absolute inset-1 rounded-full bg-halftone text-primary/35" />
+        <span className="relative">{art}</span>
       </div>
-      <h3 className="text-lg font-extrabold text-balance">{title}</h3>
+      <h3 className="text-lg text-balance">{title}</h3>
       {description ? (
-        <p className="max-w-sm text-base text-pretty text-muted-foreground">{description}</p>
+        <p className="max-w-sm text-base text-pretty text-ink-soft">{description}</p>
       ) : null}
       {action ? <div className="mt-3">{action}</div> : null}
     </div>

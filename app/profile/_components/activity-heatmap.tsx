@@ -57,7 +57,7 @@ export function ActivityHeatmap({ days, todayKey }: { days: ActivityDay[]; today
     <figure className="relative">
       <div ref={scroller} className="scrollbar-none overflow-x-auto pb-1">
         <div className="inline-flex flex-col gap-1.5" aria-hidden="true">
-          <div className="flex gap-[3px] pl-7 text-xs font-semibold text-muted-foreground">
+          <div className="flex gap-[3px] pl-7 text-xs font-semibold text-ink-soft">
             {weeks.map((week, index) => (
               <span key={week[0]?.date ?? index} className="w-3 overflow-visible whitespace-nowrap">
                 {monthLabels[index] ?? ''}
@@ -65,7 +65,7 @@ export function ActivityHeatmap({ days, todayKey }: { days: ActivityDay[]; today
             ))}
           </div>
           <div className="flex gap-[3px]">
-            <div className="mr-1 flex w-6 flex-col gap-[3px] text-[11px] leading-3 font-semibold text-muted-foreground">
+            <div className="mr-1 flex w-6 flex-col gap-[3px] text-[11px] leading-3 font-semibold text-ink-soft">
               {weekdayLabels.map((label, index) => (
                 <span key={index} className="h-3">
                   {label}
@@ -103,14 +103,14 @@ export function ActivityHeatmap({ days, todayKey }: { days: ActivityDay[]; today
           style={{ left: hovered.x, top: hovered.y - 6 }}
         >
           <span className="font-bold tabular-nums">{hovered.day.count} ta javob</span>
-          <span className="text-muted-foreground">
+          <span className="text-ink-soft">
             {' '}
             · {formatDayUz(`${hovered.day.date}T12:00:00+05:00`)}
           </span>
         </div>
       ) : null}
 
-      <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
+      <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm text-ink-soft">
         <span>
           Oxirgi 6 oyda <span className="font-bold text-foreground">{activeDays}</span> kun faol,{' '}
           <span className="font-bold text-foreground">{total}</span> ta javob

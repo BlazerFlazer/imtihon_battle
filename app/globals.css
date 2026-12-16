@@ -526,6 +526,33 @@
   background-image: var(--iridescent);
 }
 
+/* Text link in pen ink; a hand-drawn underline is drawn in on hover. */
+@utility link-ink {
+  font-weight: 700;
+  color: var(--primary-ink);
+  background-image: var(--hand-underline);
+  background-repeat: no-repeat;
+  background-size: 0% 6px;
+  background-position: 0 100%;
+  padding-bottom: 3px;
+  transition: background-size 200ms var(--ease-out-soft, ease-out);
+  &:hover {
+    background-size: 100% 6px;
+  }
+  &:focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+}
+
+/* A square-dot grid (profile and stats pages). */
+@utility bg-dots {
+  background-image: radial-gradient(var(--grid-major) 1.2px, transparent 1.4px);
+  background-size: 18px 18px;
+  background-position: 9px 9px;
+}
+
 /* Yellow highlighter behind a word. */
 @utility mark-marker {
   background-image: linear-gradient(

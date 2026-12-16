@@ -31,10 +31,11 @@ export function PlanPicker({ isPro, pendingId }: { isPro: boolean; pendingId: st
               <label
                 key={plan.id}
                 className={cn(
-                  'relative flex cursor-pointer flex-col gap-1 rounded-card border-2 bg-card p-5 transition-[border-color,box-shadow]',
+                  // Plans as tickets: the chosen one is lifted off the page with a hard shadow.
+                  'relative flex cursor-pointer flex-col gap-1 rounded-card border-2 bg-card p-5 transition-[border-color,box-shadow,translate] duration-150',
                   active
-                    ? 'border-pro-to shadow-(--elev-pro)'
-                    : 'border-border hover:border-pro-to/50',
+                    ? '-translate-y-1 border-edge shadow-[4px_6px_0_var(--edge)]'
+                    : 'border-dashed border-border-strong/40 hover:border-solid hover:border-edge',
                   'has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring has-focus-visible:outline-solid',
                 )}
               >
@@ -47,30 +48,30 @@ export function PlanPicker({ isPro, pendingId }: { isPro: boolean; pendingId: st
                   className="sr-only"
                 />
                 {plan.id === DEFAULT_PRO_PLAN_ID ? (
-                  <span className="absolute -top-3 left-4 rounded-full bg-gradient-pro px-2.5 py-0.5 text-xs font-extrabold text-pro-foreground">
+                  <span className="absolute -top-3.5 left-4 -rotate-3 rounded-[3px] border-[1.5px] border-edge bg-marker px-2 py-0.5 text-xs font-extrabold text-[#1c2340]">
                     Ommabop
                   </span>
                 ) : null}
                 <span className="flex items-center justify-between">
-                  <span className="text-lg font-extrabold">{planNames[plan.id]}</span>
+                  <span className="font-display text-lg">{planNames[plan.id]}</span>
                   <span
                     aria-hidden="true"
                     className={cn(
                       'grid size-6 place-items-center rounded-full border-2',
-                      active ? 'border-pro-to bg-pro-to text-white' : 'border-border',
+                      active ? 'border-edge bg-pen text-white' : 'border-border-strong/50',
                     )}
                   >
                     {active ? <Check className="size-3.5" strokeWidth={3} /> : null}
                   </span>
                 </span>
-                <span className="text-2xl font-extrabold whitespace-nowrap tabular-nums sm:text-xl lg:text-2xl">
+                <span className="font-display text-2xl whitespace-nowrap text-primary-ink tabular-nums sm:text-xl lg:text-2xl">
                   {formatUzs(plan.priceUzs)}
                 </span>
-                <span className="text-sm text-muted-foreground tabular-nums">
+                <span className="text-sm text-ink-soft tabular-nums">
                   {formatUzs(monthlyPriceUzs(plan))} / oy
                 </span>
                 {savings > 0 ? (
-                  <span className="mt-1 self-start rounded-full bg-success-soft px-2 py-0.5 text-xs font-bold text-success-ink">
+                  <span className="mt-1 self-start font-hand text-xl leading-none text-success-ink">
                     {savings}% tejaysiz
                   </span>
                 ) : null}
@@ -88,7 +89,7 @@ export function PlanPicker({ isPro, pendingId }: { isPro: boolean; pendingId: st
           </Link>
         )}
       </Button>
-      <p className="mt-2 text-center text-sm text-muted-foreground">
+      <p className="mt-3 text-center text-sm text-ink-soft">
         Toʻlov Uzcard yoki Humo kartasiga oʻtkazma orqali. Muddat toʻlov tasdiqlangan kundan
         hisoblanadi{isPro ? ' va joriy muddatga qoʻshiladi' : ''}.
       </p>

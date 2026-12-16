@@ -42,7 +42,7 @@ export function FriendList({ initial }: { initial: FriendView[] }) {
 
   if (friends.length === 0) {
     return (
-      <p className="rounded-card border border-dashed border-border p-6 text-center text-muted-foreground">
+      <p className="rounded-card border-2 border-dashed border-border-strong/40 p-6 text-center font-hand text-xl leading-snug text-primary-ink">
         Hali doʻstlar yoʻq. Yuqoridagi havolani yuboring yoki battledan keyin raqiblarni qoʻshing.
       </p>
     );
@@ -50,21 +50,24 @@ export function FriendList({ initial }: { initial: FriendView[] }) {
 
   return (
     <>
-      <ul className="flex flex-col divide-y divide-border rounded-card border border-border">
+      <ul className="flex flex-col rounded-card border border-border bg-card shadow-md">
         {friends.map((friend) => (
-          <li key={friend.userId} className="flex min-h-16 items-center gap-3 px-4 py-2">
+          <li
+            key={friend.userId}
+            className="flex min-h-16 items-center gap-3 border-b border-dashed border-border px-4 py-2 last:border-b-0"
+          >
             <Avatar name={friend.name} src={friend.photoUrl} pro={friend.isPro} />
             <div className="min-w-0 flex-1">
               <p className="flex items-center gap-2 font-bold">
                 <span className="truncate">{friend.name}</span>
                 {friend.isPro ? <Badge variant="pro">PRO</Badge> : null}
               </p>
-              <p className="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
+              <p className="flex flex-wrap items-center gap-x-3 text-sm text-ink-soft">
                 <span>{friend.level}-daraja</span>
                 <span>Bu hafta {formatNumber(friend.weeklyXp)} XP</span>
                 {friend.streak > 0 ? (
                   <span className="flex items-center gap-0.5">
-                    <Flame className="size-4 text-orange-500" aria-hidden="true" />
+                    <Flame className="size-4 text-warning-ink" aria-hidden="true" />
                     {friend.streak} kun
                   </span>
                 ) : null}
@@ -87,10 +90,8 @@ export function FriendList({ initial }: { initial: FriendView[] }) {
         onOpenChange={(open) => (!open ? setRemoving(null) : undefined)}
       >
         <DialogContent>
-          <DialogTitle className="pr-10 text-xl font-extrabold">
-            {removing?.name}ni olib tashlaysizmi?
-          </DialogTitle>
-          <DialogDescription className="mt-2 text-muted-foreground">
+          <DialogTitle className="pr-10">{removing?.name}ni olib tashlaysizmi?</DialogTitle>
+          <DialogDescription className="mt-2 text-ink-soft">
             Siz bir-biringizning doʻstlar reytingidan chiqib ketasiz. Keyinroq yana taklif havolasi
             orqali qoʻshilishingiz mumkin.
           </DialogDescription>

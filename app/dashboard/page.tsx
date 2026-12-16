@@ -16,8 +16,10 @@ import { redirect } from 'next/navigation';
 import { percent } from '@/components/practice/accuracy';
 import { SubjectIcon } from '@/components/practice/subject-icon';
 import { AppShell } from '@/components/app-shell';
+import { PageHeader } from '@/components/paper/page-header';
+import { Panel, ruledRow } from '@/components/paper/panel';
+import { ScoreSheet } from '@/components/paper/score-sheet';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { getCurrentUser } from '@/lib/auth/session';
 import { getCatalog } from '@/lib/practice/catalog';
@@ -58,87 +60,96 @@ export default async function DashboardPage() {
 
   return (
     <AppShell>
-      <h1 className="text-2xl font-extrabold text-balance sm:text-3xl">Salom, {user.firstName}!</h1>
-      <p className="mt-1 text-base text-muted-foreground">{greeting(streak)}</p>
+      <PageHeader
+        title={
+          <>
+            Salom, <span className="mark-marker">{user.firstName}</span>!
+          </>
+        }
+        note={greeting(streak)}
+      />
 
-      <div className="mt-6 grid gap-3 sm:grid-cols-3">
-        <Card className="p-4">
-          <p className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
-            <Sparkles className="size-4 text-primary" aria-hidden="true" />
-            {level.level}-daraja
-          </p>
-          <p className="mt-1 text-2xl font-extrabold tabular-nums">{formatNumber(user.xp)} XP</p>
-          <Progress
-            value={level.current}
-            max={level.needed}
-            className="mt-3 h-2"
-            aria-label={`${level.level + 1}-darajagacha ${level.needed - level.current} XP qoldi`}
-          />
-          <Link
-            href={'/leaderboard' as Route}
-            className="mt-2 flex items-center gap-1 text-xs font-bold text-primary-ink hover:underline"
-          >
-            <Trophy className="size-3.5" aria-hidden="true" />
-            {places.week
-              ? `Haftalik reytingda ${places.week.rank}-oʻrin`
-              : 'Haftalik reytingga chiqing'}
-          </Link>
-        </Card>
-        <Card className="p-4">
-          <p className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
-            <Flame className="size-4 text-warning" aria-hidden="true" />
-            Seriya
-          </p>
-          <p className="mt-1 text-2xl font-extrabold tabular-nums">{streak} kun</p>
-          {atRisk ? (
-            <p className="mt-2 text-xs font-bold text-warning-ink">
-              Bugun hali mashq qilmadingiz: seriya yarim tunda uziladi.
-            </p>
-          ) : (
-            <p className="mt-2 text-xs text-muted-foreground">
-              Eng uzuni: {user.longestStreak} kun
-            </p>
-          )}
-        </Card>
-        <Card className="p-4">
-          <p className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
-            <Zap className="size-4 text-primary" aria-hidden="true" />
-            Bugungi savollar
-          </p>
-          {usage.limit === null ? (
-            <>
-              <p className="mt-1 text-2xl font-extrabold">Cheksiz</p>
-              <p className="mt-2 text-xs text-muted-foreground">
-                PRO · bugun {usage.used} ta yechildi
-              </p>
-            </>
-          ) : (
-            <>
-              <p className="mt-1 text-2xl font-extrabold tabular-nums">
-                {usage.remaining} / {usage.limit}
-                <span className="ml-1.5 text-sm font-semibold text-muted-foreground">qoldi</span>
-              </p>
-              <Progress
-                value={usage.remaining ?? 0}
-                max={usage.limit}
-                tone={usage.remaining === 0 ? 'warning' : 'success'}
-                className="mt-3 h-2"
-                aria-label="Bugun qolgan bepul savollar"
-              />
-            </>
-          )}
-        </Card>
-      </div>
+      <ScoreSheet
+        label="Bugungi holat"
+        className="mt-6"
+        items={[
+          {
+            icon: <Sparkles aria-hidden="true" />,
+            label: `${level.level}-daraja`,
+            value: `${formatNumber(user.xp)} XP`,
+            footer: (
+              <>
+                <Progress
+                  value={level.current}
+                  max={level.needed}
+                  className="h-2"
+                  aria-label={`${level.level + 1}-darajagacha ${level.needed - level.current} XP qoldi`}
+                />
+                <Link
+                  href={'/leaderboard' as Route}
+                  className="mt-2 inline-flex items-center gap-1 link-ink text-xs"
+                >
+                  <Trophy className="size-3.5" aria-hidden="true" />
+                  {places.week
+                    ? `Haftalik reytingda ${places.week.rank}-oʻrin`
+                    : 'Haftalik reytingga chiqing'}
+                </Link>
+              </>
+            ),
+          },
+          {
+            icon: <Flame aria-hidden="true" />,
+            label: 'Seriya',
+            value: `${streak} kun`,
+            footer: atRisk ? (
+              <span className="font-bold text-warning-ink">
+                Bugun hali mashq qilmadingiz: seriya yarim tunda uziladi.
+              </span>
+            ) : (
+              <span className="text-ink-soft">Eng uzuni: {user.longestStreak} kun</span>
+            ),
+          },
+          usage.limit === null
+            ? {
+                icon: <Zap aria-hidden="true" />,
+                label: 'Bugungi savollar',
+                value: 'Cheksiz',
+                footer: <span className="text-ink-soft">PRO · bugun {usage.used} ta yechildi</span>,
+              }
+            : {
+                icon: <Zap aria-hidden="true" />,
+                label: 'Bugungi savollar',
+                value: (
+                  <>
+                    {usage.remaining} / {usage.limit}
+                    <span className="ml-1.5 font-sans text-sm font-semibold text-ink-soft">
+                      qoldi
+                    </span>
+                  </>
+                ),
+                footer: (
+                  <Progress
+                    value={usage.remaining ?? 0}
+                    max={usage.limit}
+                    tone={usage.remaining === 0 ? 'warning' : 'success'}
+                    className="h-2"
+                    aria-label="Bugun qolgan bepul savollar"
+                  />
+                ),
+              },
+        ]}
+      />
 
       {resumable ? (
-        <section className="mt-4 flex flex-col gap-4 rounded-card border-2 border-primary/30 bg-primary-soft/40 p-5 sm:flex-row sm:items-center">
+        // A bookmark left in an unfinished test: a pen-blue strip on the paper.
+        <section className="mt-5 flex flex-col gap-4 rounded-card border-2 border-l-8 border-ring bg-card p-5 sm:flex-row sm:items-center">
           <PlayCircle
-            className="hidden size-10 shrink-0 text-primary sm:block"
+            className="hidden size-10 shrink-0 text-primary-ink sm:block"
             aria-hidden="true"
           />
           <div className="min-w-0 flex-1">
-            <h2 className="font-extrabold">Toʻxtagan joydan davom eting</h2>
-            <p className="truncate text-sm text-muted-foreground">
+            <h2 className="text-base">Toʻxtagan joydan davom eting</h2>
+            <p className="truncate text-sm text-ink-soft">
               {resumable.mode === 'MISTAKES'
                 ? 'Xatolar ustida ishlash'
                 : `${localize(resumable.topicTitle, locale)} · ${localize(resumable.subjectTitle, locale)}`}{' '}
@@ -157,55 +168,55 @@ export default async function DashboardPage() {
         </section>
       ) : null}
 
-      <section className="mt-4 flex flex-col gap-4 overflow-hidden rounded-card bg-gradient-primary p-5 text-primary-foreground shadow-(--elev-primary) sm:flex-row sm:items-center">
+      {/* Battles always sit on the thermal background, as on the landing. */}
+      <section className="mt-5 flex flex-col gap-4 overflow-hidden rounded-card border-2 border-edge bg-thermal p-5 text-[#1c2340] shadow-(--elev-sticker) sm:flex-row sm:items-center">
         <Swords className="hidden size-12 shrink-0 sm:block" aria-hidden="true" />
         <div className="min-w-0 flex-1">
-          <h2 className="text-lg font-extrabold">Doʻstlar bilan jonli battle</h2>
-          <p className="text-sm opacity-90">
+          <h2 className="text-lg">Doʻstlar bilan jonli battle</h2>
+          <p className="text-sm font-medium">
             Xona oching, kodni yuboring va kim tezroq ekanini aniqlang. Kunlik limit sarflanmaydi.
           </p>
         </div>
         <div className="flex flex-col gap-2 min-[400px]:flex-row">
-          <Button asChild variant="outline" leftIcon={<Swords />} className="border-transparent">
+          <Button asChild leftIcon={<Swords />}>
             <Link href={'/battle' as Route}>Battle boshlash</Link>
           </Button>
-          <Button
-            asChild
-            variant="ghost"
-            leftIcon={<LogIn />}
-            className="text-primary-foreground hover:text-foreground"
-          >
+          <Button asChild variant="secondary" leftIcon={<LogIn />}>
             <Link href={'/battle#join' as Route}>Kod bilan</Link>
           </Button>
         </div>
       </section>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <section className="rounded-card border border-border bg-card p-5">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-lg font-extrabold">Zaif mavzular</h2>
-            <Link
-              href={'/practice/mistakes' as Route}
-              className="text-sm font-bold text-primary-ink hover:underline"
-            >
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
+        <Panel
+          id="weak-topics"
+          title="Zaif mavzular"
+          tilt="left"
+          action={
+            <Link href={'/practice/mistakes' as Route} className="link-ink">
               Barchasi
             </Link>
-          </div>
+          }
+        >
           {weak.length > 0 ? (
             <>
-              <ul className="mt-4 flex flex-col gap-3">
+              <ul className="mt-3 flex flex-col">
                 {weak.map((topic) => (
-                  <li key={topic.id} className="flex items-center gap-3">
-                    <TriangleAlert className="size-5 shrink-0 text-warning" aria-hidden="true" />
+                  <li key={topic.id} className={cn('flex items-center gap-3 py-3', ruledRow)}>
+                    <TriangleAlert
+                      className="size-5 shrink-0 text-warning-ink"
+                      aria-hidden="true"
+                    />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-bold">
                         {localize(topic.title, locale)}
                       </span>
-                      <span className="block text-xs text-muted-foreground">
+                      <span className="block text-xs text-ink-soft">
                         {localize(topic.subjectTitle, locale)}
                       </span>
                     </span>
-                    <span className="font-extrabold tabular-nums">
+                    {/* The grade, marked in red pen. */}
+                    <span className="font-hand text-2xl leading-none text-error-ink tabular-nums">
                       {percent(topic.correct, topic.total)}%
                     </span>
                   </li>
@@ -216,36 +227,40 @@ export default async function DashboardPage() {
               </Button>
             </>
           ) : (
-            <p className="mt-3 text-sm text-muted-foreground">
+            <p className="mt-3 text-sm text-ink-soft">
               Hozircha zaif mavzular yoʻq. Testlarni yechishda davom eting — tizim xatolaringizni
               kuzatib boradi.
             </p>
           )}
-        </section>
+        </Panel>
 
-        <section className="rounded-card border border-border bg-card p-5">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-lg font-extrabold">Tezkor mashq</h2>
-            <Link href="/practice" className="text-sm font-bold text-primary-ink hover:underline">
+        <Panel
+          id="quick-practice"
+          title="Tezkor mashq"
+          tilt="right"
+          className="bg-grid"
+          action={
+            <Link href="/practice" className="link-ink">
               Katalog
             </Link>
-          </div>
+          }
+        >
           <ul className="mt-4 grid grid-cols-2 gap-2">
             {subjects.map(({ exam, subject }) => (
               <li key={subject.id}>
                 <Link
                   href={`/practice/${exam.slug}/${subject.slug}` as Route}
                   className={cn(
-                    'flex min-h-14 items-center gap-3 rounded-field border border-border px-3 transition-colors hover:border-primary/50 hover:bg-muted/50',
+                    'flex min-h-14 items-center gap-3 rounded-[6px] border-[1.5px] border-border-strong/50 bg-card px-3 transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-edge hover:shadow-[2px_2px_0_var(--edge)]',
                     'focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-solid',
                   )}
                 >
-                  <SubjectIcon name={subject.icon} className="size-5 shrink-0 text-primary" />
+                  <SubjectIcon name={subject.icon} className="size-5 shrink-0 text-primary-ink" />
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-bold">
                       {localize(subject.title, locale)}
                     </span>
-                    <span className="block text-xs text-muted-foreground">
+                    <span className="block text-xs text-ink-soft">
                       {localize(exam.title, locale)}
                     </span>
                   </span>
@@ -258,7 +273,7 @@ export default async function DashboardPage() {
               <Link href={PRO_HREF}>Cheksiz savollar — PRO</Link>
             </Button>
           ) : null}
-        </section>
+        </Panel>
       </div>
     </AppShell>
   );

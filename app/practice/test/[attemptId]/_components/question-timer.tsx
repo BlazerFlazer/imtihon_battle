@@ -38,8 +38,11 @@ export function QuestionTimer({
   return (
     <span
       className={cn(
-        'inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-bold tabular-nums transition-colors',
-        urgent ? 'bg-error-soft text-error-ink' : 'bg-muted text-foreground',
+        // A stopwatch stamp; turns red pen for the last ten seconds.
+        'inline-flex h-9 items-center gap-1.5 rounded-[6px] border-2 px-3 text-sm font-bold tabular-nums transition-colors',
+        urgent
+          ? 'border-error-ink bg-error-soft text-error-ink'
+          : 'border-edge bg-card text-foreground',
       )}
       role="timer"
       aria-label={`Qolgan vaqt: ${left} soniya`}
