@@ -6,23 +6,27 @@ import { Providers } from '@/components/providers';
 import { APP_NAME } from '@/lib/shared/constants';
 import './globals.css';
 
-// Headings. Unbounded has U+02BB (Uzbek oʻ / gʻ) and Cyrillic.
+// `subsets` only picks what is preloaded: every subset stays in the CSS behind its unicode-range.
+// Google's latin subset already has U+02BB (Uzbek oʻ / gʻ); Cyrillic loads only where it is used.
+// Headings. Unbounded has U+02BB and Cyrillic.
 const unbounded = Unbounded({
-  subsets: ['latin', 'latin-ext', 'cyrillic'],
+  subsets: ['latin'],
   variable: '--font-unbounded',
   display: 'swap',
 });
 // Body and UI.
 const manrope = Manrope({
-  subsets: ['latin', 'latin-ext', 'cyrillic'],
+  subsets: ['latin'],
   variable: '--font-manrope',
   display: 'swap',
 });
-// Handwritten margin notes, used sparingly.
+// Handwritten margin notes, used sparingly. The largest file of the three and never the LCP,
+// so it is not preloaded: notes switch to it a moment after the first paint.
 const caveat = Caveat({
-  subsets: ['latin', 'latin-ext', 'cyrillic'],
+  subsets: ['latin'],
   variable: '--font-caveat',
   display: 'swap',
+  preload: false,
 });
 // Manrope and Caveat lack U+02BB; these sub-1 KB fonts draw it with each font's own ‘ glyph
 // (scripts/make-okina-fonts.py). With unicode-range U+02BB and no fallback face of their own,
@@ -37,6 +41,7 @@ const manropeOkina = localFont({
 });
 const caveatOkina = localFont({
   src: './fonts/caveat-okina.woff2',
+  preload: false,
   variable: '--font-caveat-okina',
   weight: '400 700',
   display: 'swap',
@@ -69,6 +74,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="uz" className={fontVariables} suppressHydrationWarning>
       <body className="min-h-dvh">
+        {/* Without JavaScript, scroll-reveal animations play straight away (see globals.css). */}
+        <noscript>
+          <style>{'[data-reveal] * { animation-play-state: running !important; }'}</style>
+        </noscript>
         <Providers>{children}</Providers>
       </body>
     </html>

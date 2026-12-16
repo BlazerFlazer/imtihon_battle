@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 // Lucide instead of the emoji stored with the badge: emoji render inconsistently across devices.
 // Each badge is a round rubber stamp: ink ring, a halftone wash in the stamp colour, the icon.
 const icons: Record<string, { icon: LucideIcon; tone: string }> = {
-  FIRST_TEST: { icon: Target, tone: 'text-pen bg-primary-soft' },
+  FIRST_TEST: { icon: Target, tone: 'text-primary-ink bg-primary-soft' },
   FIRST_WIN: { icon: Trophy, tone: 'text-ink bg-marker' },
   STREAK_7: { icon: Flame, tone: 'text-error-ink bg-error-soft' },
   STREAK_30: { icon: Zap, tone: 'text-ink bg-iridescent' },
@@ -28,7 +28,10 @@ export function BadgeIcon({
   size?: keyof typeof sizes;
   className?: string;
 }) {
-  const { icon: Icon, tone } = icons[code] ?? { icon: Award, tone: 'text-pen bg-primary-soft' };
+  const { icon: Icon, tone } = icons[code] ?? {
+    icon: Award,
+    tone: 'text-primary-ink bg-primary-soft',
+  };
   return (
     <span
       aria-hidden="true"

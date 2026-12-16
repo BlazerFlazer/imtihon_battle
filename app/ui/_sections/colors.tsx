@@ -19,7 +19,7 @@ const textures = [
   { name: 'Зерно', where: 'кнопки, штампы, акценты', className: 'bg-gradient-primary' },
   { name: 'Плёнка', where: 'hero и PRO', className: 'bg-gradient-pro' },
   { name: 'Тепловая карта', where: 'батлы', className: 'bg-thermal' },
-  { name: 'Полутон', where: 'победа, пьедестал, значки', className: 'bg-paper text-pen' },
+  { name: 'Полутон', where: 'победа, пьедестал, значки', className: 'bg-paper text-primary-ink' },
   { name: 'Рифлёное стекло', where: 'карточка PRO', className: 'bg-gradient-pro' },
   { name: 'Изолинии', where: 'подвал', className: 'bg-contour bg-paper' },
 ] as const;

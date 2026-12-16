@@ -1,18 +1,24 @@
-import { Check, LogIn, MessageCircleQuestion, Send, Sparkles } from 'lucide-react';
+import { LogIn, Plus, Send } from 'lucide-react';
 import type { Metadata, Route } from 'next';
 import { unstable_cache } from 'next/cache';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { SiteFooter } from '@/components/site-footer';
+import { InkCheck, InkCircle, InkArrow, InkUnderline } from '@/components/ink/marks';
 import { SiteHeader } from '@/components/site-header';
+import { Scene3D } from '@/components/three/scene-3d';
+import { AnimatedNumber } from '@/components/ui/animated-number';
 import { Button } from '@/components/ui/button';
+import { Tape } from '@/components/ui/card';
 import { getCurrentUser } from '@/lib/auth/session';
 import { db } from '@/lib/db';
 import { AUTHOR_TELEGRAM_URL, FREE_DAILY_QUESTION_LIMIT, PRO_PLANS } from '@/lib/shared/constants';
-import { formatNumber, formatUzs } from '@/lib/shared/format';
+import { formatUzs } from '@/lib/shared/format';
+import { cn } from '@/lib/utils';
 import { monthlyPriceUzs } from '@/lib/shared/pricing';
-import { BattleDemo } from './_landing/battle-demo';
-import { PhoneMockup } from './_landing/phone-mockup';
+import { BattleDemoLazy } from './_landing/battle-demo-lazy';
+import { MarginNote } from './_landing/margin-note';
+import { Reveal } from './_landing/reveal';
 
 export const metadata: Metadata = {
   title: { absolute: 'Imtihon Battle — DTM va IELTSga doʻstlar bilan tayyorlaning' },
@@ -85,6 +91,13 @@ const faq = [
   },
 ];
 
+/* The three "how it works" sheets differ on purpose: a ruled page, a grid page, a taped note. */
+const sheetStyles = [
+  'bg-card bg-margin pl-16 md:-rotate-2',
+  'bg-card bg-grid md:mt-10 md:rotate-1',
+  'bg-card md:-rotate-1',
+];
+
 export default async function HomePage() {
   const user = await getCurrentUser();
   if (user) redirect('/dashboard' as Route);
@@ -98,22 +111,19 @@ export default async function HomePage() {
     <div className="flex min-h-dvh flex-col">
       <SiteHeader />
       <main className="flex-1">
-        {/* Hero */}
-        <section className="relative overflow-hidden">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-40 right-[-10%] size-[36rem] rounded-full bg-primary/25 blur-3xl"
-          />
-          <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:py-20">
+        {/* Hero: exercise-book grid, the heading first (it is the LCP), the cube beside it. */}
+        <section className="relative overflow-hidden border-b border-border bg-grid">
+          <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-4 px-4 pt-10 pb-12 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:gap-8 lg:py-20">
             <div>
-              <h1 className="text-[2.5rem] leading-[1.05] font-extrabold tracking-tight text-balance sm:text-[3.5rem]">
-                DTM va IELTSga doʻstlar bilan, oʻyindek tayyorlaning
+              <h1 className="font-display text-[2rem] leading-[1.1] sm:text-[2.75rem] lg:text-[3.4rem]">
+                DTM va IELTSga doʻstlar bilan, <span className="mark-marker">oʻyindek</span>{' '}
+                tayyorlaning
               </h1>
-              <p className="mt-5 max-w-xl text-lg text-muted-foreground">
+              <p className="mt-5 max-w-xl text-lg text-ink-soft">
                 Mavzuli testlar, zaif joylar tahlili va 15 soniyalik jonli battlelar. Saytda ham,
                 Telegram ichida ham.
               </p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <div className="mt-8 flex flex-col gap-4 sm:flex-row">
                 <Button asChild size="lg" leftIcon={<LogIn />}>
                   <Link href="/login">Bepul boshlash</Link>
                 </Button>
@@ -121,72 +131,121 @@ export default async function HomePage() {
                   <a href={telegramHref}>Telegramda ochish</a>
                 </Button>
               </div>
-              <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-4">
+              {/* Live numbers, jotted down in pen. */}
+              <dl className="mt-10 flex flex-wrap gap-x-9 gap-y-5">
                 {[
                   { label: 'oʻquvchi', value: stats.users },
                   { label: 'yechilgan savol', value: stats.answers },
                   { label: 'battle', value: stats.battles },
                 ].map((item) => (
                   <div key={item.label} className="flex flex-col">
-                    <dt className="text-sm text-muted-foreground">{item.label}</dt>
-                    <dd className="order-first text-2xl font-extrabold tabular-nums sm:text-3xl">
-                      {formatNumber(item.value)}
+                    <dt className="font-hand text-xl leading-none text-ink-soft">{item.label}</dt>
+                    <dd className="order-first">
+                      <AnimatedNumber
+                        value={item.value}
+                        className="font-display text-2xl text-primary-ink sm:text-3xl"
+                      />
+                      <InkUnderline className="h-2 w-full text-primary-ink opacity-60" />
                     </dd>
                   </div>
                 ))}
               </dl>
             </div>
-            <PhoneMockup />
-          </div>
-        </section>
-
-        {/* How it works */}
-        <section aria-labelledby="how" className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-          <h2 id="how" className="text-2xl font-extrabold sm:text-3xl">
-            Qanday ishlaydi
-          </h2>
-          <ol className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
-            {steps.map((step, index) => (
-              <li key={step.title} className="rounded-card border border-border bg-card p-6">
-                <span className="grid size-10 place-items-center rounded-full bg-primary text-lg font-extrabold text-primary-foreground">
-                  {index + 1}
-                </span>
-                <h3 className="mt-4 text-lg font-extrabold">{step.title}</h3>
-                <p className="mt-2 text-muted-foreground">{step.text}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        {/* Battle demo */}
-        <section aria-labelledby="demo" className="bg-muted/40 py-14">
-          <div className="mx-auto max-w-4xl px-4 sm:px-6">
-            <h2 id="demo" className="text-2xl font-extrabold sm:text-3xl">
-              Battleni hoziroq sinab koʻring
-            </h2>
-            <p className="mt-2 max-w-prose text-muted-foreground">
-              Haqiqiy oʻyinda vaqt va ballarni server hisoblaydi, natijalar esa har savoldan keyin
-              jonli jadvalda almashadi.
-            </p>
-            <div className="mt-6">
-              <BattleDemo />
+            {/* On phones the cube stays small, so the heading (not the 3D placeholder) is the LCP. */}
+            <div className="relative mx-auto flex w-full max-w-[26rem] justify-end lg:max-w-none">
+              <Scene3D kind="cube" priority className="w-52 sm:w-full" />
+              <MarginNote
+                arrow="right"
+                className="absolute top-1/2 left-0 -translate-y-1/2 sm:top-auto sm:bottom-6 sm:translate-y-0"
+              >
+                bosib koʻring!
+              </MarginNote>
             </div>
           </div>
         </section>
 
-        {/* Pricing */}
-        <section aria-labelledby="pricing" className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-          <h2 id="pricing" className="text-2xl font-extrabold sm:text-3xl">
+        {/* How it works: three different sheets joined by hand-drawn arrows. */}
+        <section aria-labelledby="how" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 id="how" className="font-display text-2xl sm:text-[2.25rem]">
+              Qanday ishlaydi
+            </h2>
+            <MarginNote arrow="none">parol ham, roʻyxat ham kerak emas</MarginNote>
+          </div>
+          <Reveal as="ol" className="mt-10 grid grid-cols-1 gap-14 md:grid-cols-3 md:gap-12">
+            {steps.map((step, index) => (
+              <li
+                key={step.title}
+                className={cn(
+                  'relative animate-place rounded-card border border-border p-6 shadow-md',
+                  sheetStyles[index],
+                )}
+                style={{ animationDelay: `${index * 140}ms` }}
+              >
+                {index === 2 ? <Tape /> : null}
+                <span className="relative grid size-12 place-items-center font-display text-xl text-ink">
+                  {index + 1}
+                  <InkCircle className="absolute -inset-2 size-16 text-primary-ink" />
+                </span>
+                <h3 className="mt-5 text-base lg:text-lg">{step.title}</h3>
+                <p className={cn('mt-2 leading-8 text-ink-soft', index === 0 && 'bg-lines')}>
+                  {step.text}
+                </p>
+                {index < steps.length - 1 ? (
+                  <InkArrow
+                    className={cn(
+                      'absolute h-9 w-16 text-primary-ink',
+                      '-bottom-12 left-1/2 -translate-x-1/2 rotate-90',
+                      'md:top-14 md:-right-14 md:bottom-auto md:left-auto md:translate-x-0',
+                      index === 0 ? 'md:rotate-12' : 'md:-rotate-12',
+                    )}
+                  />
+                ) : null}
+              </li>
+            ))}
+          </Reveal>
+        </section>
+
+        {/* Battle demo on the thermal map. */}
+        <Reveal
+          as="section"
+          live
+          aria-labelledby="demo"
+          className="relative animate-thermal overflow-hidden bg-thermal"
+        >
+          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_1.5fr] lg:items-center lg:py-20">
+            <div className="text-ink">
+              <h2 id="demo" className="font-display text-2xl sm:text-[2.25rem]">
+                Battleni hoziroq sinab koʻring
+              </h2>
+              <p className="mt-3 max-w-prose leading-7">
+                Haqiqiy oʻyinda vaqt va ballarni server hisoblaydi, natijalar esa har savoldan keyin
+                jonli jadvalda almashadi. Kim tezroq va toʻgʻriroq — oʻsha yuqorida.
+              </p>
+              <MarginNote arrow="right" className="mt-6 hidden lg:inline-flex">
+                15 soniya — tez oʻylang!
+              </MarginNote>
+            </div>
+            <BattleDemoLazy />
+          </div>
+        </Reveal>
+
+        {/* Pricing: a plain paper sheet and the PRO foil with a crystal behind fluted glass. */}
+        <section
+          aria-labelledby="pricing"
+          className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20"
+        >
+          <h2 id="pricing" className="font-display text-2xl sm:text-[2.25rem]">
             Tariflar
           </h2>
-          <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="rounded-card border border-border bg-card p-6">
-              <h3 className="text-xl font-extrabold">Bepul</h3>
-              <p className="mt-1 text-3xl font-extrabold">0 soʻm</p>
-              <ul className="mt-5 flex flex-col gap-2">
+          <div className="mt-10 grid grid-cols-1 items-start gap-10 md:grid-cols-2 md:gap-8">
+            <div className="rounded-card border border-border bg-card bg-margin p-6 pl-16 shadow-md md:-rotate-1">
+              <h3 className="text-xl">Bepul</h3>
+              <p className="mt-1 font-display text-3xl">0 soʻm</p>
+              <ul className="mt-5 flex flex-col bg-lines">
                 {freeFeatures.map((feature) => (
-                  <li key={feature} className="flex gap-2">
-                    <Check className="size-5 shrink-0 text-success-ink" aria-hidden="true" />
+                  <li key={feature} className="flex items-center gap-2 leading-8">
+                    <InkCheck animate={false} className="size-6 shrink-0 text-success-ink" />
                     {feature}
                   </li>
                 ))}
@@ -195,77 +254,90 @@ export default async function HomePage() {
                 <Link href="/login">Bepul boshlash</Link>
               </Button>
             </div>
-            <div className="relative rounded-card bg-gradient-pro p-[3px] shadow-(--elev-lg)">
-              <div className="h-full rounded-[calc(var(--radius-card)-3px)] bg-card p-6">
-                <h3 className="flex items-center gap-2 text-xl font-extrabold">
-                  PRO <Sparkles className="size-5 text-pro-to" aria-hidden="true" />
-                </h3>
-                <p className="mt-1 text-3xl font-extrabold">
-                  {formatUzs(cheapest)}
-                  <span className="text-base font-semibold text-muted-foreground"> / oydan</span>
-                </p>
-                <ul className="mt-5 flex flex-col gap-2">
-                  {proFeatures.map((feature) => (
-                    <li key={feature} className="flex gap-2">
-                      <Check className="size-5 shrink-0 text-pro-to" aria-hidden="true" />
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-4 text-sm text-muted-foreground">
-                  {PRO_PLANS.map((plan) => `${plan.months} oy — ${formatUzs(plan.priceUzs)}`).join(
-                    ' · ',
-                  )}
-                </p>
-                <Button asChild variant="pro" className="mt-6 w-full">
-                  <Link href={'/pro' as Route}>PRO olish</Link>
-                </Button>
+
+            <div className="relative">
+              <MarginNote arrow="down" className="absolute -top-14 left-4 md:-left-4">
+                reytingni sotib boʻlmaydi
+              </MarginNote>
+              <div className="relative isolate overflow-hidden rounded-card border-2 border-edge bg-gradient-pro shadow-(--elev-sticker) md:rotate-1">
+                <div className="pointer-events-none absolute -top-6 -right-8 -z-10 w-60 sm:w-72">
+                  <Scene3D kind="crystal" />
+                </div>
+                <div className="m-3 mt-32 rounded-[6px] border border-white/60 bg-fluted p-6 text-pro-foreground sm:mt-36">
+                  <h3 className="text-xl">PRO</h3>
+                  <p className="mt-1 font-display text-[1.75rem] sm:text-3xl md:text-[1.75rem] lg:text-3xl">
+                    <span className="whitespace-nowrap">{formatUzs(cheapest)}</span>
+                    <span className="font-sans text-base font-semibold"> / oydan</span>
+                  </p>
+                  <ul className="mt-5 flex flex-col">
+                    {proFeatures.map((feature) => (
+                      <li key={feature} className="flex items-center gap-2 leading-8 font-semibold">
+                        <InkCheck animate={false} className="size-6 shrink-0 text-[#2747d6]" />
+                        {feature}
+                      </li>
+                    ))}
+                  </ul>
+                  <ul className="mt-4 text-sm font-semibold">
+                    {PRO_PLANS.map((plan) => (
+                      <li key={plan.months} className="tabular-nums">
+                        {plan.months} oy — {formatUzs(plan.priceUzs)}
+                      </li>
+                    ))}
+                  </ul>
+                  <Button asChild variant="pro" className="mt-6 w-full">
+                    <Link href={'/pro' as Route}>PRO olish</Link>
+                  </Button>
+                </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* FAQ */}
-        <section aria-labelledby="faq" className="mx-auto max-w-3xl px-4 pb-14 sm:px-6">
-          <h2 id="faq" className="text-2xl font-extrabold sm:text-3xl">
+        {/* FAQ: the back of an exam sheet — ruled lines, a red margin, numbers in the margin. */}
+        <section aria-labelledby="faq" className="mx-auto max-w-3xl px-4 pb-16 sm:px-6 lg:pb-20">
+          <h2 id="faq" className="font-display text-2xl sm:text-[2.25rem]">
             Koʻp soʻraladigan savollar
           </h2>
-          <div className="mt-6 flex flex-col divide-y divide-border rounded-card border border-border bg-card">
-            {faq.map((item) => (
-              <details key={item.q} className="group px-5 py-4">
-                <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-4 font-bold">
-                  {item.q}
+          <div className="mt-8 rounded-card border border-border bg-card bg-ruled shadow-md">
+            {faq.map((item, index) => (
+              <details key={item.q} className="group relative pr-4 pl-14">
+                <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 leading-8 font-bold [&::-webkit-details-marker]:hidden">
                   <span
-                    className="text-xl text-muted-foreground transition-transform group-open:rotate-45"
                     aria-hidden="true"
+                    className="absolute top-4 left-3 w-8 text-center font-hand text-2xl leading-8 text-error-ink"
                   >
-                    +
+                    {index + 1}.
                   </span>
+                  {item.q}
+                  <Plus
+                    className="size-5 shrink-0 text-primary-ink transition-transform group-open:rotate-45"
+                    aria-hidden="true"
+                  />
                 </summary>
-                <p className="mt-2 text-muted-foreground">{item.a}</p>
+                <p className="pb-8 leading-8 text-ink-soft">{item.a}</p>
               </details>
             ))}
           </div>
         </section>
 
-        {/* Feedback */}
-        <section aria-labelledby="feedback" className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
-          <div className="flex flex-col items-start gap-5 rounded-card bg-gradient-primary p-6 text-primary-foreground sm:flex-row sm:items-center sm:p-8">
-            <MessageCircleQuestion className="size-12 shrink-0" aria-hidden="true" />
-            <div className="flex-1">
-              <h2 id="feedback" className="text-2xl font-extrabold">
+        {/* Feedback: a sticky note. */}
+        <section aria-labelledby="feedback" className="px-4 pb-20 sm:px-6">
+          <Reveal className="mx-auto max-w-xl">
+            <div className="relative -rotate-1 animate-place rounded-[3px] fill-grain p-7 pt-9 text-[#1c2340] shadow-(--elev-md) [--fill:linear-gradient(var(--marker),var(--marker))] sm:p-9">
+              <Tape className="[--fill:linear-gradient(rgb(255_255_255/0.55),rgb(255_255_255/0.55))]" />
+              <h2 id="feedback" className="font-display text-2xl">
                 Gʻoya bormi yoki xato topdingizmi?
               </h2>
-              <p className="mt-1 text-primary-foreground/85">
-                Loyiha muallifiga Telegramda yozing — har bir xabar oʻqiladi.
+              <p className="mt-2 font-hand text-2xl leading-tight">
+                Muallifga Telegramda yozing — har bir xabar oʻqiladi.
               </p>
+              <Button asChild className="mt-6" leftIcon={<Send />}>
+                <a href={AUTHOR_TELEGRAM_URL} target="_blank" rel="noopener noreferrer">
+                  Telegramda yozish
+                </a>
+              </Button>
             </div>
-            <Button asChild variant="secondary" size="lg" leftIcon={<Send />}>
-              <a href={AUTHOR_TELEGRAM_URL} target="_blank" rel="noopener noreferrer">
-                Telegramda yozish
-              </a>
-            </Button>
-          </div>
+          </Reveal>
         </section>
       </main>
       <SiteFooter />

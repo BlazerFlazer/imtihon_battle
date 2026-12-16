@@ -432,6 +432,47 @@
   background-image: var(--hand-underline);
 }
 
+/* Notebook page: ruled lines and a red margin rule (exam sheet backs, FAQ). */
+@utility bg-ruled {
+  background-image:
+    linear-gradient(
+      90deg,
+      transparent 2.75rem,
+      color-mix(in oklab, var(--check) 55%, transparent) 2.75rem,
+      color-mix(in oklab, var(--check) 55%, transparent) calc(2.75rem + 1.5px),
+      transparent calc(2.75rem + 1.5px)
+    ),
+    linear-gradient(transparent calc(2rem - 1px), var(--grid-major) calc(2rem - 1px));
+  background-size:
+    100% 100%,
+    100% 2rem;
+  /* Rows are 2rem tall and start 1rem down (py-4), so the rules sit under each line of text. */
+  background-position:
+    0 0,
+    0 1rem;
+}
+
+/* Only the red margin rule of a notebook page. */
+@utility bg-margin {
+  background-image: linear-gradient(
+    90deg,
+    transparent 2.75rem,
+    color-mix(in oklab, var(--check) 55%, transparent) 2.75rem,
+    color-mix(in oklab, var(--check) 55%, transparent) calc(2.75rem + 1.5px),
+    transparent calc(2.75rem + 1.5px)
+  );
+}
+
+/* Ruled lines under a block of text set with leading-8: every line of text sits on a rule. */
+@utility bg-lines {
+  background-image: linear-gradient(
+    transparent calc(2rem - 1px),
+    var(--grid-major) calc(2rem - 1px)
+  );
+  background-size: 100% 2rem;
+  background-attachment: local;
+}
+
 /* Comic halftone dots fading out towards one corner. */
 @utility bg-halftone {
   background-image: radial-gradient(circle at center, currentColor 1.4px, transparent 1.8px);
@@ -469,6 +510,15 @@
     160% 160%,
     160% 160%,
     160px 160px;
+}
+
+/* At night the map glows on the navy desk instead of sitting on light paper. */
+.dark .bg-thermal {
+  background-color: #1d1a30;
+  background-image:
+    radial-gradient(40% 55% at 20% 30%, rgb(229 72 77 / 0.3), transparent 70%),
+    radial-gradient(45% 50% at 80% 25%, rgb(255 150 60 / 0.28), transparent 70%),
+    radial-gradient(55% 60% at 50% 90%, rgb(255 228 92 / 0.22), transparent 70%), var(--noise-grain);
 }
 
 /* Iridescent foil (PRO), always with grain. */
@@ -525,6 +575,20 @@
 
 @utility text-gradient-primary {
   color: var(--primary-ink);
+}
+
+/* Endless background drift runs only while its section is on screen (Reveal with `live`). */
+[data-live-watch]:not([data-live]).animate-thermal,
+[data-live-watch]:not([data-live]) .animate-thermal {
+  animation-play-state: paused;
+}
+
+/* Scroll reveal: animations inside [data-reveal] wait until it is on screen (see Reveal).
+   Without JavaScript they simply play (noscript style in the root layout). */
+[data-reveal]:not([data-shown]) .animate-place,
+[data-reveal]:not([data-shown]) .animate-draw,
+[data-reveal]:not([data-shown]) .animate-wipe {
+  animation-play-state: paused;
 }
 
 /* Hides scrollbars on horizontally scrolling rails while keeping them scrollable. */

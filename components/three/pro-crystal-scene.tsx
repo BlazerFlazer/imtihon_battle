@@ -55,7 +55,8 @@ function Crystal({ still }: { still: boolean }) {
             thickness={1.2}
             iridescence={1}
             iridescenceIOR={1.38}
-            iridescenceThicknessRange={[180, 820]}
+            iridescenceThicknessMinimum={180}
+            iridescenceThicknessMaximum={820}
             clearcoat={1}
             clearcoatRoughness={0.05}
             envMapIntensity={1.6}

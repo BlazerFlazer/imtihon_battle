@@ -45,7 +45,7 @@ export function TypographySection() {
           <p className="font-display text-2xl">
             Imtihonga <span className="mark-marker">tayyor</span>misan?
           </p>
-          <div className="flex items-end gap-1 text-pen">
+          <div className="flex items-end gap-1 text-primary-ink">
             <InkArrow className="h-8 w-16 -scale-x-100" />
             <span className="font-hand text-2xl leading-none">
               bu yerdan boshla — oʻzing koʻrasan!

@@ -143,7 +143,8 @@ function AnswerCube({ still }: { still: boolean }) {
           ior={1.4}
           iridescence={1}
           iridescenceIOR={1.6}
-          iridescenceThicknessRange={[260, 980]}
+          iridescenceThicknessMinimum={260}
+          iridescenceThicknessMaximum={980}
           clearcoat={1}
           clearcoatRoughness={0.08}
           envMapIntensity={1.4}

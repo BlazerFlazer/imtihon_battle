@@ -32,15 +32,15 @@ interface AnswerOptionProps {
  */
 const rowClasses: Record<AnswerState, string> = {
   idle: 'border-b-ink/25 not-disabled:hover:bg-paper-2/80',
-  selected: 'border-b-pen bg-primary-soft/70',
+  selected: 'border-b-ring bg-primary-soft/70',
   correct: 'border-b-ok bg-success-soft',
   wrong: 'border-b-check bg-error-soft',
   dimmed: 'border-b-ink/15 opacity-55',
 };
 
 const bubbleClasses: Record<AnswerState, string> = {
-  idle: 'border-ink/70 text-ink group-hover/answer:border-pen group-hover/answer:text-pen',
-  selected: 'border-pen text-pen',
+  idle: 'border-ink/70 text-ink group-hover/answer:border-ring group-hover/answer:text-primary-ink',
+  selected: 'border-ring text-primary-ink',
   correct: 'border-success-ink text-success-ink',
   wrong: 'border-error-ink text-error-ink',
   dimmed: 'border-ink/40 text-ink-soft',
@@ -113,7 +113,7 @@ export function AnswerOption({
             key={state}
             className={cn(
               'absolute -inset-1.5 size-14',
-              state === 'selected' && 'text-pen',
+              state === 'selected' && 'text-primary-ink',
               state === 'correct' && 'text-ok',
               state === 'wrong' && 'text-check',
             )}

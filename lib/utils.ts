@@ -11,6 +11,9 @@ const twMerge = extendTailwindMerge({
     classGroups: {
       'bg-image': [
         'bg-grid',
+        'bg-ruled',
+        'bg-margin',
+        'bg-lines',
         'bg-halftone',
         'bg-fluted',
         'bg-contour',

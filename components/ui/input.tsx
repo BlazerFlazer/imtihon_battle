@@ -7,7 +7,7 @@ const fieldClasses = [
   'placeholder:text-muted-foreground',
   'transition-[border-color,background-color] duration-150 ease-out outline-none',
   'hover:border-border-strong',
-  'focus-visible:border-pen focus-visible:bg-primary-soft/40',
+  'focus-visible:border-ring focus-visible:bg-primary-soft/40',
   'aria-invalid:border-error-ink aria-invalid:bg-error-soft/40',
   'disabled:cursor-not-allowed disabled:opacity-50',
 ];

@@ -5,7 +5,7 @@ import { TMA_FLAG_KEY } from '@/lib/tma/flag';
  *  - never inside the Telegram Mini App (html.tma) — the Mini App is CSS-only;
  *  - never with prefers-reduced-motion;
  *  - not on weak devices: ≤ 4 CPU cores or ≤ 4 GB of memory (where the browser reports it);
- *  - only when WebGL is available.
+ *  - only when WebGL is available (checked separately and later, see `hasWebGL`).
  * `?3d=1` / `?3d=0` in the URL forces it on or off, for testing.
  */
 export function canUse3D(): boolean {
@@ -26,14 +26,24 @@ export function canUse3D(): boolean {
     if (cores > 0 && cores <= 4) return false;
     if (memory !== undefined && memory <= 4) return false;
   }
-  return hasWebGL();
+  return true;
 }
 
-function hasWebGL(): boolean {
+let webgl: boolean | undefined;
+
+/**
+ * Creating a WebGL context costs hundreds of milliseconds on a phone, so this runs once per page,
+ * only when a scene is about to start (never during hydration), and frees the test context.
+ */
+export function hasWebGL(): boolean {
+  if (webgl !== undefined) return webgl;
   try {
     const canvas = document.createElement('canvas');
-    return Boolean(canvas.getContext('webgl2') ?? canvas.getContext('webgl'));
+    const context = canvas.getContext('webgl2') ?? canvas.getContext('webgl');
+    context?.getExtension('WEBGL_lose_context')?.loseContext();
+    webgl = Boolean(context);
   } catch {
-    return false;
+    webgl = false;
   }
+  return webgl;
 }

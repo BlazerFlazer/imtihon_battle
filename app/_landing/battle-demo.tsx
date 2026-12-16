@@ -1,10 +1,13 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Check, RotateCcw, Timer, X } from 'lucide-react';
+import { RotateCcw, Timer } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { AnswerOption, type AnswerState } from '@/components/ui/answer-option';
 import { Button } from '@/components/ui/button';
-import { BATTLE_QUESTION_TIME_MS } from '@/lib/shared/constants';
+import { DEMO_CARD_CLASS, DemoIntro } from './battle-demo-intro';
+import { Progress } from '@/components/ui/progress';
+import { ANSWER_LETTERS, BATTLE_QUESTION_TIME_MS } from '@/lib/shared/constants';
 import { battlePoints } from '@/lib/shared/battle';
 import { cn } from '@/lib/utils';
 
@@ -20,9 +23,10 @@ const BOTS = [
   { name: 'Nilufar', ms: 8800, right: true },
 ];
 
-export function BattleDemo() {
-  const [startedAt, setStartedAt] = useState<number | null>(null);
-  const [now, setNow] = useState(0);
+/** Loaded on demand by BattleDemoLazy; `autoStart` when "Sinab koʻrish" was pressed before that. */
+export function BattleDemo({ autoStart = false }: { autoStart?: boolean }) {
+  const [startedAt, setStartedAt] = useState<number | null>(() => (autoStart ? Date.now() : null));
+  const [now, setNow] = useState(() => (autoStart ? Date.now() : 0));
   const [answer, setAnswer] = useState<{ index: number; ms: number } | null>(null);
   const frame = useRef<number>(0);
 
@@ -57,17 +61,17 @@ export function BattleDemo() {
   ].sort((a, b) => b.points - a.points);
   const secondsLeft = Math.ceil((BATTLE_QUESTION_TIME_MS - elapsed) / 1000);
 
+  const optionState = (index: number): AnswerState => {
+    if (!finished) return 'idle';
+    if (index === QUESTION.correct) return 'correct';
+    if (answer?.index === index) return 'wrong';
+    return 'dimmed';
+  };
+
   return (
-    <div className="rounded-card border border-border bg-card p-5 shadow-(--elev-md) sm:p-6">
+    <div className={DEMO_CARD_CLASS}>
       {startedAt === null ? (
-        <div className="flex flex-col items-center gap-4 py-8 text-center">
-          <p className="text-lg font-bold text-balance">
-            Bitta savol, 15 soniya va uchta raqib. Tez va toʻgʻri javob koʻproq ball beradi.
-          </p>
-          <Button size="lg" onClick={start}>
-            Sinab koʻrish
-          </Button>
-        </div>
+        <DemoIntro onStart={start} />
       ) : (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-[1.4fr_1fr]">
           <div>
@@ -78,68 +82,52 @@ export function BattleDemo() {
                 {finished ? '—' : `${secondsLeft} s`}
               </span>
             </div>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
-              <div
-                className="h-full rounded-full bg-primary transition-[width] duration-100"
-                style={{ width: `${100 - (elapsed / BATTLE_QUESTION_TIME_MS) * 100}%` }}
-              />
-            </div>
-            <p className="mt-4 text-lg font-extrabold">{QUESTION.text}</p>
-            <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {QUESTION.options.map((option, index) => {
-                const isCorrect = finished && index === QUESTION.correct;
-                const isWrongPick =
-                  finished && answer?.index === index && index !== QUESTION.correct;
-                return (
-                  <button
-                    key={option}
-                    type="button"
-                    disabled={finished}
-                    onClick={() => pick(index)}
-                    className={cn(
-                      'flex min-h-14 items-center gap-3 rounded-field border-2 px-4 text-left font-bold transition-colors',
-                      'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
-                      isCorrect
-                        ? 'border-success bg-success-soft'
-                        : isWrongPick
-                          ? 'border-error bg-error-soft'
-                          : 'border-border hover:border-primary/60 enabled:cursor-pointer',
-                    )}
-                  >
-                    {option}
-                    {isCorrect ? (
-                      <Check className="ml-auto size-5 text-success-ink" aria-label="Toʻgʻri" />
-                    ) : null}
-                    {isWrongPick ? (
-                      <X className="ml-auto size-5 text-error-ink" aria-label="Notoʻgʻri" />
-                    ) : null}
-                  </button>
-                );
-              })}
+            <Progress
+              className="mt-2"
+              value={BATTLE_QUESTION_TIME_MS - elapsed}
+              max={BATTLE_QUESTION_TIME_MS}
+              tone={secondsLeft <= 5 && !finished ? 'warning' : 'primary'}
+              indicatorClassName="duration-100"
+              aria-label="Qolgan vaqt"
+            />
+            <p className="mt-4 text-lg font-bold text-pretty">{QUESTION.text}</p>
+            <div className="mt-3 flex flex-col" role="group" aria-label="Javob variantlari">
+              {QUESTION.options.map((option, index) => (
+                <AnswerOption
+                  key={option}
+                  letter={ANSWER_LETTERS[index] ?? 'A'}
+                  state={optionState(index)}
+                  disabled={finished}
+                  onSelect={() => pick(index)}
+                  className="min-h-14"
+                >
+                  {option}
+                </AnswerOption>
+              ))}
             </div>
           </div>
           <div>
-            <p className="font-extrabold">{finished ? 'Natija' : 'Raqiblar javob bermoqda…'}</p>
+            <p className="font-bold">{finished ? 'Natija' : 'Raqiblar javob bermoqda…'}</p>
             <ol className="mt-3 flex flex-col gap-2">
               {(finished ? board : board.filter((row) => !row.me)).map((row, index) => (
                 <motion.li
                   layout
                   key={row.name}
                   className={cn(
-                    'flex min-h-12 items-center gap-3 rounded-field bg-muted/60 px-3 font-bold',
-                    row.me && 'bg-primary-soft ring-2 ring-primary/40',
+                    // Paper strips; the leader's strip runs hot.
+                    'flex min-h-12 items-center gap-3 rounded-[4px] border border-border bg-paper-2 px-3 font-bold',
+                    finished && index === 0 && 'border-edge bg-marker text-[#1c2340]',
+                    row.me && 'outline-2 outline-offset-2 outline-ring outline-solid',
                   )}
                 >
-                  <span className="w-5 text-muted-foreground tabular-nums">
-                    {finished ? index + 1 : '·'}
-                  </span>
+                  <span className="w-5 tabular-nums opacity-70">{finished ? index + 1 : '·'}</span>
                   {row.name}
                   <span className="ml-auto tabular-nums">{finished ? row.points : '?'}</span>
                 </motion.li>
               ))}
             </ol>
             {finished ? (
-              <div className="mt-4 flex flex-col gap-2">
+              <div className="mt-4 flex flex-col gap-3">
                 <p className="text-sm text-muted-foreground">
                   {answer
                     ? answer.index === QUESTION.correct
