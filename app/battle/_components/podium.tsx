@@ -5,36 +5,8 @@ import { useEffect } from 'react';
 import { Avatar } from '@/components/ui/avatar';
 import type { LeaderboardEntry } from '@/lib/shared/battle';
 import { formatNumber } from '@/lib/shared/format';
+import { fireConfetti } from '@/lib/client/confetti';
 import { cn } from '@/lib/utils';
-
-const CONFETTI_COLORS = ['#6d5ef5', '#f7b733', '#fc4a1a', '#16c784', '#ffffff'];
-
-async function fireConfetti() {
-  const { default: confetti } = await import('canvas-confetti');
-  const shoot = (x: number, angle: number) =>
-    confetti({
-      particleCount: 90,
-      spread: 70,
-      startVelocity: 55,
-      angle,
-      origin: { x, y: 0.75 },
-      colors: CONFETTI_COLORS,
-      disableForReducedMotion: true,
-    });
-  void shoot(0.1, 60);
-  void shoot(0.9, 120);
-  setTimeout(
-    () =>
-      void confetti({
-        particleCount: 120,
-        spread: 110,
-        origin: { y: 0.45 },
-        colors: CONFETTI_COLORS,
-        disableForReducedMotion: true,
-      }),
-    450,
-  );
-}
 
 // Second, first, third: the winner stands in the middle.
 const columns = [

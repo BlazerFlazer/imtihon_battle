@@ -74,7 +74,15 @@ export interface AnswerResponse {
   answer: AnsweredInfo;
   attempt: { correctCount: number; answeredCount: number; xpEarned: number; finished: boolean };
   usage: DailyUsageInfo;
-  user: { xp: number; level: number; leveledUp: boolean };
+  user: {
+    xp: number;
+    level: number;
+    leveledUp: boolean;
+    /** The new streak when this answer was the first activity today, otherwise null. */
+    streak: number | null;
+    /** Badges this answer has just earned (shown by the badge celebration). */
+    newBadges: number;
+  };
 }
 
 export const REPORT_REASONS = ['WRONG_ANSWER', 'TYPO', 'UNCLEAR', 'OTHER'] as const;

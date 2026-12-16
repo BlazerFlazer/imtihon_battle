@@ -71,3 +71,46 @@ export function tashkentWeekStartKey(date: Date = new Date()): string {
 export function dateKeyToDate(key: string): Date {
   return new Date(`${key}T00:00:00Z`);
 }
+
+/** A YYYY-MM-DD key moved by `days` (negative = earlier). */
+export function shiftDateKey(key: string, days: number): string {
+  const date = dateKeyToDate(key);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+function toDateKey(value: Date | string | null): string | null {
+  if (value === null) return null;
+  return typeof value === 'string' ? value.slice(0, 10) : value.toISOString().slice(0, 10);
+}
+
+/**
+ * The streak as it stands today. The stored number is only updated on activity, so a run that
+ * ended before yesterday reads as 0 without a nightly job.
+ */
+export function currentStreak(
+  streak: number,
+  lastActiveDate: Date | string | null,
+  now: Date = new Date(),
+): number {
+  const last = toDateKey(lastActiveDate);
+  if (!last) return 0;
+  return last >= shiftDateKey(tashkentDateKey(now), -1) ? streak : 0;
+}
+
+/** True when the user has a streak going but has not been active yet today. */
+export function streakAtRisk(
+  streak: number,
+  lastActiveDate: Date | string | null,
+  now: Date = new Date(),
+): boolean {
+  const last = toDateKey(lastActiveDate);
+  return currentStreak(streak, lastActiveDate, now) > 0 && last !== tashkentDateKey(now);
+}
+
+/** Next Monday 00:00 in Tashkent: when the weekly ranking starts over. */
+export function nextWeekStart(now: Date = new Date()): Date {
+  const monday = shiftDateKey(tashkentWeekStartKey(now), 7);
+  // Tashkent is UTC+5 all year.
+  return new Date(`${monday}T00:00:00+05:00`);
+}

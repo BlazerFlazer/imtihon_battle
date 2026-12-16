@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { BottomNav, SidebarNav } from '@/components/app-nav';
+import { BadgeCelebration } from '@/components/badge-celebration';
 import { SiteHeader } from '@/components/site-header';
 import { cn } from '@/lib/utils';
 
@@ -24,6 +25,7 @@ export function AppShell({ children, className }: { children: ReactNode; classNa
         </main>
       </div>
       <BottomNav />
+      <BadgeCelebration />
     </div>
   );
 }

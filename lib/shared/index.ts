@@ -12,3 +12,4 @@ export * from './activity';
 export * from './payments';
 export * from './battle';
 export * from './battle-realtime';
+export * from './ranking';

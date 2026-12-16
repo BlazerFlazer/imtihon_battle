@@ -1,6 +1,16 @@
 'use client';
 
-import { BookOpen, Crown, House, Swords, Target, UserRound, type LucideIcon } from 'lucide-react';
+import {
+  BookOpen,
+  Crown,
+  House,
+  Swords,
+  Target,
+  Trophy,
+  UserRound,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -41,6 +51,13 @@ const items: NavItem[] = [
     match: (path) => path.startsWith('/battle'),
   },
   {
+    href: '/leaderboard' as Route,
+    label: 'Reyting',
+    short: 'Reyting',
+    icon: Trophy,
+    match: (path) => path.startsWith('/leaderboard'),
+  },
+  {
     href: '/practice/mistakes' as Route,
     label: 'Xatolar ustida ishlash',
     short: 'Xatolar',
@@ -56,12 +73,21 @@ const items: NavItem[] = [
     match: (path) => path.startsWith('/profile'),
   },
   {
+    href: '/friends' as Route,
+    label: 'Doʻstlar',
+    short: 'Doʻstlar',
+    icon: Users,
+    match: (path) => path.startsWith('/friends'),
+    desktopOnly: true,
+  },
+  {
     href: '/pro' as Route,
     label: 'PRO obuna',
     short: 'PRO',
     icon: Crown,
     match: (path) => path === '/pro' || path.startsWith('/pro/'),
     pro: true,
+    desktopOnly: true,
   },
 ];
 

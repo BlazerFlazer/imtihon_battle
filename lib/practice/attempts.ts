@@ -18,6 +18,7 @@ import type {
   PracticeQuestion,
   StartAttemptResponse,
 } from '@/lib/shared/practice';
+import { activeToday, grantBadges, touchStreak } from '@/lib/progress/achievements';
 import { levelForXp, practiceAnswerXp, tashkentWeekStartKey } from '@/lib/shared/progression';
 import { optionOrder, toDisplayIndex, toOriginalIndex } from './shuffle';
 import { getDailyUsage, usageInfo } from './usage';
@@ -345,6 +346,17 @@ export async function submitAnswer(
       if (level !== updatedUser.level)
         await tx.user.update({ where: { id: user.id }, data: { level } });
 
+      const streak = activeToday(user.lastActiveDate, now)
+        ? null
+        : await touchStreak(tx, user.id, now);
+      const newBadges = await grantBadges(tx, user.id, now, {
+        streak,
+        answeredCorrectly: isCorrect,
+        ...(finished
+          ? { finishedTest: { correct: updatedAttempt.correctCount, total: totalQuestions } }
+          : {}),
+      });
+
       return {
         questionId: question.id,
         answer: revealAnswer(
@@ -355,7 +367,13 @@ export async function submitAnswer(
         ),
         attempt: { ...updatedAttempt, finished },
         usage: usageInfo(usedToday, isPro, now),
-        user: { xp: updatedUser.xp, level, leveledUp: level > updatedUser.level },
+        user: {
+          xp: updatedUser.xp,
+          level,
+          leveledUp: level > updatedUser.level,
+          streak: streak ?? null,
+          newBadges,
+        },
       };
     });
   } catch (error) {
@@ -404,6 +422,12 @@ async function idempotentReplay(
       finished: attempt.finishedAt !== null,
     },
     usage,
-    user: { xp: freshUser.xp, level: freshUser.level, leveledUp: false },
+    user: {
+      xp: freshUser.xp,
+      level: freshUser.level,
+      leveledUp: false,
+      streak: null,
+      newBadges: 0,
+    },
   };
 }

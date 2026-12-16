@@ -3,6 +3,8 @@ export const PROTECTED_PREFIXES = [
   '/dashboard',
   '/practice',
   '/profile',
+  '/leaderboard',
+  '/friends',
   '/pro',
   '/admin',
 ] as const;

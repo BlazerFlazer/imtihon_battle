@@ -1,5 +1,6 @@
 import type { Metadata, Route } from 'next';
 import { notFound, redirect } from 'next/navigation';
+import { BadgeCelebration } from '@/components/badge-celebration';
 import { ApiError } from '@/lib/api/errors';
 import { getCurrentUser } from '@/lib/auth/session';
 import { getAttemptState } from '@/lib/practice/attempts';
@@ -16,7 +17,12 @@ export default async function AttemptPage({ params }: { params: Promise<{ attemp
 
   try {
     const state = await getAttemptState(user, attemptId);
-    return <TestRunner key={state.id} initial={state} />;
+    return (
+      <>
+        <TestRunner key={state.id} initial={state} />
+        <BadgeCelebration />
+      </>
+    );
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) notFound();
     throw error;

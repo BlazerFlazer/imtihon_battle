@@ -14,7 +14,7 @@ import {
   type TestHistoryItem,
   type TopicAccuracy,
 } from '@/lib/shared/profile';
-import { levelProgress } from '@/lib/shared/progression';
+import { levelProgress, currentStreak } from '@/lib/shared/progression';
 import { isStrongTopic } from '@/lib/shared/weak-topics';
 import { getWeakTopics } from '@/lib/practice/mistakes';
 
@@ -140,7 +140,7 @@ export async function getProfileOverview(user: User): Promise<ProfileOverview> {
       xp: user.xp,
       levelCurrent: progress.current,
       levelNeeded: progress.needed,
-      streak: user.streak,
+      streak: currentStreak(user.streak, user.lastActiveDate),
       longestStreak: user.longestStreak,
       isPro: isProActive(user),
       proUntil: user.proUntil?.toISOString() ?? null,

@@ -11,6 +11,7 @@ import { localize } from '@/lib/shared/localized';
 import { battleXp } from '@/lib/shared/progression';
 import { Leaderboard } from '../../_components/leaderboard';
 import { Podium } from '../../_components/podium';
+import { AddOpponents } from './add-opponents';
 import { copyText } from './copy';
 
 export function ResultsView({
@@ -76,6 +77,8 @@ export function ResultsView({
         </h2>
         <Leaderboard entries={entries} meId={meId} limit={100} />
       </section>
+
+      {me ? <AddOpponents code={snapshot.code} /> : null}
 
       <div className="flex flex-col gap-2 sm:flex-row">
         <Button

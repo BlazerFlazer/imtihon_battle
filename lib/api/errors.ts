@@ -26,6 +26,9 @@ const defaultMessages: Record<ApiErrorCode, string> = {
   QUESTION_CLOSED: 'Bu savol uchun vaqt tugadi.',
   ALREADY_ANSWERED: 'Bu savolga allaqachon javob bergansiz.',
   TOO_EARLY: 'Hali erta: vaqt tugashini kuting.',
+  SELF_INVITE: 'Bu sizning shaxsiy taklif havolangiz. Uni doʻstlaringizga yuboring.',
+  FRIEND_LIMIT: 'Doʻstlar soni chegarasiga yetdingiz (200 ta).',
+  NOT_OPPONENT: 'Faqat birga battle oʻynagan foydalanuvchini qoʻshish mumkin.',
   SERVER_MISCONFIGURED: 'Server sozlanmagan. Administratorga xabar bering.',
   INTERNAL: 'Kutilmagan xatolik. Birozdan soʻng qayta urinib koʻring.',
 };

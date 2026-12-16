@@ -89,3 +89,12 @@ export const BATTLE_POINTS_PER_XP = 50;
 export const BATTLE_PODIUM_XP_BONUS = [50, 30, 20] as const;
 /** Total XP needed to reach level n is LEVEL_XP_STEP * n * (n - 1) / 2: 100, 300, 600, 1000… */
 export const LEVEL_XP_STEP = 100;
+
+/** Friends per user; keeps the friends ranking a cheap query. */
+export const FRIEND_LIMIT = 200;
+/** Rows in the global rankings (the viewer's own row is added below when outside). */
+export const LEADERBOARD_SIZE = 50;
+/** Seconds a global ranking may be served from cache. */
+export const LEADERBOARD_CACHE_SECONDS = 60;
+/** A test counts as perfect with every answer right and at least this many questions. */
+export const PERFECT_TEST_MIN_QUESTIONS = TEST_QUESTION_COUNT;

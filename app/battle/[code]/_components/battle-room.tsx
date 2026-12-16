@@ -4,6 +4,7 @@ import { Ban, Eye, MonitorPlay } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { BadgeCelebration } from '@/components/badge-celebration';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { livePhase, useBattle, useServerNow } from '@/lib/client/battle/use-battle';
@@ -117,6 +118,8 @@ export function BattleRoom({
   return (
     <BattleFrame code={snapshot.code} playerCount={snapshot.players.length} connection={connection}>
       {content}
+      {/* Mounted once the game is over: the final standings may have earned a badge. */}
+      {phase === 'finished' ? <BadgeCelebration locale={locale} /> : null}
     </BattleFrame>
   );
 }

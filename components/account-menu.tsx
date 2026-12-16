@@ -1,6 +1,17 @@
 'use client';
 
-import { ChevronDown, LogOut, MessageCircle, Moon, Sun } from 'lucide-react';
+import {
+  ChevronDown,
+  Crown,
+  LogOut,
+  MessageCircle,
+  Moon,
+  Sun,
+  UserRound,
+  Users,
+} from 'lucide-react';
+import type { Route } from 'next';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import { DropdownMenu } from 'radix-ui';
@@ -73,6 +84,24 @@ export function AccountMenu({ user }: { user: SessionUser }) {
             ) : null}
           </div>
           <DropdownMenu.Separator className="my-1 h-px bg-border" />
+          <DropdownMenu.Item asChild className={itemClass}>
+            <Link href={'/profile' as Route}>
+              <UserRound />
+              Profil
+            </Link>
+          </DropdownMenu.Item>
+          <DropdownMenu.Item asChild className={itemClass}>
+            <Link href={'/friends' as Route}>
+              <Users />
+              Doʻstlar
+            </Link>
+          </DropdownMenu.Item>
+          <DropdownMenu.Item asChild className={itemClass}>
+            <Link href={'/pro' as Route}>
+              <Crown />
+              PRO obuna
+            </Link>
+          </DropdownMenu.Item>
           <DropdownMenu.Item
             className={itemClass}
             onSelect={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}

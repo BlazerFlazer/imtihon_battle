@@ -6,6 +6,7 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { requestBadgeCheck } from '@/components/badge-celebration';
 import { DailyLimitPaywall } from '@/components/practice/daily-limit-paywall';
 import { DailyUsagePill } from '@/components/practice/daily-usage-pill';
 import { LockedSolution } from '@/components/practice/locked-solution';
@@ -107,6 +108,14 @@ export function TestRunner({ initial }: { initial: AttemptState }) {
         });
         setUsage(result.usage);
         if (result.user.leveledUp) toast.success(`Yangi daraja: ${result.user.level}!`);
+        if (result.user.streak !== null) {
+          toast.success(
+            result.user.streak > 1
+              ? `Seriya davom etmoqda: ${result.user.streak} kun ketma-ket!`
+              : 'Bugungi kun hisoblandi. Seriya boshlandi!',
+          );
+        }
+        if (result.user.newBadges > 0) requestBadgeCheck();
       } catch (error) {
         if (error instanceof ApiRequestError && error.code === 'DAILY_LIMIT') {
           setLimitHit(true);

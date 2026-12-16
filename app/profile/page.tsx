@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { AppShell } from '@/components/app-shell';
 import { Avatar } from '@/components/ui/avatar';
+import { BadgeIcon } from '@/components/badge-icon';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -258,14 +259,8 @@ export default async function ProfilePage() {
                   owned ? 'border-primary/30 bg-primary-soft/40' : 'border-dashed border-border',
                 )}
               >
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'relative grid size-14 place-items-center rounded-full text-3xl',
-                    owned ? 'bg-card shadow-(--elev-sm)' : 'bg-muted opacity-50 grayscale',
-                  )}
-                >
-                  {badge.icon}
+                <span className="relative">
+                  <BadgeIcon code={badge.code} owned={owned} />
                   {!owned ? (
                     <Lock className="absolute -right-1 -bottom-1 size-5 rounded-full bg-card p-0.5 text-muted-foreground" />
                   ) : null}

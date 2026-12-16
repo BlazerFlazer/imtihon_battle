@@ -3,6 +3,7 @@ import { db, type User } from '@/lib/db';
 import { ApiError } from '@/lib/api/errors';
 import { serverEnv } from '@/lib/env.server';
 import type { Locale } from '@/lib/shared/constants';
+import { currentStreak } from '@/lib/shared/progression';
 import type { SessionUser } from '@/lib/shared/auth';
 import type { TelegramProfile } from './telegram';
 
@@ -63,6 +64,6 @@ export function toSessionUser(user: User): SessionUser {
     proUntil: user.proUntil?.toISOString() ?? null,
     xp: user.xp,
     level: user.level,
-    streak: user.streak,
+    streak: currentStreak(user.streak, user.lastActiveDate),
   };
 }

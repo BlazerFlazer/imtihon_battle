@@ -4,12 +4,14 @@ import { ApiError, forbidden, notFound } from '@/lib/api/errors';
 import { isProActive } from '@/lib/auth/users';
 import { db, Prisma, type User } from '@/lib/db';
 import { optionOrder, toDisplayIndex, toOriginalIndex } from '@/lib/practice/shuffle';
+import { activeToday, grantBadges, touchStreak } from '@/lib/progress/achievements';
 import {
   BATTLE_FALLBACK_GRACE_MS,
   BATTLE_MAX_PLAYERS,
   BATTLE_MIN_QUESTIONS,
   BATTLE_QUESTION_LEAD_MS,
   BATTLE_QUESTION_TIME_MS,
+  BATTLE_RANKED_MIN_PLAYERS,
   BATTLE_REVEAL_MS,
 } from '@/lib/shared/constants';
 import {
@@ -482,6 +484,11 @@ export async function submitBattleAnswer(
           "total" = "TopicStat"."total" + 1,
           "lastWrongAt" = COALESCE(EXCLUDED."lastWrongAt", "TopicStat"."lastWrongAt"),
           "lastAnsweredAt" = EXCLUDED."lastAnsweredAt"`;
+      // A battle answer keeps the streak going; once a day, so the hot path stays one query lighter.
+      if (!activeToday(user.lastActiveDate, now)) {
+        const streak = await touchStreak(tx, user.id, now);
+        await grantBadges(tx, user.id, now, { streak });
+      }
     });
   } catch (error) {
     if (isUniqueViolation(error)) throw new ApiError(409, 'ALREADY_ANSWERED');
@@ -555,6 +562,10 @@ async function finishBattle(code: string, battleId: string, lastIndex: number): 
       const players = await tx.battlePlayer.findMany({ where: { battleId } });
       for (const player of rankPlayers(players)) {
         await tx.battlePlayer.update({ where: { id: player.id }, data: { rank: player.rank } });
+        await grantBadges(tx, player.userId, now, {
+          wonBattle: player.rank === 1 && players.length >= BATTLE_RANKED_MIN_PLAYERS,
+          answeredCorrectly: player.correctCount > 0,
+        });
         const { xp, rankedXp } = battleXp(player.score, player.rank, players.length);
         if (xp === 0) continue;
         const user = await tx.user.update({

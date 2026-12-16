@@ -478,7 +478,7 @@ export async function seedDemoWorld(db: PrismaClient, adminId: string | null) {
   const userBadges: Prisma.UserBadgeCreateManyInput[] = [];
   const award = (userId: string, code: string, at: Date | null) => {
     const badgeId = badgeIds.get(code);
-    if (badgeId && at) userBadges.push({ userId, badgeId, awardedAt: at });
+    if (badgeId && at) userBadges.push({ userId, badgeId, awardedAt: at, seenAt: at });
   };
 
   for (const [index, aggregate] of aggregates.entries()) {

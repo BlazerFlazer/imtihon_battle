@@ -7,6 +7,7 @@ import {
   Swords,
   Target,
   TriangleAlert,
+  Trophy,
   Zap,
 } from 'lucide-react';
 import type { Metadata, Route } from 'next';
@@ -23,10 +24,11 @@ import { getCatalog } from '@/lib/practice/catalog';
 import { getWeakTopics } from '@/lib/practice/mistakes';
 import { getDailyUsage } from '@/lib/practice/usage';
 import { getResumableAttempt } from '@/lib/profile/dashboard';
+import { getMyPlaces } from '@/lib/progress/leaderboard';
 import { PRO_HREF } from '@/lib/routes';
 import { formatNumber } from '@/lib/shared/format';
 import { localize } from '@/lib/shared/localized';
-import { levelProgress } from '@/lib/shared/progression';
+import { currentStreak, levelProgress, streakAtRisk } from '@/lib/shared/progression';
 import { cn } from '@/lib/utils';
 
 export const metadata: Metadata = { title: 'Bosh sahifa' };
@@ -41,12 +43,15 @@ export default async function DashboardPage() {
   const user = await getCurrentUser();
   if (!user) redirect('/login?next=/dashboard' as Route);
 
-  const [usage, resumable, weak, catalog] = await Promise.all([
+  const [usage, resumable, weak, catalog, places] = await Promise.all([
     getDailyUsage(user),
     getResumableAttempt(user.id),
     getWeakTopics(user.id, 3),
     getCatalog(),
+    getMyPlaces(user),
   ]);
+  const streak = currentStreak(user.streak, user.lastActiveDate);
+  const atRisk = streakAtRisk(user.streak, user.lastActiveDate);
   const locale = user.language;
   const level = levelProgress(user.xp);
   const subjects = catalog.flatMap((exam) => exam.subjects.map((subject) => ({ exam, subject })));
@@ -54,7 +59,7 @@ export default async function DashboardPage() {
   return (
     <AppShell>
       <h1 className="text-2xl font-extrabold text-balance sm:text-3xl">Salom, {user.firstName}!</h1>
-      <p className="mt-1 text-base text-muted-foreground">{greeting(user.streak)}</p>
+      <p className="mt-1 text-base text-muted-foreground">{greeting(streak)}</p>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-3">
         <Card className="p-4">
@@ -69,14 +74,31 @@ export default async function DashboardPage() {
             className="mt-3 h-2"
             aria-label={`${level.level + 1}-darajagacha ${level.needed - level.current} XP qoldi`}
           />
+          <Link
+            href={'/leaderboard' as Route}
+            className="mt-2 flex items-center gap-1 text-xs font-bold text-primary-ink hover:underline"
+          >
+            <Trophy className="size-3.5" aria-hidden="true" />
+            {places.week
+              ? `Haftalik reytingda ${places.week.rank}-oʻrin`
+              : 'Haftalik reytingga chiqing'}
+          </Link>
         </Card>
         <Card className="p-4">
           <p className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
             <Flame className="size-4 text-warning" aria-hidden="true" />
             Seriya
           </p>
-          <p className="mt-1 text-2xl font-extrabold tabular-nums">{user.streak} kun</p>
-          <p className="mt-2 text-xs text-muted-foreground">Eng uzuni: {user.longestStreak} kun</p>
+          <p className="mt-1 text-2xl font-extrabold tabular-nums">{streak} kun</p>
+          {atRisk ? (
+            <p className="mt-2 text-xs font-bold text-warning-ink">
+              Bugun hali mashq qilmadingiz: seriya yarim tunda uziladi.
+            </p>
+          ) : (
+            <p className="mt-2 text-xs text-muted-foreground">
+              Eng uzuni: {user.longestStreak} kun
+            </p>
+          )}
         </Card>
         <Card className="p-4">
           <p className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">

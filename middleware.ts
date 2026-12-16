@@ -31,6 +31,8 @@ export const config = {
     '/dashboard/:path*',
     '/practice/:path*',
     '/profile/:path*',
+    '/leaderboard/:path*',
+    '/friends/:path*',
     '/pro/:path*',
     '/admin/:path*',
   ],
