@@ -1,3 +1,4 @@
+import { Brand } from '@/components/brand';
 import { TmaHome } from './_components/tma-home';
 
 export default function TmaPage() {
@@ -10,8 +11,12 @@ export default function TmaPage() {
     : null;
 
   return (
-    <main className="mx-auto min-h-dvh w-full max-w-lg px-4 py-6">
-      <TmaHome miniAppUrl={miniAppUrl} />
+    // Graph paper under a single sheet: the entry screen is the first thing the Mini App shows.
+    <main className="min-h-dvh bg-grid px-4 pt-[max(env(safe-area-inset-top),1.5rem)] pb-[max(env(safe-area-inset-bottom),1.5rem)]">
+      <div className="mx-auto flex w-full max-w-lg flex-col gap-8">
+        <Brand />
+        <TmaHome miniAppUrl={miniAppUrl} />
+      </div>
     </main>
   );
 }

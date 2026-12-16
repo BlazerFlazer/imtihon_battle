@@ -3,20 +3,25 @@
 import type { Route } from 'next';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTheme } from 'next-themes';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { type Haptics, HapticsProvider, silentHaptics } from '@/lib/haptics/context';
 import { TMA_FLAG_KEY } from '@/lib/tma/flag';
 import type * as SdkModule from '@telegram-apps/sdk-react';
 
 /** Tab roots: Telegram's back button would only close the app there, so it stays hidden. */
 const TAB_ROOTS = ['/dashboard', '/practice', '/battle', '/leaderboard', '/profile'];
 
+/** Paper by day, the navy "night desk" by night: Telegram's own bars take the same colour. */
+const PAPER = { light: '#f6f1e7', dark: '#141a2e' } as const;
+
 type Sdk = typeof SdkModule;
 
 /**
- * Inside the Mini App the regular pages take Telegram's colours, fill the screen, get the native
- * BackButton, and open t.me links through Telegram instead of a browser tab.
+ * Inside the Mini App the regular pages switch to the light/night paper to match the user's
+ * Telegram theme, fill the screen, get the native BackButton and haptic feedback, and open t.me
+ * links through Telegram instead of a browser tab.
  */
-export function TelegramBridge() {
+export function TelegramBridge({ children }: { children: ReactNode }) {
   const [sdk, setSdk] = useState<Sdk | null>(null);
   const pathname = usePathname();
   const router = useRouter();
@@ -27,6 +32,7 @@ export function TelegramBridge() {
   useEffect(() => {
     if (sessionStorage.getItem(TMA_FLAG_KEY) !== '1') return;
     let cancelled = false;
+    let stopTheme: (() => void) | undefined;
     void import('@telegram-apps/sdk-react').then((module) => {
       if (cancelled) return;
       try {
@@ -35,7 +41,18 @@ export function TelegramBridge() {
         if (module.themeParams.mountSync.isAvailable()) {
           module.themeParams.mountSync();
           module.themeParams.bindCssVars();
-          setTheme(module.themeParams.isDark() ? 'dark' : 'light');
+          // Follow Telegram's theme, also when the user switches it with the app open.
+          const applyTheme = (dark: boolean) => {
+            setTheme(dark ? 'dark' : 'light');
+            const paper = dark ? PAPER.dark : PAPER.light;
+            if (module.miniApp.setHeaderColor.isAvailable()) module.miniApp.setHeaderColor(paper);
+            if (module.miniApp.setBackgroundColor.isAvailable())
+              module.miniApp.setBackgroundColor(paper);
+            if (module.miniApp.setBottomBarColor.isAvailable())
+              module.miniApp.setBottomBarColor(paper);
+          };
+          applyTheme(module.themeParams.isDark());
+          stopTheme = module.themeParams.isDark.sub(applyTheme);
         }
         if (module.backButton.mount.isAvailable()) module.backButton.mount();
         if (module.viewport.mount.isAvailable()) {
@@ -52,6 +69,7 @@ export function TelegramBridge() {
     });
     return () => {
       cancelled = true;
+      stopTheme?.();
     };
   }, [setTheme]);
 
@@ -82,5 +100,23 @@ export function TelegramBridge() {
     return () => document.removeEventListener('click', onClick, true);
   }, [sdk]);
 
-  return null;
+  // Buttons tap lightly, answers buzz success or error; silent on the website.
+  const haptics = useMemo<Haptics>(() => {
+    if (!sdk) return silentHaptics;
+    const feedback = sdk.hapticFeedback;
+    return {
+      impact: (style = 'light') => {
+        if (feedback.impactOccurred.isAvailable()) feedback.impactOccurred(style);
+      },
+      notify: (type) => {
+        if (feedback.notificationOccurred.isAvailable()) feedback.notificationOccurred(type);
+      },
+      selection: () => {
+        if (feedback.selectionChanged.isAvailable()) feedback.selectionChanged();
+      },
+    };
+  }, [sdk]);
+
+  // Always rendered, so the page tree never remounts when the SDK arrives.
+  return <HapticsProvider value={haptics}>{children}</HapticsProvider>;
 }

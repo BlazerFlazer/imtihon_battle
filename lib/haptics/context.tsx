@@ -13,9 +13,9 @@ export interface Haptics {
 
 /**
  * On the website there is no haptic engine, so feedback is silent.
- * The Mini App layout provides a Telegram-backed implementation (stage 9).
+ * Inside the Mini App the TelegramBridge provides a Telegram-backed implementation.
  */
-const silentHaptics: Haptics = {
+export const silentHaptics: Haptics = {
   impact: () => undefined,
   notify: () => undefined,
   selection: () => undefined,

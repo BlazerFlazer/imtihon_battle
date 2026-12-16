@@ -519,9 +519,10 @@
 .dark .bg-thermal {
   background-color: #1d1a30;
   background-image:
-    radial-gradient(40% 55% at 20% 30%, rgb(229 72 77 / 0.3), transparent 70%),
-    radial-gradient(45% 50% at 80% 25%, rgb(255 150 60 / 0.28), transparent 70%),
-    radial-gradient(55% 60% at 50% 90%, rgb(255 228 92 / 0.22), transparent 70%), var(--noise-grain);
+    radial-gradient(40% 55% at 20% 30%, rgb(229 72 77 / 0.45), transparent 70%),
+    radial-gradient(45% 50% at 80% 25%, rgb(255 150 60 / 0.38), transparent 70%),
+    radial-gradient(55% 60% at 50% 90%, rgb(255 228 92 / 0.28), transparent 70%), var(--noise-grain);
+  background-blend-mode: normal, normal, normal, soft-light;
 }
 
 /* Iridescent foil (PRO), always with grain. */
@@ -685,10 +686,15 @@
   }
 }
 
-/* Inside the Telegram Mini App: page background and text follow the user's Telegram theme.
-   The class is added only after the SDK has bound the --tg-theme-* variables. */
-:root.tma {
-  --color-background: var(--tg-theme-bg-color);
-  --color-foreground: var(--tg-theme-text-color);
-  --color-muted-foreground: var(--tg-theme-hint-color);
+/* Inside the Telegram Mini App (html.tma): the same paper, lighter. Telegram's theme picks day
+   paper or the night desk (TelegramBridge), and Telegram's bars are painted to match. Effects
+   that cost frames on weak Android phones are dropped: drifting heat maps and backdrop blur.
+   No 3D is loaded there at all (see canUse3D). */
+:root.tma .animate-thermal {
+  animation: none;
+}
+:root.tma .backdrop-blur-md,
+:root.tma .backdrop-blur-\[2px\] {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }

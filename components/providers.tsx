@@ -13,9 +13,10 @@ export function Providers({ children }: { children: ReactNode }) {
       {/* "user" makes every Framer Motion animation honour prefers-reduced-motion. */}
       <MotionConfig reducedMotion="user">
         <TooltipProvider delayDuration={300}>
-          {children}
-          <Toaster />
-          <TelegramBridge />
+          <TelegramBridge>
+            {children}
+            <Toaster />
+          </TelegramBridge>
         </TooltipProvider>
       </MotionConfig>
     </ThemeProvider>

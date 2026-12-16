@@ -1,9 +1,8 @@
 'use client';
 
 import { RotateCw, Send, Smartphone, TriangleAlert } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
-import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { TMA_FLAG_KEY } from '@/lib/tma/flag';
 import { useTmaSession } from '@/lib/tma/session';
@@ -41,52 +40,87 @@ export function TmaHome({ miniAppUrl }: { miniAppUrl: string | null }) {
 
   if (status.state === 'outside-telegram') {
     return (
-      <EmptyState
-        art={<Smartphone className="size-10" aria-hidden="true" />}
+      <Sheet
+        stamp={<Smartphone className="size-7" aria-hidden="true" />}
         title="Bu sahifa Telegram ichida ochiladi"
-        description="Mini App botimiz orqali ishlaydi. Brauzerda esa saytdan foydalaning."
-        action={
-          <div className="flex flex-col gap-2 sm:flex-row">
-            {miniAppUrl ? (
-              <Button asChild leftIcon={<Send />}>
-                <a href={miniAppUrl}>Telegramda ochish</a>
-              </Button>
-            ) : null}
-            <Button asChild variant="outline">
-              <a href="/login">Saytga kirish</a>
+        note="Mini App botimiz orqali ishlaydi"
+      >
+        <p className="text-base text-ink-soft">Brauzerda esa saytdan foydalaning.</p>
+        <div className="mt-6 flex flex-col gap-3">
+          {miniAppUrl ? (
+            <Button asChild leftIcon={<Send />} fullWidth>
+              <a href={miniAppUrl}>Telegramda ochish</a>
             </Button>
-          </div>
-        }
-      />
+          ) : null}
+          <Button asChild variant="secondary" fullWidth>
+            <a href="/login">Saytga kirish</a>
+          </Button>
+        </div>
+      </Sheet>
     );
   }
 
   if (status.state === 'error') {
     return (
-      <EmptyState
-        art={<TriangleAlert className="size-10" aria-hidden="true" />}
+      <Sheet
+        stamp={<TriangleAlert className="size-7 text-error-ink" aria-hidden="true" />}
         title="Kirib boʻlmadi"
-        description={status.message}
-        action={
-          <Button leftIcon={<RotateCw />} onClick={retry}>
-            Qayta urinish
-          </Button>
-        }
-      />
+      >
+        <p className="rounded-field border-l-4 border-check bg-error-soft/40 px-4 py-3 text-base text-error-ink">
+          {status.message}
+        </p>
+        <Button className="mt-6" fullWidth leftIcon={<RotateCw />} onClick={retry}>
+          Qayta urinish
+        </Button>
+      </Sheet>
     );
   }
 
   return (
-    <div className="flex flex-col gap-4" aria-busy="true" aria-label="Yuklanmoqda">
-      <div className="flex items-center gap-4">
-        <Skeleton className="size-16 rounded-full" />
+    <div
+      className="relative overflow-hidden rounded-card border-2 border-edge bg-card bg-ruled p-6 shadow-(--elev-sticker)"
+      aria-busy="true"
+      aria-label="Yuklanmoqda"
+    >
+      <p className="font-hand text-2xl leading-none text-primary-ink">kirilmoqda…</p>
+      <div className="mt-6 flex items-center gap-4">
+        <Skeleton className="size-14 rounded-full" />
         <div className="flex flex-1 flex-col gap-2">
-          <Skeleton className="h-6 w-40" />
+          <Skeleton className="h-5 w-40" />
           <Skeleton className="h-4 w-24" />
         </div>
       </div>
-      <Skeleton className="h-24 w-full rounded-card" />
-      <Skeleton className="h-40 w-full rounded-card" />
+      <Skeleton className="mt-6 h-20 w-full rounded-card" />
     </div>
+  );
+}
+
+/** One exam sheet with a rubber stamp in the corner: the Mini App's entry and error screens. */
+function Sheet({
+  stamp,
+  title,
+  note,
+  children,
+}: {
+  stamp: ReactNode;
+  title: string;
+  note?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="relative rounded-card border-2 border-edge bg-card p-6 shadow-(--elev-sticker)">
+      <span
+        aria-hidden="true"
+        className="absolute -top-5 right-5 grid size-14 rotate-6 place-items-center rounded-full border-2 border-edge bg-paper-2"
+      >
+        <span className="absolute inset-1 rounded-full bg-halftone text-primary/35" />
+        <span className="relative">{stamp}</span>
+      </span>
+      <h1 className="max-w-[16ch] font-display text-[1.6rem] leading-tight">{title}</h1>
+      {note ? (
+        <p className="mt-2 font-hand text-xl leading-tight text-primary-ink">{note}</p>
+      ) : null}
+      <div className="mt-4">{children}</div>
+    </section>
   );
 }
