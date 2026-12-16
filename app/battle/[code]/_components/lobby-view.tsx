@@ -53,16 +53,17 @@ export function LobbyView({
 
   return (
     <div className="flex flex-1 flex-col gap-6">
-      <section className="grid gap-5 rounded-card border border-border bg-card p-5 shadow-md sm:grid-cols-[1fr_auto] sm:p-6">
+      {/* The room ticket: the code is the big print, the QR code is the stub. */}
+      <section className="grid gap-5 overflow-hidden rounded-card border-2 border-edge bg-card p-5 shadow-(--elev-sticker) sm:grid-cols-[1fr_auto] sm:p-6">
         <div className="min-w-0">
-          <p className="text-sm font-bold text-muted-foreground">Xona kodi</p>
-          <p className="mt-1 text-[3.5rem] leading-none font-extrabold tracking-wide tabular-nums sm:text-[4rem]">
-            {formatBattleCode(snapshot.code)}
+          <p className="font-hand text-xl leading-none text-primary-ink">xona kodi</p>
+          <p className="mt-2 font-display text-[3rem] leading-none tracking-wide tabular-nums min-[400px]:text-[3.5rem] sm:text-[4rem]">
+            <span className="mark-marker">{formatBattleCode(snapshot.code)}</span>
           </p>
-          <p className="mt-3 text-base font-semibold">
+          <p className="mt-4 text-base font-semibold">
             {localize(snapshot.subjectTitle, locale)} · {topic}
           </p>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-ink-soft">
             {snapshot.questionCount} ta savol · har biriga 15 soniya
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
@@ -74,7 +75,7 @@ export function LobbyView({
             >
               Havolani nusxalash
             </Button>
-            <Button size="sm" variant="outline" leftIcon={<Send />} asChild>
+            <Button size="sm" variant="secondary" leftIcon={<Send />} asChild>
               <a href={telegramShare} target="_blank" rel="noopener noreferrer">
                 Telegramda yuborish
               </a>
@@ -91,13 +92,13 @@ export function LobbyView({
             ) : null}
           </div>
         </div>
-        <figure className="flex flex-col items-center gap-2 justify-self-center">
+        <figure className="flex flex-col items-center gap-2 justify-self-center sm:border-l-2 sm:border-dashed sm:border-border sm:pl-6">
           <QrCode
             qr={qr}
             label={`Battlega qoʻshilish havolasi: ${share.web}`}
             className="size-40"
           />
-          <figcaption className="text-xs font-semibold text-muted-foreground">
+          <figcaption className="font-hand text-lg leading-none text-ink-soft">
             Kamera bilan skanerlang
           </figcaption>
         </figure>
@@ -105,15 +106,18 @@ export function LobbyView({
 
       <section aria-labelledby="players-heading" className="flex-1">
         <div className="flex items-baseline justify-between gap-3">
-          <h2 id="players-heading" className="text-lg font-extrabold">
+          <h2 id="players-heading" className="text-lg">
             Oʻyinchilar
           </h2>
-          <span className="text-sm font-bold text-muted-foreground tabular-nums" aria-live="polite">
+          <span
+            className="font-hand text-xl leading-none text-primary-ink tabular-nums"
+            aria-live="polite"
+          >
             {snapshot.players.length} / {BATTLE_MAX_PLAYERS}
           </span>
         </div>
         {snapshot.players.length === 0 ? (
-          <p className="mt-3 rounded-card border border-dashed border-border-strong p-6 text-center text-sm text-muted-foreground">
+          <p className="mt-3 rounded-card border-2 border-dashed border-border-strong/40 p-6 text-center font-hand text-xl leading-snug text-primary-ink">
             Hali hech kim qoʻshilmadi. Kodni yoki QR-kodni sinfdoshlaringizga koʻrsating.
           </p>
         ) : (
@@ -129,21 +133,22 @@ export function LobbyView({
                     animate={{ opacity: 1, scale: 1 }}
                     exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}
                     transition={{ type: 'spring', stiffness: 420, damping: 26 }}
-                    className="flex min-w-0 flex-col items-center gap-1.5 rounded-field px-1 py-2"
+                    // Name tags stuck on the wall, each at its own slight angle.
+                    className="flex min-w-0 flex-col items-center gap-1.5 rounded-[6px] border-2 border-edge bg-card px-1 pt-2.5 pb-2 shadow-[2px_2px_0_var(--edge)] odd:-rotate-1 even:rotate-1"
                   >
                     <span className="relative">
                       <Avatar name={player.name} src={player.photoUrl} pro={player.isPro} />
                       <span
                         className={cn(
-                          'absolute right-0 bottom-0 size-3 rounded-full border-2 border-background',
-                          isOnline ? 'bg-success' : 'bg-border-strong',
+                          'absolute right-0 bottom-0 size-3 rounded-full border-2 border-card',
+                          isOnline ? 'bg-ok' : 'bg-border-strong',
                         )}
                         aria-hidden="true"
                       />
                     </span>
                     <span className="flex w-full items-center justify-center gap-1 text-xs font-bold">
                       {player.isHost ? (
-                        <Crown className="size-3.5 shrink-0 text-pro-to" aria-label="Host" />
+                        <Crown className="size-3.5 shrink-0 text-warning-ink" aria-label="Host" />
                       ) : null}
                       <span className="truncate">{player.name}</span>
                     </span>
@@ -157,7 +162,7 @@ export function LobbyView({
       </section>
 
       {snapshot.isHost ? (
-        <div className="sticky bottom-4 flex flex-col gap-2 rounded-card border border-border bg-background/95 p-3 shadow-lg backdrop-blur-md">
+        <div className="sticky bottom-4 flex flex-col gap-2 rounded-card border-2 border-edge bg-background/95 p-3 shadow-(--elev-sticker) backdrop-blur-md">
           <Button
             size="xl"
             fullWidth
@@ -170,7 +175,7 @@ export function LobbyView({
           </Button>
           <div className="flex gap-2">
             <Button
-              variant="outline"
+              variant="secondary"
               size="sm"
               className="flex-1"
               leftIcon={<MonitorPlay />}
@@ -196,7 +201,7 @@ export function LobbyView({
         <div className="flex flex-col items-center gap-3 text-center">
           <p className="flex items-center gap-2 font-bold" role="status">
             <span
-              className="size-2.5 animate-pulse rounded-full bg-primary motion-reduce:animate-none"
+              className="size-2.5 animate-pulse rounded-full bg-check motion-reduce:animate-none"
               aria-hidden="true"
             />
             {snapshot.hostName} oʻyinni boshlashini kutamiz

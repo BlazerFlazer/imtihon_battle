@@ -21,7 +21,7 @@ interface ExamOption {
 const COUNTS = [5, 10, 15, 20] as const;
 
 const selectClass =
-  'h-12 w-full rounded-field border-2 border-border-strong bg-card px-3 text-base font-semibold outline-none focus-visible:border-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid';
+  'h-12 w-full cursor-pointer rounded-field border-2 border-border-strong bg-card px-3 text-base font-semibold outline-none focus-visible:border-ring focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid';
 
 export function CreateBattleForm({ exams }: { exams: ExamOption[] }) {
   const apiFetch = useApiFetch();
@@ -40,10 +40,10 @@ export function CreateBattleForm({ exams }: { exams: ExamOption[] }) {
 
   return (
     <section
-      className="rounded-card border border-border bg-card p-5 shadow-md"
+      className="rounded-card border-2 border-edge bg-card p-5 shadow-(--elev-sticker) sm:p-6"
       aria-labelledby="create-heading"
     >
-      <h2 id="create-heading" className="text-lg font-extrabold">
+      <h2 id="create-heading" className="text-lg">
         Battle yaratish
       </h2>
       <form
@@ -125,10 +125,10 @@ export function CreateBattleForm({ exams }: { exams: ExamOption[] }) {
               <label
                 key={value}
                 className={cn(
-                  'grid h-12 cursor-pointer place-items-center rounded-field border-2 text-base font-extrabold tabular-nums transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring has-focus-visible:outline-solid',
+                  'grid h-12 cursor-pointer place-items-center rounded-field border-2 font-display text-base tabular-nums transition-[background-color,border-color,translate] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring has-focus-visible:outline-solid',
                   count === value
-                    ? 'border-primary bg-primary-soft text-primary-ink'
-                    : 'border-border-strong hover:bg-muted',
+                    ? '-translate-y-0.5 border-edge bg-marker text-[#1c2340] shadow-[2px_2px_0_var(--edge)]'
+                    : 'border-dashed border-border-strong/50 hover:border-solid hover:border-edge',
                 )}
               >
                 <input
@@ -145,10 +145,10 @@ export function CreateBattleForm({ exams }: { exams: ExamOption[] }) {
           </div>
         </fieldset>
 
-        <div className="flex items-center justify-between gap-4 rounded-field bg-muted/60 px-4 py-3">
+        <div className="flex items-center justify-between gap-4 border-y border-dashed border-border py-3">
           <label htmlFor={ids.plays} className="min-w-0">
             <span className="block font-bold">Men ham oʻynayman</span>
-            <span className="block text-sm text-muted-foreground">
+            <span className="block text-sm text-ink-soft">
               Oʻchirsangiz, faqat boshqarasiz — masalan, sinfda proyektor orqali.
             </span>
           </label>
@@ -158,7 +158,7 @@ export function CreateBattleForm({ exams }: { exams: ExamOption[] }) {
         {error ? (
           <p
             role="alert"
-            className="rounded-field bg-error-soft px-4 py-3 text-sm font-bold text-error-ink"
+            className="rounded-field border-l-4 border-check bg-error-soft px-4 py-3 text-sm font-bold text-error-ink"
           >
             {error}
           </p>

@@ -9,11 +9,8 @@ import type { LeaderboardEntry } from '@/lib/shared/battle';
 import { formatNumber } from '@/lib/shared/format';
 import { cn } from '@/lib/utils';
 
-const medal = [
-  'bg-gradient-pro text-pro-foreground',
-  'bg-[#c9ced8] text-[#2b2f3a]',
-  'bg-[#e2a36b] text-[#3b2410]',
-] as const;
+// Medal stamps: the same gold, silver and bronze as the weekly ranking and the podium.
+const medal = ['bg-[#f2c94c]', 'bg-[#cfd6e2]', 'bg-[#e0a272]'] as const;
 
 /** Show the new scores in the old order first, then let the rows swap places. */
 const REORDER_DELAY_MS = 900;
@@ -22,12 +19,17 @@ export function RankBadge({ rank, large }: { rank: number; large?: boolean }) {
   return (
     <span
       className={cn(
-        'grid shrink-0 place-items-center rounded-full font-extrabold tabular-nums',
+        'relative grid shrink-0 place-items-center overflow-hidden font-display tabular-nums',
         large ? 'size-11 text-lg' : 'size-8 text-sm',
-        medal[rank - 1] ?? 'bg-muted text-muted-foreground',
+        medal[rank - 1]
+          ? cn('rounded-full border-2 border-edge text-[#1c2340]', medal[rank - 1])
+          : 'font-hand text-[1.35em] text-primary-ink',
       )}
     >
-      {rank}
+      {medal[rank - 1] ? (
+        <span aria-hidden="true" className="absolute inset-0 bg-halftone text-[#1c2340]/15" />
+      ) : null}
+      <span className="relative">{rank}</span>
     </span>
   );
 }
@@ -95,14 +97,14 @@ export function Leaderboard({
         layout={reduceMotion ? false : 'position'}
         transition={{ type: 'spring', stiffness: 380, damping: 34 }}
         className={cn(
-          'flex items-center gap-3 rounded-field border px-3',
+          'flex items-center gap-3 rounded-field border-2 px-3',
           large ? 'min-h-16 gap-4 px-4' : 'min-h-14',
-          isMe ? 'border-primary/50 bg-primary-soft' : 'border-border bg-card',
+          isMe ? 'border-edge bg-marker/45 dark:bg-marker/15' : 'border-border bg-card',
         )}
       >
         <RankBadge rank={entry.rank} large={large} />
         <Avatar name={entry.name} src={entry.photoUrl} size={large ? 'md' : 'sm'} />
-        <span className={cn('min-w-0 flex-1 truncate font-bold', large && 'text-xl')}>
+        <span className={cn('min-w-0 flex-1 truncate font-semibold', large && 'text-xl')}>
           {entry.name}
           {isMe ? (
             <span className="ml-1.5 text-sm font-semibold text-primary-ink">(siz)</span>
@@ -128,9 +130,9 @@ export function Leaderboard({
         {showLast ? (
           <span
             className={cn(
-              'w-14 text-right text-sm font-bold tabular-nums',
-              entry.lastCorrect ? 'text-success-ink' : 'text-muted-foreground',
-              large && 'w-20 text-lg',
+              'w-14 text-right font-hand text-lg leading-none tabular-nums',
+              entry.lastCorrect ? 'text-success-ink' : 'text-ink-soft',
+              large && 'w-20 text-2xl',
             )}
           >
             {entry.lastPoints === null
@@ -142,7 +144,7 @@ export function Leaderboard({
         ) : null}
         <AnimatedNumber
           value={entry.score}
-          className={cn('w-16 text-right font-extrabold tabular-nums', large && 'w-24 text-2xl')}
+          className={cn('w-16 text-right font-display tabular-nums', large && 'w-24 text-2xl')}
         />
       </motion.li>
     );
@@ -155,7 +157,7 @@ export function Leaderboard({
         <>
           <li
             aria-hidden="true"
-            className="text-center text-sm leading-none font-bold text-muted-foreground"
+            className="text-center text-sm leading-none font-bold text-ink-soft"
           >
             ⋯
           </li>

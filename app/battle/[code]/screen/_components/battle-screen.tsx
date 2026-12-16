@@ -31,8 +31,6 @@ interface BattleScreenProps {
   qr: QrMatrix;
 }
 
-const letterTones = ['bg-primary', 'bg-[#f59e0b]', 'bg-[#10b981]', 'bg-[#ec4899]'] as const;
-
 function useFullscreen() {
   const [active, setActive] = useState(false);
   useEffect(() => {
@@ -63,10 +61,12 @@ export function BattleScreen({ initial, realtime, userId, locale, share, qr }: B
 
   return (
     <div className="dark min-h-dvh bg-background text-foreground">
-      <div className="flex min-h-dvh flex-col gap-6 p-6 lg:p-10">
-        <header className="flex items-center gap-4">
-          <span className="text-xl font-extrabold">Imtihon Battle</span>
-          <span className="rounded-full bg-muted px-4 py-1.5 text-lg font-bold tabular-nums">
+      {/* The heat-map strip that marks every battle screen. */}
+      <span aria-hidden="true" className="block h-2 animate-thermal bg-thermal" />
+      <div className="flex min-h-[calc(100dvh-0.5rem)] flex-col gap-6 p-6 lg:p-10">
+        <header className="flex items-center gap-4 border-b-2 border-dashed border-border pb-4">
+          <span className="font-display text-xl">Imtihon Battle</span>
+          <span className="rounded-[6px] border-2 border-border-strong px-4 py-1.5 font-display text-lg tabular-nums">
             Kod: {formatBattleCode(snapshot.code)}
           </span>
           <span className="ml-auto inline-flex items-center gap-2 text-lg font-bold tabular-nums">
@@ -76,7 +76,7 @@ export function BattleScreen({ initial, realtime, userId, locale, share, qr }: B
           <span
             className={cn(
               'size-3 rounded-full',
-              connection === 'live' ? 'bg-success' : 'animate-pulse bg-warning',
+              connection === 'live' ? 'bg-ok' : 'animate-pulse bg-marker',
             )}
             role="status"
             aria-label={connection === 'live' ? 'Ulangan' : 'Ulanmoqda'}
@@ -117,7 +117,7 @@ export function BattleScreen({ initial, realtime, userId, locale, share, qr }: B
             />
           ) : phase === 'finished' ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-10">
-              <h1 className="text-[3.5rem] leading-none font-extrabold">Gʻoliblar</h1>
+              <h1 className="font-display text-[3.5rem] leading-none">Gʻoliblar</h1>
               <Podium entries={snapshot.leaderboard} large />
               <Leaderboard
                 entries={snapshot.leaderboard.slice(3)}
@@ -127,7 +127,7 @@ export function BattleScreen({ initial, realtime, userId, locale, share, qr }: B
               />
             </div>
           ) : (
-            <p className="m-auto text-[2.5rem] leading-tight font-extrabold text-muted-foreground">
+            <p className="m-auto font-display text-[2.5rem] leading-tight text-ink-soft">
               Battle bekor qilindi
             </p>
           )}
@@ -157,20 +157,22 @@ function ScreenLobby({
     <div className="flex flex-1 flex-col gap-8">
       <div className="grid flex-1 items-center gap-10 lg:grid-cols-[1fr_auto]">
         <div>
-          <p className="text-3xl font-bold text-muted-foreground">
+          <p className="text-3xl font-semibold text-ink-soft">
             {localize(snapshot.subjectTitle, locale)}
             {snapshot.topicTitle ? ` · ${localize(snapshot.topicTitle, locale)}` : ''} ·{' '}
             {snapshot.questionCount} ta savol
           </p>
-          <h1 className="mt-4 text-[clamp(2.5rem,5vw,4.5rem)] leading-tight font-extrabold">
+          <h1 className="mt-4 font-display text-[clamp(2.5rem,5vw,4.5rem)] leading-tight">
             Telefoningizda oching
           </h1>
-          <p className="mt-2 text-[clamp(1.5rem,2.6vw,2.5rem)] font-bold break-all text-primary">
+          <p className="mt-2 text-[clamp(1.5rem,2.6vw,2.5rem)] font-bold break-all text-primary-ink">
             {joinUrl}
           </p>
-          <p className="mt-8 text-2xl font-bold text-muted-foreground">yoki kodni kiriting</p>
-          <p className="text-[clamp(5rem,12vw,10rem)] leading-none font-extrabold tracking-wider tabular-nums">
-            {formatBattleCode(snapshot.code)}
+          <p className="mt-8 font-hand text-[2.5rem] leading-none text-primary-ink">
+            yoki kodni kiriting
+          </p>
+          <p className="mt-3 font-display text-[clamp(5rem,12vw,10rem)] leading-none tracking-wider tabular-nums">
+            <span className="mark-marker">{formatBattleCode(snapshot.code)}</span>
           </p>
         </div>
         <QrCode
@@ -189,7 +191,7 @@ function ScreenLobby({
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.5 }}
                 transition={{ type: 'spring', stiffness: 400, damping: 24 }}
-                className="flex items-center gap-2 rounded-full bg-muted py-1.5 pr-5 pl-1.5 text-xl font-bold"
+                className="flex items-center gap-2 rounded-[8px] border-2 border-edge bg-card py-1.5 pr-5 pl-1.5 text-xl font-bold shadow-[3px_3px_0_var(--edge)] odd:-rotate-1 even:rotate-1"
               >
                 <Avatar name={player.name} src={player.photoUrl} size="md" pro={player.isPro} />
                 {player.name}
@@ -197,7 +199,7 @@ function ScreenLobby({
             ))}
           </AnimatePresence>
           {snapshot.players.length === 0 ? (
-            <li className="text-2xl font-semibold text-muted-foreground">
+            <li className="font-hand text-[2rem] leading-none text-primary-ink">
               Oʻyinchilarni kutyapmiz…
             </li>
           ) : null}
@@ -224,10 +226,10 @@ function ScreenCountdown({ snapshot, now }: { snapshot: BattleSnapshot; now: num
   const left = Math.max(1, Math.ceil((Date.parse(question.startsAt) - now) / 1000));
   return (
     <div className="m-auto flex flex-col items-center gap-6 text-center">
-      <p className="text-[2.5rem] leading-tight font-bold text-muted-foreground">
+      <p className="font-hand text-[3rem] leading-none text-primary-ink">
         {question.index + 1}-savol · {question.total} tadan
       </p>
-      <span className="grid size-64 place-items-center rounded-full bg-gradient-primary text-[9rem] leading-none font-extrabold text-primary-foreground tabular-nums">
+      <span className="grid size-64 -rotate-3 place-items-center rounded-[24px] border-4 border-edge bg-thermal font-display text-[9rem] leading-none tabular-nums shadow-[8px_10px_0_var(--edge)]">
         {left}
       </span>
     </div>
@@ -259,10 +261,10 @@ function ScreenRound({
     <div className={cn('grid flex-1 gap-8', reveal && 'xl:grid-cols-[1fr_minmax(0,32rem)]')}>
       <div className="flex flex-col gap-8">
         <div className="flex items-center gap-6">
-          <p className="text-3xl font-bold text-muted-foreground tabular-nums">
+          <p className="font-hand text-[2.75rem] leading-none text-primary-ink tabular-nums">
             {question.index + 1} / {question.total}
           </p>
-          <p className="text-3xl font-bold tabular-nums">
+          <p className="text-3xl font-semibold text-ink-soft tabular-nums">
             {snapshot.answerCount} / {snapshot.players.length} javob
           </p>
           <div className="ml-auto">
@@ -283,7 +285,7 @@ function ScreenRound({
             )}
           </div>
         </div>
-        <h1 className="text-[clamp(2rem,3.6vw,3.75rem)] leading-tight font-extrabold text-balance">
+        <h1 className="text-[clamp(2rem,3.6vw,3.75rem)] leading-tight font-bold text-balance">
           <MathText text={localize(question.text, locale)} />
         </h1>
         {question.imageUrl ? (
@@ -302,12 +304,12 @@ function ScreenRound({
               <li
                 key={index}
                 className={cn(
-                  'relative flex min-h-24 items-center gap-5 overflow-hidden rounded-card border-2 px-6 py-4 text-[clamp(1.25rem,2vw,2rem)] font-bold transition-opacity duration-300',
+                  'relative flex min-h-24 items-center gap-5 overflow-hidden rounded-card border-2 px-6 py-4 text-[clamp(1.25rem,2vw,2rem)] font-semibold transition-opacity duration-300',
                   reveal
                     ? isCorrect
-                      ? 'border-success bg-success-soft'
+                      ? 'border-ok bg-success-soft shadow-[4px_4px_0_var(--ok)]'
                       : 'border-border bg-card opacity-45'
-                    : 'border-border-strong bg-card',
+                    : 'border-edge bg-card shadow-(--elev-sticker)',
                 )}
               >
                 {reveal ? (
@@ -315,15 +317,18 @@ function ScreenRound({
                     aria-hidden="true"
                     className={cn(
                       'absolute inset-y-0 left-0 transition-[width] duration-700 ease-out',
-                      isCorrect ? 'bg-success/20' : 'bg-muted',
+                      isCorrect ? 'bg-ok/20' : 'bg-muted',
                     )}
                     style={{ width: `${(count / answered) * 100}%` }}
                   />
                 ) : null}
                 <span
                   className={cn(
-                    'relative grid size-14 shrink-0 place-items-center rounded-full text-2xl font-extrabold text-white',
-                    isCorrect ? 'bg-success' : letterTones[index],
+                    // The printed answer bubble from the exam sheet.
+                    'relative grid size-14 shrink-0 place-items-center rounded-full border-[3px] font-display text-2xl',
+                    isCorrect
+                      ? 'border-ok bg-ok text-[#10241b]'
+                      : 'border-primary-ink text-foreground',
                   )}
                 >
                   {isCorrect ? (
@@ -336,7 +341,7 @@ function ScreenRound({
                   <MathText text={localize(option, locale)} />
                 </span>
                 {reveal ? (
-                  <span className="relative text-3xl font-extrabold tabular-nums">{count}</span>
+                  <span className="relative font-display text-3xl tabular-nums">{count}</span>
                 ) : null}
               </li>
             );
@@ -345,7 +350,7 @@ function ScreenRound({
       </div>
       {reveal ? (
         <aside className="flex flex-col gap-4">
-          <h2 className="text-3xl font-extrabold">Reyting</h2>
+          <h2 className="font-display text-3xl">Reyting</h2>
           <Leaderboard entries={snapshot.leaderboard} limit={8} large showLast />
         </aside>
       ) : null}

@@ -12,7 +12,12 @@ export function QrCode({
   className?: string;
 }) {
   return (
-    <div className={cn('rounded-field bg-white p-3 shadow-sm', className)}>
+    <div
+      className={cn(
+        'rounded-[6px] border-2 border-edge bg-white p-3 shadow-[3px_3px_0_var(--edge)]',
+        className,
+      )}
+    >
       <svg
         viewBox={`0 0 ${qr.size} ${qr.size}`}
         role="img"

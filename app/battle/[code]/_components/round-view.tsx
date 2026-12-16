@@ -1,7 +1,8 @@
 'use client';
 
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { CheckCircle2, Clock, SkipForward, XCircle } from 'lucide-react';
+import { Clock, SkipForward, X } from 'lucide-react';
+import { InkCheck } from '@/components/ink/marks';
 import { MathText } from '@/components/math-text';
 import { AnswerOption, type AnswerState } from '@/components/ui/answer-option';
 import { Button } from '@/components/ui/button';
@@ -32,7 +33,7 @@ export function CountdownSplash({ snapshot, now }: { snapshot: BattleSnapshot; n
       className="flex flex-1 flex-col items-center justify-center gap-4 py-16 text-center"
       role="status"
     >
-      <p className="text-lg font-bold text-muted-foreground">
+      <p className="font-hand text-2xl leading-none text-primary-ink">
         {question.index + 1}-savol · {question.total} tadan
       </p>
       <AnimatePresence mode="popLayout" initial={false}>
@@ -42,12 +43,13 @@ export function CountdownSplash({ snapshot, now }: { snapshot: BattleSnapshot; n
           animate={{ scale: 1, opacity: 1 }}
           exit={reduceMotion ? { opacity: 0 } : { scale: 0.6, opacity: 0 }}
           transition={{ duration: 0.3 }}
-          className="grid size-32 place-items-center rounded-full bg-gradient-primary text-[4rem] leading-none font-extrabold text-primary-foreground tabular-nums shadow-(--elev-primary)"
+          // A big stamp on the heat map.
+          className="grid size-32 -rotate-3 place-items-center rounded-[14px] border-2 border-edge bg-thermal font-display text-[4rem] leading-none text-[#1c2340] tabular-nums shadow-[4px_5px_0_var(--edge)] dark:text-foreground"
         >
           {left}
         </motion.span>
       </AnimatePresence>
-      <p className="text-base font-semibold">Tayyorlaning!</p>
+      <p className="font-display text-lg">Tayyorlaning!</p>
     </div>
   );
 }
@@ -90,7 +92,7 @@ export function RoundView({
     <div className="flex flex-col gap-5">
       <div className="flex items-center gap-4">
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold text-muted-foreground">
+          <p className="font-hand text-xl leading-none text-primary-ink">
             {question.index + 1} / {question.total} savol
           </p>
           <Progress
@@ -99,13 +101,13 @@ export function RoundView({
             className="mt-2 h-2"
             aria-label="Battle progressi"
           />
-          <p className="mt-2 text-sm font-semibold tabular-nums" aria-live="polite">
+          <p className="mt-2 text-sm font-semibold text-ink-soft tabular-nums" aria-live="polite">
             {snapshot.answerCount} / {total} javob berdi
           </p>
         </div>
         {revealed ? (
           <span
-            className="grid size-16 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground"
+            className="grid size-16 shrink-0 place-items-center rounded-full border-2 border-dashed border-border-strong/50 text-ink-soft"
             aria-label="Vaqt tugadi"
           >
             <Clock className="size-7" aria-hidden="true" />
@@ -115,8 +117,15 @@ export function RoundView({
         )}
       </div>
 
-      <section className="rounded-card border border-border bg-card p-5 shadow-md sm:p-6">
-        <h2 className="text-xl leading-snug font-bold text-pretty sm:text-2xl">
+      {/* The same exam sheet as in practice: the question number sits in the red margin. */}
+      <section className="relative rounded-card border-2 border-edge bg-card bg-margin py-5 pr-4 pl-14 shadow-(--elev-sticker) sm:py-6 sm:pr-6 sm:pl-16">
+        <span
+          aria-hidden="true"
+          className="absolute top-4 left-0 flex w-10 justify-end font-hand text-3xl leading-none whitespace-nowrap text-error-ink sm:top-5 sm:w-11"
+        >
+          {question.index + 1}.
+        </span>
+        <h2 className="font-sans text-xl leading-snug font-bold text-pretty sm:text-2xl">
           <MathText text={localize(question.text, locale)} />
         </h2>
         {question.imageUrl ? (
@@ -146,7 +155,7 @@ export function RoundView({
                 </span>
                 {revealed ? (
                   <span
-                    className="rounded-full bg-background/70 px-2 py-0.5 text-sm font-extrabold tabular-nums"
+                    className="rounded-[6px] border-2 border-current/30 bg-background/70 px-2 py-0.5 font-display text-sm tabular-nums"
                     aria-label={`${count} kishi tanladi`}
                   >
                     {count}
@@ -159,7 +168,7 @@ export function RoundView({
       </div>
 
       {!revealed && snapshot.isPlayer ? (
-        <p className="text-center text-sm font-semibold text-muted-foreground" role="status">
+        <p className="text-center font-hand text-xl leading-snug text-primary-ink" role="status">
           {snapshot.myAnswer
             ? 'Javobingiz qabul qilindi. Natija vaqt tugagach koʻrinadi.'
             : 'Tezroq javob bersangiz, koʻproq ball olasiz.'}
@@ -172,13 +181,13 @@ export function RoundView({
             <MyResult points={me?.lastPoints ?? null} correct={me?.lastCorrect ?? null} />
           ) : null}
           {snapshot.reveal?.explanation ? (
-            <p className="rounded-field bg-muted px-4 py-3 text-sm">
+            <p className="rounded-field border-l-4 border-check bg-error-soft/40 px-4 py-3 text-sm">
               <span className="font-bold">Izoh: </span>
               {localize(snapshot.reveal.explanation, locale)}
             </p>
           ) : null}
           <section aria-labelledby="round-board">
-            <h2 id="round-board" className="mb-3 text-lg font-extrabold">
+            <h2 id="round-board" className="mb-3 text-lg">
               Reyting
             </h2>
             <Leaderboard entries={snapshot.leaderboard} meId={meId} limit={5} showLast />
@@ -195,7 +204,7 @@ export function RoundView({
                 {isLast ? 'Natijalarni koʻrsatish' : 'Keyingi savol'}
               </Button>
             ) : null}
-            <p className="text-sm font-semibold text-muted-foreground tabular-nums" role="status">
+            <p className="text-sm font-semibold text-ink-soft tabular-nums" role="status">
               {isLast ? 'Yakuniy natijalar' : 'Keyingi savol'} {Math.ceil(revealLeft / 1000)}{' '}
               soniyadan keyin
             </p>
@@ -210,28 +219,29 @@ function MyResult({ points, correct }: { points: number | null; correct: boolean
   const reduceMotion = useReducedMotion();
   const tone =
     correct === true
-      ? 'bg-success-soft text-success-ink'
+      ? 'border-ok bg-success-soft text-success-ink'
       : correct === false
-        ? 'bg-error-soft text-error-ink'
-        : 'bg-muted text-muted-foreground';
+        ? 'border-check bg-error-soft text-error-ink'
+        : 'border-dashed border-border-strong/50 text-ink-soft';
   return (
     <motion.p
       initial={reduceMotion ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       className={cn(
-        'flex items-center justify-center gap-2 rounded-card px-4 py-3 text-lg font-extrabold',
+        // The verdict, written in the margin by the examiner's pen.
+        'flex items-center justify-center gap-2 rounded-card border-2 px-4 py-2.5 font-hand text-[1.75rem] leading-none',
         tone,
       )}
       role="status"
     >
       {correct === true ? (
         <>
-          <CheckCircle2 className="size-6" aria-hidden="true" />
+          <InkCheck className="size-7" animate />
           Toʻgʻri! +{formatNumber(points ?? 0)} ball
         </>
       ) : correct === false ? (
         <>
-          <XCircle className="size-6" aria-hidden="true" />
+          <X className="size-7" strokeWidth={3} aria-hidden="true" />
           Notoʻgʻri javob
         </>
       ) : (

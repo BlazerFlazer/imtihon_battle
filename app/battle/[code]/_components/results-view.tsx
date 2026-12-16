@@ -3,6 +3,7 @@
 import { House, Share2, Swords } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
+import { InkCircle } from '@/components/ink/marks';
 import { Button } from '@/components/ui/button';
 import type { BattleSnapshot } from '@/lib/shared/battle';
 import { BATTLE_RANKED_MIN_PLAYERS, type Locale } from '@/lib/shared/constants';
@@ -47,24 +48,30 @@ export function ResultsView({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="text-center">
-        <h1 className="text-3xl font-extrabold text-balance">Battle yakunlandi</h1>
-        <p className="mt-1 text-muted-foreground">
+      <header>
+        <h1 className="font-display text-[1.75rem] leading-tight text-balance sm:text-[2.25rem]">
+          Battle yakunlandi
+        </h1>
+        <p className="mt-1 text-ink-soft">
           {subject} · {snapshot.questionCount} ta savol · {entries.length} ta oʻyinchi
         </p>
-      </div>
+      </header>
 
       <Podium entries={entries} meId={meId} />
 
       {me && xp ? (
-        <section className="rounded-card border-2 border-primary/30 bg-primary-soft/40 p-5 text-center">
-          <p className="text-[2.5rem] leading-tight font-extrabold tabular-nums">{me.rank}-oʻrin</p>
-          <p className="mt-1 font-semibold">
+        // The marked result slip: the place is written large by the examiner, circled in red.
+        <section className="relative overflow-hidden rounded-card border-2 border-edge bg-card bg-ruled p-5 text-center shadow-(--elev-sticker)">
+          <p className="relative mx-auto w-fit px-5 py-1 font-display text-[2.5rem] leading-tight tabular-nums">
+            {me.rank}-oʻrin
+            <InkCircle stretch animate className="absolute inset-0 size-full text-check" />
+          </p>
+          <p className="mt-2 font-semibold">
             {formatNumber(me.score)} ball · {me.correctCount} / {snapshot.questionCount} toʻgʻri · +
             {xp.xp} XP
           </p>
           {entries.length < BATTLE_RANKED_MIN_PLAYERS ? (
-            <p className="mt-2 text-sm text-muted-foreground">
+            <p className="mt-2 font-hand text-lg leading-snug text-error-ink">
               Reyting XP kamida {BATTLE_RANKED_MIN_PLAYERS} kishilik battlelarda hisoblanadi.
             </p>
           ) : null}
@@ -72,7 +79,7 @@ export function ResultsView({
       ) : null}
 
       <section aria-labelledby="final-board">
-        <h2 id="final-board" className="mb-3 text-lg font-extrabold">
+        <h2 id="final-board" className="mb-3 text-lg">
           Yakuniy jadval
         </h2>
         <Leaderboard entries={entries} meId={meId} limit={100} />

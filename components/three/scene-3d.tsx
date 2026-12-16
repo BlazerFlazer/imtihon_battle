@@ -3,9 +3,9 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState, type ComponentType } from 'react';
 import { cn } from '@/lib/utils';
-import { canUse3D, hasWebGL } from './capabilities';
 import { requestTiltPermission, tiltNeedsPermission } from './tilt';
 import type { SceneProps } from './types';
+import { useLive3D } from './use-live-3d';
 
 // Each scene is its own chunk (three.js included) and is fetched only when first needed.
 const scenes: Record<Scene3DKind, ComponentType<SceneProps>> = {
@@ -14,55 +14,6 @@ const scenes: Record<Scene3DKind, ComponentType<SceneProps>> = {
 };
 
 export type Scene3DKind = 'cube' | 'crystal';
-
-/*
- * three.js is parsed only after the visitor first interacts with the page (move, touch, scroll,
- * key). Until then the static render, which is the same picture, is on screen; this keeps the
- * first load light on phones and in Lighthouse.
- */
-let interacted = false;
-const interactionWaiters = new Set<() => void>();
-const INTERACTION_EVENTS = [
-  'pointermove',
-  'pointerdown',
-  'touchstart',
-  'wheel',
-  'scroll',
-  'keydown',
-];
-
-function onFirstInteraction(callback: () => void): () => void {
-  if (interacted) {
-    callback();
-    return () => undefined;
-  }
-  interactionWaiters.add(callback);
-  if (interactionWaiters.size === 1) {
-    const fire = () => {
-      interacted = true;
-      INTERACTION_EVENTS.forEach((type) => window.removeEventListener(type, fire));
-      interactionWaiters.forEach((waiter) => waiter());
-      interactionWaiters.clear();
-    };
-    INTERACTION_EVENTS.forEach((type) =>
-      window.addEventListener(type, fire, { passive: true, once: true }),
-    );
-  }
-  return () => interactionWaiters.delete(callback);
-}
-
-/** requestIdleCallback where it exists (not in Safari), a short timeout elsewhere. */
-function whenIdle(callback: () => void): number {
-  return typeof window.requestIdleCallback === 'function'
-    ? window.requestIdleCallback(callback, { timeout: 1500 })
-    : window.setTimeout(callback, 200);
-}
-
-function cancelIdle(handle: number) {
-  if (!handle) return;
-  if (typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(handle);
-  else window.clearTimeout(handle);
-}
 
 // Static renders at full and half size; `sizes` matches where each scene sits on the landing.
 const placeholders: Record<
@@ -101,57 +52,12 @@ export function Scene3D({
   priority?: boolean;
 }) {
   const box = useRef<HTMLDivElement>(null);
-  const [allowed, setAllowed] = useState(false);
-  const [near, setNear] = useState(false);
-  const [onScreen, setOnScreen] = useState(false);
-  const [pageVisible, setPageVisible] = useState(true);
-  const [ready, setReady] = useState(false);
+  const live = useLive3D(box);
   const [askTilt, setAskTilt] = useState(false);
-  const [woke, setWoke] = useState(false);
 
   useEffect(() => {
-    setAllowed(canUse3D());
     setAskTilt(kind === 'cube' && tiltNeedsPermission() && matchMedia('(pointer: coarse)').matches);
   }, [kind]);
-
-  // Wakes on the first interaction; the WebGL probe then runs when the browser is idle.
-  useEffect(() => {
-    if (!allowed) return;
-    let idle = 0;
-    const stop = onFirstInteraction(() => {
-      idle = whenIdle(() => setWoke(hasWebGL()));
-    });
-    return () => {
-      stop();
-      cancelIdle(idle);
-    };
-  }, [allowed]);
-
-  useEffect(() => {
-    const element = box.current;
-    if (!allowed || !element) return;
-    const loader = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          setNear(true);
-          loader.disconnect();
-        }
-      },
-      { rootMargin: '300px' },
-    );
-    const visibility = new IntersectionObserver(([entry]) =>
-      setOnScreen(Boolean(entry?.isIntersecting)),
-    );
-    loader.observe(element);
-    visibility.observe(element);
-    const onVisibility = () => setPageVisible(document.visibilityState === 'visible');
-    document.addEventListener('visibilitychange', onVisibility);
-    return () => {
-      loader.disconnect();
-      visibility.disconnect();
-      document.removeEventListener('visibilitychange', onVisibility);
-    };
-  }, [allowed]);
 
   const Scene = scenes[kind];
   const placeholder = placeholders[kind];
@@ -160,7 +66,7 @@ export function Scene3D({
     <div
       ref={box}
       className={cn('relative aspect-square w-full', className)}
-      data-3d={allowed ? (ready ? 'live' : 'loading') : 'static'}
+      data-3d={live.allowed ? (live.ready ? 'live' : 'loading') : 'static'}
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- fixed-size decorative render */}
       <img
@@ -177,23 +83,20 @@ export function Scene3D({
         draggable={false}
         className={cn(
           'pointer-events-none absolute inset-0 size-full object-contain transition-opacity duration-500 select-none',
-          ready && 'opacity-0',
+          live.ready && 'opacity-0',
         )}
       />
-      {allowed && near && woke ? (
+      {live.mount ? (
         <div
           className={cn(
             'absolute inset-0 transition-opacity duration-500',
-            ready ? 'opacity-100' : 'opacity-0',
+            live.ready ? 'opacity-100' : 'opacity-0',
           )}
         >
-          <Scene
-            frameloop={onScreen && pageVisible ? 'always' : 'never'}
-            onReady={() => setReady(true)}
-          />
+          <Scene frameloop={live.frameloop} onReady={live.onReady} />
         </div>
       ) : null}
-      {allowed && ready && askTilt ? (
+      {live.ready && askTilt ? (
         <button
           type="button"
           onClick={() => {

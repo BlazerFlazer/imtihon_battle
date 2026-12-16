@@ -24,7 +24,8 @@ export function TimerRing({
   const fraction = end > start ? left / (end - start) : 0;
   const radius = 50 - strokeWidth / 2;
   const circumference = 2 * Math.PI * radius;
-  const tone = seconds <= 3 ? 'text-error' : seconds <= 5 ? 'text-warning' : 'text-primary';
+  // Blue pen while there is time, the marker when it gets close, red pen at the end.
+  const tone = seconds <= 3 ? 'text-check' : seconds <= 5 ? 'text-[#e0a400]' : 'text-primary-ink';
 
   return (
     <div
@@ -43,7 +44,7 @@ export function TimerRing({
           r={radius}
           fill="none"
           strokeWidth={strokeWidth}
-          className="stroke-muted"
+          className="stroke-border"
         />
         <circle
           cx="50"
@@ -60,7 +61,7 @@ export function TimerRing({
       </svg>
       <span
         className={cn(
-          'text-[1.6em] leading-none font-extrabold tabular-nums',
+          'font-display text-[1.5em] leading-none tabular-nums',
           seconds <= 3 && 'text-error-ink',
         )}
       >

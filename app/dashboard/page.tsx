@@ -169,7 +169,7 @@ export default async function DashboardPage() {
       ) : null}
 
       {/* Battles always sit on the thermal background, as on the landing. */}
-      <section className="mt-5 flex flex-col gap-4 overflow-hidden rounded-card border-2 border-edge bg-thermal p-5 text-[#1c2340] shadow-(--elev-sticker) sm:flex-row sm:items-center">
+      <section className="mt-5 flex flex-col gap-4 overflow-hidden rounded-card border-2 border-edge bg-thermal p-5 text-foreground shadow-(--elev-sticker) sm:flex-row sm:items-center">
         <Swords className="hidden size-12 shrink-0 sm:block" aria-hidden="true" />
         <div className="min-w-0 flex-1">
           <h2 className="text-lg">Doʻstlar bilan jonli battle</h2>

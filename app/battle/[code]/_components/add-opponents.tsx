@@ -49,16 +49,22 @@ export function AddOpponents({ code }: { code: string }) {
   const shown = expanded ? opponents : opponents.slice(0, VISIBLE);
 
   return (
-    <section aria-labelledby="opponents-title" className="rounded-card border border-border p-4">
-      <h2 id="opponents-title" className="text-lg font-extrabold">
+    <section
+      aria-labelledby="opponents-title"
+      className="rounded-card border-2 border-dashed border-border-strong/50 bg-card p-4"
+    >
+      <h2 id="opponents-title" className="text-lg">
         Raqiblarni doʻst qiling
       </h2>
-      <p className="mt-0.5 text-sm text-muted-foreground">
+      <p className="mt-0.5 text-sm text-ink-soft">
         Doʻstlar reytingida kim oldinda ekanini har hafta koʻrasiz.
       </p>
       <ul className="mt-3 flex flex-col gap-1">
         {shown.map((opponent) => (
-          <li key={opponent.userId} className="flex min-h-14 items-center gap-3">
+          <li
+            key={opponent.userId}
+            className="flex min-h-14 items-center gap-3 border-b border-dashed border-border last:border-b-0"
+          >
             <Avatar name={opponent.name} src={opponent.photoUrl} size="sm" />
             <span className="min-w-0 flex-1 truncate font-bold">{opponent.name}</span>
             {opponent.isFriend ? (

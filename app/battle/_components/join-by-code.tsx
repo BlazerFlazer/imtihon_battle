@@ -18,13 +18,14 @@ export function JoinByCode() {
   return (
     <section
       id="join"
-      className="rounded-card border border-border bg-card p-5 shadow-md"
+      // A ticket stub: perforated edge on top, the code written into a boxed field.
+      className="relative rounded-card border-2 border-dashed border-border-strong/50 bg-card bg-grid p-5"
       aria-labelledby="join-heading"
     >
-      <h2 id="join-heading" className="text-lg font-extrabold">
+      <h2 id="join-heading" className="text-lg">
         Kod bilan qoʻshilish
       </h2>
-      <p className="mt-1 text-sm text-muted-foreground">
+      <p className="mt-1 text-sm text-ink-soft">
         Hostdan 6 xonali kodni soʻrang yoki QR-kodni skanerlang.
       </p>
       <form
@@ -49,7 +50,7 @@ export function JoinByCode() {
             inputMode="numeric"
             autoComplete="off"
             placeholder="123456"
-            className="text-center text-2xl font-extrabold tracking-[0.3em] tabular-nums"
+            className="text-center font-display text-2xl tracking-[0.3em] tabular-nums"
           />
         </Field>
         <Button

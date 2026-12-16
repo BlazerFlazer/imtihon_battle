@@ -1,6 +1,6 @@
 'use client';
 
-import { LogIn } from 'lucide-react';
+import { LogIn, Swords } from 'lucide-react';
 import { useState } from 'react';
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -23,17 +23,18 @@ export function JoinView({
 
   return (
     <section className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-5 py-8 text-center">
+      {/* A challenge card pinned to the heat map. */}
       <span
-        className="grid size-20 place-items-center rounded-card bg-primary-soft text-[2.5rem] leading-tight"
+        className="grid size-20 -rotate-6 place-items-center rounded-[10px] border-2 border-edge bg-thermal shadow-(--elev-sticker)"
         aria-hidden="true"
       >
-        ⚔️
+        <Swords className="size-10 text-[#1c2340] dark:text-foreground" strokeWidth={2.2} />
       </span>
       <div>
-        <h1 className="text-2xl font-extrabold text-balance">
+        <h1 className="font-display text-2xl leading-tight text-balance">
           {snapshot.hostName} sizni battlega chaqirmoqda
         </h1>
-        <p className="mt-1 text-muted-foreground">
+        <p className="mt-2 text-ink-soft">
           {localize(snapshot.subjectTitle, locale)}
           {snapshot.topicTitle ? ` · ${localize(snapshot.topicTitle, locale)}` : ''} ·{' '}
           {snapshot.questionCount} ta savol
@@ -52,7 +53,7 @@ export function JoinView({
               />
             ))}
           </div>
-          <span className="text-sm font-bold text-muted-foreground">
+          <span className="font-hand text-lg leading-none text-primary-ink">
             {snapshot.players.length} ta oʻyinchi
           </span>
         </div>
@@ -72,13 +73,13 @@ export function JoinView({
           >
             Qoʻshilish
           </Button>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-ink-soft">
             {running ? 'Oʻyin allaqachon boshlangan: keyingi savoldan qoʻshilasiz. ' : ''}
             Battlelar kunlik savol limitini sarflamaydi.
           </p>
         </>
       ) : (
-        <p className="rounded-field bg-warning-soft px-4 py-3 font-bold text-warning-ink">
+        <p className="rounded-field border-2 border-warning-ink/50 bg-warning-soft px-4 py-3 font-bold text-warning-ink">
           Xonada boʻsh joy qolmadi.
         </p>
       )}

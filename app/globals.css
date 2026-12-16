@@ -6,8 +6,11 @@
 /* ───────────────────────────── Tokens: light ─────────────────────────────
    "An exam sheet that comes alive": paper, ink, a blue pen, the checker's red pen and a yellow
    highlighter. Text colours meet WCAG AA on --paper; --ok and --check are for fills and marks,
-   their *-ink variants for text. */
-:root {
+   their *-ink variants for text.
+   `.dark` repeats this block so the aliases below (var(--paper) and so on) resolve again inside a
+   nested `.dark` element, such as the always-dark projector screen; the dark block then wins. */
+:root,
+.dark {
   --paper: #f6f1e7;
   --paper-2: #efe7d8;
   --ink: #1c2340;
