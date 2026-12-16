@@ -10,6 +10,7 @@ import { Section, Specimen } from './section';
 const variants: { variant: ButtonVariant; label: string }[] = [
   { variant: 'primary', label: 'Boshlash' },
   { variant: 'secondary', label: 'Mavzular' },
+  { variant: 'marker', label: 'Yangi!' },
   { variant: 'outline', label: 'Keyinroq' },
   { variant: 'ghost', label: 'Bekor qilish' },
   { variant: 'destructive', label: 'Oʻchirish' },
@@ -39,9 +40,9 @@ export function ButtonsSection() {
     <Section
       id="buttons"
       title="Кнопки"
-      description="Наведите, нажмите и пройдитесь Tab: подъём при наведении, «вдавливание» на нижнюю грань при нажатии, кольцо фокуса с клавиатуры. В Mini App каждое нажатие даёт лёгкий haptic."
+      description="Как наклейки: чернильный контур 2 px и жёсткая тень без размытия. При наведении кнопка приподнимается (тень 6 px), при нажатии ложится на стол. У ghost при наведении дорисовывается рукописное подчёркивание. Все заливки с зерном. В Mini App нажатие даёт лёгкий haptic."
     >
-      <div className="flex flex-col gap-10 rounded-card border border-border bg-card p-6 sm:p-8">
+      <div className="flex flex-col gap-10 rounded-card border border-border bg-card p-6 shadow-md sm:p-8">
         <Specimen label="Варианты, размер md">
           <div className="flex flex-wrap items-center gap-3">
             {variants.map(({ variant, label }) => (
@@ -54,7 +55,7 @@ export function ButtonsSection() {
 
         <Specimen label="Размеры: sm 40 px (зона нажатия 44), md 48, lg 56, xl 64, icon 48">
           <div className="flex flex-col gap-4">
-            {(['primary', 'outline', 'pro'] as const).map((variant) => (
+            {(['primary', 'secondary', 'pro'] as const).map((variant) => (
               <div key={variant} className="flex flex-wrap items-center gap-3">
                 {sizes.map((size) => (
                   <Button key={size} variant={variant} size={size}>

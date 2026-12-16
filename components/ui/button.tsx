@@ -8,22 +8,24 @@ import { cn } from '@/lib/utils';
 import { Spinner } from './spinner';
 
 /*
- * The button sits on a solid bottom "edge" (a hard box-shadow of --btn-edge).
- * Hover lifts it 1px and deepens the glow; pressing sinks the face onto the edge
- * (translate by the edge height + scale 0.97) so the edge disappears, as in Duolingo.
+ * Buttons feel like stickers or keys: a 2px ink outline and a hard, blur-free shadow of the same
+ * ink. Hover lifts the face 2px (shadow 6px); pressing sinks it onto the desk (translate 4px,
+ * shadow 0). Fills always carry grain (`fill-grain`), never a smooth gradient.
  * Effects use `not-disabled:` so they also work when rendered as a link via asChild.
  */
+const press = [
+  'border-2 border-edge shadow-[0_4px_0_var(--edge)]',
+  'not-disabled:hover:-translate-y-0.5 not-disabled:hover:shadow-[0_6px_0_var(--edge)]',
+  'not-disabled:active:translate-y-1 not-disabled:active:shadow-[0_0_0_var(--edge)] not-disabled:active:duration-75',
+];
+
 const buttonVariants = cva(
   [
-    'group/button relative isolate inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 overflow-visible font-bold whitespace-nowrap select-none',
+    'group/button relative isolate inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 font-bold whitespace-nowrap select-none',
     'rounded-button outline-none',
-    '[--btn-edge-h:4px] [--btn-glow-hover:var(--elev-flat)] [--btn-glow:var(--elev-flat)]',
-    'shadow-[0_var(--btn-edge-h)_0_0_var(--btn-edge),var(--btn-glow)]',
-    'transition-[translate,scale,box-shadow,background-color,border-color,color,filter,opacity] duration-150 ease-out',
-    'not-disabled:hover:-translate-y-px not-disabled:hover:shadow-[0_var(--btn-edge-h)_0_0_var(--btn-edge),var(--btn-glow-hover)]',
-    'not-disabled:active:translate-y-(--btn-edge-h) not-disabled:active:scale-[0.97] not-disabled:active:shadow-[0_0_0_0_var(--btn-edge),var(--btn-glow)] not-disabled:active:duration-75',
-    'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
-    'data-disabled:cursor-not-allowed data-disabled:opacity-45 data-disabled:shadow-[0_var(--btn-edge-h)_0_0_var(--btn-edge)] data-disabled:saturate-50',
+    'transition-[translate,box-shadow,background-color,background-size,border-color,color,opacity] duration-150 ease-out',
+    'focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ring focus-visible:outline-solid',
+    'data-disabled:cursor-not-allowed data-disabled:opacity-50 data-disabled:shadow-none data-disabled:saturate-[.35]',
     'data-loading:cursor-wait',
     '[&_svg]:pointer-events-none [&_svg]:shrink-0',
   ],
@@ -31,45 +33,44 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary: [
-          'bg-gradient-primary text-primary-foreground',
-          '[--btn-edge:var(--color-primary-edge)] [--btn-glow-hover:var(--elev-primary-hover)] [--btn-glow:var(--elev-primary)]',
-          'not-disabled:hover:brightness-105',
+          ...press,
+          'fill-grain text-primary-foreground [--fill:linear-gradient(160deg,var(--primary-2),var(--primary)_70%)]',
         ],
         secondary: [
-          'bg-primary-soft text-primary-ink',
-          '[--btn-edge:var(--color-primary-soft-edge)]',
-          'not-disabled:hover:bg-[color-mix(in_oklab,var(--primary-soft),var(--primary)_8%)]',
+          ...press,
+          'fill-grain text-ink [--fill:linear-gradient(var(--paper-2),var(--paper-2))]',
+          'not-disabled:hover:[--fill:linear-gradient(color-mix(in_oklab,var(--paper-2),var(--ink)_6%),color-mix(in_oklab,var(--paper-2),var(--ink)_6%))]',
         ],
-        outline: [
-          'border-2 border-border-strong bg-card text-foreground',
-          '[--btn-edge:var(--color-border-strong)] [--btn-glow-hover:var(--elev-sm)]',
-          'not-disabled:hover:bg-muted',
+        // Same sticker on fresh paper; kept for existing call sites.
+        outline: [...press, 'bg-paper text-ink not-disabled:hover:bg-paper-2'],
+        marker: [
+          ...press,
+          'fill-grain text-[#1c2340] [--fill:linear-gradient(var(--marker),var(--marker))]',
         ],
+        // No surface: a handwritten underline draws itself in on hover.
         ghost: [
-          'bg-transparent text-foreground [--btn-edge-h:0px] [--btn-edge:transparent]',
-          'not-disabled:hover:translate-y-0 not-disabled:hover:bg-muted',
+          'border-2 border-transparent bg-transparent text-foreground',
+          'bg-hand-underline bg-[length:0%_8px] bg-[position:0.75rem_calc(100%-6px)] bg-no-repeat',
+          'not-disabled:hover:bg-[length:calc(100%-1.5rem)_8px] not-disabled:active:translate-y-px',
         ],
         destructive: [
-          'bg-error-strong text-error-foreground',
-          '[--btn-edge:var(--color-error-edge)] [--btn-glow-hover:0_12px_28px_-12px_rgb(217_54_60/0.6)]',
-          'not-disabled:hover:brightness-105',
+          ...press,
+          'fill-grain text-error-foreground [--fill:linear-gradient(var(--error-strong),var(--error-strong))]',
         ],
         success: [
-          'bg-success text-success-foreground',
-          '[--btn-edge:var(--color-success-edge)] [--btn-glow-hover:0_12px_28px_-12px_rgb(22_199_132/0.6)]',
-          'not-disabled:hover:brightness-105',
+          ...press,
+          'fill-grain text-success-foreground [--fill:linear-gradient(var(--success),var(--success))]',
         ],
         pro: [
-          'overflow-hidden bg-gradient-pro text-pro-foreground',
-          '[--btn-edge:var(--color-pro-edge)] [--btn-glow-hover:var(--elev-pro-hover)] [--btn-glow:var(--elev-pro)]',
-          'not-disabled:hover:brightness-105',
-          // Shine sweep. Clipped by overflow-hidden; the edge stays visible because it is a box-shadow.
-          "after:pointer-events-none after:absolute after:inset-y-0 after:left-0 after:w-1/3 after:animate-shine after:bg-linear-to-r after:from-transparent after:via-white/55 after:to-transparent after:content-[''] motion-reduce:after:hidden",
+          ...press,
+          'overflow-hidden fill-grain text-pro-foreground [--fill:var(--iridescent)]',
+          // A light sweeps across every few seconds. Clipped by overflow-hidden; the shadow stays.
+          "after:pointer-events-none after:absolute after:inset-y-0 after:left-0 after:w-1/3 after:animate-shine after:bg-linear-to-r after:from-transparent after:via-white/70 after:to-transparent after:content-[''] motion-reduce:after:hidden",
         ],
       },
       size: {
         // sm is 40px tall; the invisible ::before pad grows its hit area to 44px.
-        sm: "h-10 px-4 text-sm [--btn-edge-h:3px] before:absolute before:inset-x-0 before:-inset-y-0.5 before:content-[''] [&_svg]:size-4",
+        sm: "h-10 px-4 text-sm before:absolute before:inset-x-0 before:-inset-y-0.5 before:content-[''] [&_svg]:size-4",
         md: 'h-12 px-5 text-base [&_svg]:size-5',
         lg: 'h-14 px-6 text-base [&_svg]:size-5',
         xl: 'h-16 px-8 text-lg [&_svg]:size-6',

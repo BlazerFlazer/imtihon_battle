@@ -3,17 +3,18 @@ import type { HTMLAttributes } from 'react';
 import { cn } from '@/lib/utils';
 
 const badgeVariants = cva(
-  'inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-xs font-bold whitespace-nowrap [&_svg]:size-3.5 [&_svg]:shrink-0',
+  // Rubber stamps: an outline in the stamp colour on a light wash, slightly uneven.
+  'inline-flex h-6 items-center gap-1 rounded-[5px] border-[1.5px] px-2 text-xs font-bold whitespace-nowrap [&_svg]:size-3.5 [&_svg]:shrink-0',
   {
     variants: {
       variant: {
-        default: 'bg-primary-soft text-primary-ink',
-        neutral: 'bg-muted text-muted-foreground',
-        success: 'bg-success-soft text-success-ink',
-        warning: 'bg-warning-soft text-warning-ink',
-        error: 'bg-error-soft text-error-ink',
-        outline: 'border border-border-strong text-foreground',
-        pro: 'bg-gradient-pro text-pro-foreground shadow-[0_2px_8px_-2px_rgb(252_74_26/0.45)]',
+        default: 'border-primary-ink/70 bg-primary-soft text-primary-ink',
+        neutral: 'border-ink/30 bg-muted text-muted-foreground',
+        success: 'border-success-ink/70 bg-success-soft text-success-ink',
+        warning: 'border-warning-ink/60 bg-warning-soft text-warning-ink',
+        error: 'border-error-ink/70 bg-error-soft text-error-ink',
+        outline: 'border-border-strong text-foreground',
+        pro: 'border-edge fill-grain text-pro-foreground [--fill:var(--iridescent)]',
       },
     },
     defaultVariants: { variant: 'default' },

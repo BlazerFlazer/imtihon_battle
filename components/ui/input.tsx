@@ -1,13 +1,14 @@
 import { forwardRef, type InputHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { cn } from '@/lib/utils';
 
+// A line on a printed form: no box, just the line you write on; focus turns it into blue pen.
 const fieldClasses = [
-  'w-full rounded-field border-2 border-input bg-card px-4 text-base text-foreground',
-  'placeholder:text-muted-foreground/80',
-  'transition-[border-color,box-shadow] duration-150 ease-out outline-none',
+  'w-full rounded-t-field rounded-b-none border-0 border-b-2 border-input bg-transparent px-1 text-base text-foreground',
+  'placeholder:text-muted-foreground',
+  'transition-[border-color,background-color] duration-150 ease-out outline-none',
   'hover:border-border-strong',
-  'focus-visible:border-primary focus-visible:shadow-[0_0_0_4px_color-mix(in_oklab,var(--primary)_18%,transparent)]',
-  'aria-invalid:border-error aria-invalid:focus-visible:shadow-[0_0_0_4px_color-mix(in_oklab,var(--error)_20%,transparent)]',
+  'focus-visible:border-pen focus-visible:bg-primary-soft/40',
+  'aria-invalid:border-error-ink aria-invalid:bg-error-soft/40',
   'disabled:cursor-not-allowed disabled:opacity-50',
 ];
 
@@ -27,7 +28,12 @@ export const Textarea = forwardRef<
     <textarea
       ref={ref}
       rows={rows}
-      className={cn(fieldClasses, 'min-h-24 resize-y py-3', className)}
+      className={cn(
+        fieldClasses,
+        // Ruled lines under the text, like a notebook page.
+        'min-h-24 resize-y bg-[linear-gradient(transparent_calc(1.75rem-1px),var(--grid-major)_calc(1.75rem-1px))] bg-size-[100%_1.75rem] bg-local py-1 leading-7',
+        className,
+      )}
       {...props}
     />
   );

@@ -19,7 +19,7 @@ export function FormsSection() {
     <Section
       id="forms"
       title="Поля, переключатели, вкладки"
-      description="Поля 48 px со скруглением 12 px, ошибка связана с полем через aria-describedby."
+      description="Поля — строки бланка: только линия, на которой пишут; в фокусе она становится синей ручкой. Многострочное поле разлиновано. Ошибка связана с полем через aria-describedby. Вкладки — разделители в папке."
     >
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="flex flex-col gap-5 rounded-card border border-border bg-card p-6">

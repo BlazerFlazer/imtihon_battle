@@ -2,13 +2,14 @@ import { Award, Flame, Medal, Star, Target, Trophy, Zap, type LucideIcon } from 
 import { cn } from '@/lib/utils';
 
 // Lucide instead of the emoji stored with the badge: emoji render inconsistently across devices.
+// Each badge is a round rubber stamp: ink ring, a halftone wash in the stamp colour, the icon.
 const icons: Record<string, { icon: LucideIcon; tone: string }> = {
-  FIRST_TEST: { icon: Target, tone: 'from-sky-400 to-blue-600' },
-  FIRST_WIN: { icon: Trophy, tone: 'from-amber-300 to-orange-500' },
-  STREAK_7: { icon: Flame, tone: 'from-orange-400 to-rose-500' },
-  STREAK_30: { icon: Zap, tone: 'from-fuchsia-400 to-violet-600' },
-  CORRECT_100: { icon: Medal, tone: 'from-emerald-400 to-teal-600' },
-  PERFECT_TEST: { icon: Star, tone: 'from-yellow-300 to-amber-500' },
+  FIRST_TEST: { icon: Target, tone: 'text-pen bg-primary-soft' },
+  FIRST_WIN: { icon: Trophy, tone: 'text-ink bg-marker' },
+  STREAK_7: { icon: Flame, tone: 'text-error-ink bg-error-soft' },
+  STREAK_30: { icon: Zap, tone: 'text-ink bg-iridescent' },
+  CORRECT_100: { icon: Medal, tone: 'text-success-ink bg-success-soft' },
+  PERFECT_TEST: { icon: Star, tone: 'text-warning-ink bg-warning-soft' },
 };
 
 const sizes = {
@@ -27,20 +28,27 @@ export function BadgeIcon({
   size?: keyof typeof sizes;
   className?: string;
 }) {
-  const { icon: Icon, tone } = icons[code] ?? { icon: Award, tone: 'from-primary to-primary-2' };
+  const { icon: Icon, tone } = icons[code] ?? { icon: Award, tone: 'text-pen bg-primary-soft' };
   return (
     <span
       aria-hidden="true"
       className={cn(
-        'grid shrink-0 place-items-center rounded-full',
+        'relative isolate grid shrink-0 place-items-center overflow-hidden rounded-full',
         sizes[size].box,
         owned
-          ? cn('bg-linear-to-br text-white shadow-(--elev-sm) ring-4 ring-card', tone)
-          : 'bg-muted text-muted-foreground',
+          ? cn('border-2 border-edge shadow-(--elev-sticker)', tone)
+          : 'border-2 border-dashed border-ink/35 bg-transparent text-ink-soft',
         className,
       )}
     >
-      <Icon className={sizes[size].icon} strokeWidth={2.25} />
+      {owned ? (
+        <>
+          <span className="absolute inset-0 -z-10 bg-halftone opacity-25" />
+          {/* Inner ring, like the rim of a rubber stamp. */}
+          <span className="absolute inset-1 rounded-full border border-current opacity-40" />
+        </>
+      ) : null}
+      <Icon className={sizes[size].icon} strokeWidth={2} />
     </span>
   );
 }

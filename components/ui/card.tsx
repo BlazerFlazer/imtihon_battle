@@ -1,14 +1,44 @@
 import type { HTMLAttributes } from 'react';
 import { cn } from '@/lib/utils';
 
-export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
+interface CardProps extends HTMLAttributes<HTMLDivElement> {
+  /** sheet: paper resting on paper · outlined: a printed box in ink · sticker: ink box with a hard shadow. */
+  variant?: 'sheet' | 'outlined' | 'sticker';
+  /** Slightly turned, like a sheet stuck on the desk. */
+  tilt?: 'left' | 'right';
+  /** A strip of tape across the top edge. */
+  tape?: boolean;
+}
+
+export function Card({ className, variant = 'sheet', tilt, tape, children, ...props }: CardProps) {
   return (
     <div
       className={cn(
-        'rounded-card border border-border bg-card text-card-foreground shadow-md',
+        'relative rounded-card bg-card text-card-foreground',
+        variant === 'sheet' && 'border border-border shadow-md',
+        variant === 'outlined' && 'border-2 border-border-strong',
+        variant === 'sticker' && 'border-2 border-edge shadow-(--elev-sticker)',
+        tilt === 'left' && 'md:-rotate-1',
+        tilt === 'right' && 'md:rotate-1',
         className,
       )}
       {...props}
+    >
+      {tape ? <Tape /> : null}
+      {children}
+    </div>
+  );
+}
+
+/** Translucent masking tape; place inside a relatively positioned box. */
+export function Tape({ className }: { className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        'pointer-events-none absolute -top-3 left-1/2 z-10 h-6 w-24 -translate-x-1/2 -rotate-2 bg-marker/55 fill-grain [--fill:linear-gradient(rgb(255_228_92/0.55),rgb(255_228_92/0.55))] [clip-path:polygon(2%_0,98%_6%,100%_100%,0_94%)]',
+        className,
+      )}
     />
   );
 }

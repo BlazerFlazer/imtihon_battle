@@ -1,8 +1,8 @@
 'use client';
 
 import { motion, useAnimationControls, useReducedMotion } from 'framer-motion';
-import { Check, X } from 'lucide-react';
 import { useEffect, useRef, type ReactNode } from 'react';
+import { InkCheck, InkCircle, InkStrike } from '@/components/ink/marks';
 import { useHaptics } from '@/lib/haptics/context';
 import type { ANSWER_LETTERS } from '@/lib/shared/constants';
 import { cn } from '@/lib/utils';
@@ -25,20 +25,25 @@ interface AnswerOptionProps {
   className?: string;
 }
 
-const stateClasses: Record<AnswerState, string> = {
-  idle: 'border-border-strong bg-card [--edge:var(--border-strong)] not-disabled:hover:border-primary/60 not-disabled:hover:bg-primary-soft/50',
-  selected: 'border-primary bg-primary-soft [--edge:var(--primary)]',
-  correct: 'border-success bg-success-soft [--edge:var(--success-edge)]',
-  wrong: 'border-error bg-error-soft [--edge:var(--error-edge)]',
-  dimmed: 'border-border bg-card opacity-60 [--edge:var(--border)]',
+/*
+ * Options look like lines on an exam answer sheet: a printed bubble with the letter, the answer,
+ * and a ruled line underneath. The chosen bubble gets a hand-drawn pen loop; the verdict arrives
+ * as a green tick or a red strike-through (with a small shake).
+ */
+const rowClasses: Record<AnswerState, string> = {
+  idle: 'border-b-ink/25 not-disabled:hover:bg-paper-2/80',
+  selected: 'border-b-pen bg-primary-soft/70',
+  correct: 'border-b-ok bg-success-soft',
+  wrong: 'border-b-check bg-error-soft',
+  dimmed: 'border-b-ink/15 opacity-55',
 };
 
-const badgeClasses: Record<AnswerState, string> = {
-  idle: 'border-2 border-border-strong text-muted-foreground group-hover/answer:border-primary group-hover/answer:text-primary-ink',
-  selected: 'bg-primary text-primary-foreground',
-  correct: 'bg-success text-success-foreground',
-  wrong: 'bg-error-strong text-error-foreground',
-  dimmed: 'border-2 border-border text-muted-foreground',
+const bubbleClasses: Record<AnswerState, string> = {
+  idle: 'border-ink/70 text-ink group-hover/answer:border-pen group-hover/answer:text-pen',
+  selected: 'border-pen text-pen',
+  correct: 'border-success-ink text-success-ink',
+  wrong: 'border-error-ink text-error-ink',
+  dimmed: 'border-ink/40 text-ink-soft',
 };
 
 export function AnswerOption({
@@ -85,34 +90,47 @@ export function AnswerOption({
         onSelect?.();
       }}
       className={cn(
-        'group/answer relative flex min-h-16 w-full cursor-pointer items-center gap-4 rounded-card border-2 px-4 py-3 text-left',
-        'shadow-[0_4px_0_0_var(--edge)] transition-[background-color,border-color,box-shadow,translate,opacity] duration-150 ease-out',
-        'not-disabled:active:translate-y-1 not-disabled:active:shadow-[0_0_0_0_var(--edge)]',
+        'group/answer relative flex min-h-16 w-full cursor-pointer items-center gap-4 rounded-t-field border-b-2 border-dashed px-3 py-3 text-left',
+        'transition-[background-color,border-color,opacity] duration-150 ease-out',
+        'not-disabled:active:bg-paper-2',
         'outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
         'disabled:cursor-default',
-        stateClasses[state],
+        rowClasses[state],
         className,
       )}
     >
-      <span
-        aria-hidden="true"
-        className={cn(
-          'grid size-10 shrink-0 place-items-center rounded-full text-base font-extrabold transition-colors duration-150',
-          badgeClasses[state],
-        )}
-      >
-        {state === 'correct' ? (
-          <Check className="size-5" strokeWidth={3} />
-        ) : state === 'wrong' ? (
-          <X className="size-5" strokeWidth={3} />
-        ) : (
-          letter
-        )}
+      <span aria-hidden="true" className="relative grid size-11 shrink-0 place-items-center">
+        <span
+          className={cn(
+            'grid size-9 place-items-center rounded-full border-[1.5px] font-display text-sm font-bold transition-colors duration-150',
+            bubbleClasses[state],
+          )}
+        >
+          {letter}
+        </span>
+        {state === 'selected' || state === 'correct' || state === 'wrong' ? (
+          <InkCircle
+            key={state}
+            className={cn(
+              'absolute -inset-1.5 size-14',
+              state === 'selected' && 'text-pen',
+              state === 'correct' && 'text-ok',
+              state === 'wrong' && 'text-check',
+            )}
+          />
+        ) : null}
       </span>
       <span className="flex-1 text-base font-semibold text-foreground">
         <span className="sr-only">{letter}. </span>
-        {children}
+        {/* The strike covers only the answer text, not the empty rest of the row. */}
+        <span className="relative">
+          {children}
+          {state === 'wrong' ? (
+            <InkStrike className="absolute -inset-x-1.5 top-1/2 h-2.5 -translate-y-1/2 text-check" />
+          ) : null}
+        </span>
       </span>
+      {state === 'correct' ? <InkCheck className="size-9 shrink-0 text-ok" /> : null}
       {state === 'correct' || state === 'wrong' ? (
         <span className="sr-only">{state === 'correct' ? 'Toʻgʻri javob' : 'Notoʻgʻri javob'}</span>
       ) : null}

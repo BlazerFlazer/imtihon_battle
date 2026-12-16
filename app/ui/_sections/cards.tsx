@@ -1,4 +1,5 @@
 import { Crown, Flame, Medal, Sparkles, Target, Zap } from 'lucide-react';
+import { BadgeIcon } from '@/components/badge-icon';
 import { AnimatedNumber } from '@/components/ui/animated-number';
 import { Avatar } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -22,10 +23,10 @@ export function CardsSection() {
     <Section
       id="cards"
       title="Карточки, бейджи, аватары"
-      description="Скругление 24 px. В светлой теме мягкие многослойные тени, в тёмной — свечение."
+      description="Карточки — листы бумаги: лежащий лист с мягкой тенью (sheet), напечатанная рамка (outlined) или наклейка с жёсткой тенью (sticker). Лист можно чуть повернуть и прикрепить скотчем. Бейджи — резиновые штампы."
     >
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-        <Card>
+        <Card tape tilt="left">
           <CardHeader>
             <CardDescription>Bugungi limit</CardDescription>
             <CardTitle className="text-xl">{left} ta savol qoldi</CardTitle>
@@ -46,7 +47,7 @@ export function CardsSection() {
           </CardContent>
         </Card>
 
-        <Card className="overflow-hidden">
+        <Card variant="outlined">
           <CardContent className="flex flex-col gap-5">
             <div className="flex items-center gap-4">
               <div className="grid size-14 place-items-center rounded-button bg-warning-soft text-warning-ink">
@@ -79,7 +80,7 @@ export function CardsSection() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card variant="sticker" tilt="right">
           <CardHeader>
             <CardTitle>Haftalik reyting</CardTitle>
             <CardDescription>Toshkent, 11-sinf</CardDescription>
@@ -107,7 +108,13 @@ export function CardsSection() {
         </Card>
       </div>
 
-      <div className="mt-6 flex flex-col gap-6 rounded-card border border-border bg-card p-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-6 rounded-card border border-border bg-card p-6 shadow-md">
+        <div className="flex flex-wrap items-center gap-3">
+          {['FIRST_TEST', 'FIRST_WIN', 'STREAK_7', 'STREAK_30', 'CORRECT_100'].map((code) => (
+            <BadgeIcon key={code} code={code} />
+          ))}
+          <BadgeIcon code="PERFECT_TEST" owned={false} />
+        </div>
         <div className="flex flex-wrap gap-2">
           <Badge>Matematika</Badge>
           <Badge variant="neutral">10 savol</Badge>
@@ -125,7 +132,7 @@ export function CardsSection() {
             <Sparkles /> PRO
           </Badge>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Avatar name="Aziza" size="sm" />
           <Avatar name="Bekzod Rahimov" />
           <Avatar name="Dilnoza Yusupova" size="lg" pro />

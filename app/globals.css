@@ -252,6 +252,7 @@
   --animate-dialog-out: dialog-out 150ms ease-in;
   --animate-pop-in: pop-in 160ms var(--ease-out-soft);
   --animate-draw: draw 420ms var(--ease-out-soft) both;
+  --animate-wipe: wipe 360ms var(--ease-out-soft) both;
   --animate-shake: shake 360ms ease-in-out;
   --animate-thermal: thermal-drift 14s ease-in-out infinite alternate;
   --animate-place: place 420ms var(--ease-out-soft) both;
@@ -310,6 +311,14 @@
       stroke-dashoffset: 0;
     }
   }
+  @keyframes wipe {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
   @keyframes shake {
     0%,
     100% {
@@ -358,6 +367,10 @@
   /* Fine fibres for paper, and coarser grain for fills; both tiny inline SVGs. */
   --noise-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.11 0 0 0 0 0.137 0 0 0 0 0.25 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --noise-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  /* Grain with transparency baked in, for blending into fills. */
+  --noise-grain-soft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 0.45 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --hand-underline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='8' viewBox='0 0 200 8' preserveAspectRatio='none'%3E%3Cpath d='M2 5.5C40 2.5 70 6.5 105 4S170 2 198 4.5' fill='none' stroke='%232747d6' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
+  --hand-strike: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='10' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M2 7C50 4.5 95 8 140 5S185 4.5 198 3' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E");
   --contour-lines: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='360' viewBox='0 0 640 360' fill='none' stroke='%231c2340' stroke-opacity='0.12' stroke-width='1.2'%3E%3Cpath d='M-20 300C80 250 140 310 230 270S380 180 470 220 600 300 660 250'/%3E%3Cpath d='M-20 260C70 215 150 270 235 232S370 150 465 185 610 255 660 210'/%3E%3Cpath d='M-20 220C60 180 160 230 240 195S365 120 460 150 615 210 660 170'/%3E%3Cpath d='M-20 180C55 145 165 190 245 158S360 92 455 115 620 165 660 130'/%3E%3Cpath d='M-20 140C50 110 170 150 250 121S355 64 450 80 625 120 660 90'/%3E%3Cpath d='M-20 100C45 75 175 110 255 84S350 36 445 45 630 75 660 50'/%3E%3Cpath d='M360 330c30-34 92-38 120-6s-8 58-58 54-88-16-62-48Z'/%3E%3Cpath d='M380 330c20-20 64-22 82-4s-6 36-40 34-58-12-42-30Z'/%3E%3Cpath d='M90 60c34-22 90-14 98 14s-42 40-80 30-48-28-18-44Z'/%3E%3C/svg%3E");
 }
 .dark {
@@ -401,6 +414,22 @@
     opacity: var(--grain-opacity);
     pointer-events: none;
   }
+}
+
+/* A filled surface with grain mixed into the fill itself (no pseudo-element needed).
+   Set the fill as a background image: [--fill:linear-gradient(...)]. */
+@utility fill-grain {
+  background-image:
+    var(--noise-grain-soft), var(--fill, linear-gradient(var(--paper), var(--paper)));
+  background-blend-mode: overlay, normal;
+  background-size:
+    160px 160px,
+    100% 100%;
+}
+
+/* Handwritten underline stroke (ghost buttons, links); animate background-size to draw it. */
+@utility bg-hand-underline {
+  background-image: var(--hand-underline);
 }
 
 /* Comic halftone dots fading out towards one corner. */
@@ -478,11 +507,20 @@
 
 /* Kept for existing markup: the pen fill and the PRO foil, now with texture via `grain`. */
 @utility bg-gradient-primary {
-  background-image: linear-gradient(160deg, var(--primary-2) 0%, var(--primary) 70%);
+  background-image:
+    var(--noise-grain-soft), linear-gradient(160deg, var(--primary-2) 0%, var(--primary) 70%);
+  background-blend-mode: overlay, normal;
+  background-size:
+    160px 160px,
+    100% 100%;
 }
 
 @utility bg-gradient-pro {
-  background-image: var(--iridescent);
+  background-image: var(--noise-grain-soft), var(--iridescent);
+  background-blend-mode: overlay, normal;
+  background-size:
+    160px 160px,
+    100% 100%;
 }
 
 @utility text-gradient-primary {
