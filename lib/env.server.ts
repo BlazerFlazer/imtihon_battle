@@ -81,10 +81,15 @@ export interface StorageEnv {
   receiptsBucket: string;
 }
 
+/** Set by hand, or by the Vercel ↔ Supabase integration (connected with the `SB_` prefix). */
+function supabaseServiceRoleKey(): string | undefined {
+  return process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SB_SUPABASE_SERVICE_ROLE_KEY;
+}
+
 /** Supabase Storage for receipts, or null when not configured (local development uses the disk). */
 export function storageEnv(): StorageEnv | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const serviceRoleKey = supabaseServiceRoleKey();
   if (!url || !serviceRoleKey) return null;
   return {
     url: url.replace(/\/$/, ''),
@@ -111,8 +116,8 @@ export interface RealtimeEnv {
 export function realtimeEnv(): RealtimeEnv | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const jwtSecret = process.env.SUPABASE_JWT_SECRET;
+  const serviceRoleKey = supabaseServiceRoleKey();
+  const jwtSecret = process.env.SUPABASE_JWT_SECRET || process.env.SB_SUPABASE_JWT_SECRET;
   if (!url || !anonKey || !serviceRoleKey || !jwtSecret) return null;
   return { url: url.replace(/\/$/, ''), anonKey, serviceRoleKey, jwtSecret };
 }

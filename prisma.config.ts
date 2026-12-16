@@ -12,5 +12,7 @@ export default defineConfig({
   },
   // Migrations need the direct (non-pooled) connection. Left undefined when absent so that
   // `prisma generate` still works in builds without database access.
-  datasource: { url: process.env.DIRECT_URL },
+  datasource: {
+    url: process.env.SB_POSTGRES_URL_NON_POOLING || process.env.DIRECT_URL || undefined,
+  },
 });

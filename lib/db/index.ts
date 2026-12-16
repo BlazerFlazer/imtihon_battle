@@ -1,5 +1,6 @@
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from './generated/client';
+import { runtimeDatabaseUrl } from './url';
 
 /*
  * One Prisma client per server instance, reused across requests (and across hot reloads in dev).
@@ -7,7 +8,7 @@ import { PrismaClient } from './generated/client';
  * function instance keeps only a small pool and the pooler fans requests out to Postgres.
  */
 function createClient(): PrismaClient {
-  const connectionString = process.env.DATABASE_URL;
+  const connectionString = runtimeDatabaseUrl();
   if (!connectionString) {
     throw new Error('DATABASE_URL is not set. Copy .env.example to .env.local and fill it in.');
   }
