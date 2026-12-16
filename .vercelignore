@@ -1,0 +1,15 @@
+# Keep uploads small and never ship local secrets or data.
+node_modules
+.pnpm-store
+.next
+out
+*.tsbuildinfo
+.env
+.env*.local
+.local-db
+.local-storage
+lib/db/generated
+.claude
+design
+coverage
+*.log
