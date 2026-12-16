@@ -6,6 +6,7 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { MathText } from '@/components/math-text';
 import { requestBadgeCheck } from '@/components/badge-celebration';
 import { DailyLimitPaywall } from '@/components/practice/daily-limit-paywall';
 import { DailyUsagePill } from '@/components/practice/daily-usage-pill';
@@ -243,7 +244,7 @@ export function TestRunner({ initial }: { initial: AttemptState }) {
               id={`q-${question.id}`}
               className="text-xl leading-snug font-extrabold text-pretty sm:text-2xl"
             >
-              {localize(question.text, locale)}
+              <MathText text={localize(question.text, locale)} />
             </h1>
             {question.imageUrl ? (
               // Admin-uploaded images from Supabase Storage; sizes are unknown up front.
@@ -264,7 +265,7 @@ export function TestRunner({ initial }: { initial: AttemptState }) {
                   disabled={submitting}
                   onSelect={() => setSelected(optionIndex)}
                 >
-                  {localize(option, locale)}
+                  <MathText text={localize(option, locale)} />
                 </AnswerOption>
               ))}
             </div>

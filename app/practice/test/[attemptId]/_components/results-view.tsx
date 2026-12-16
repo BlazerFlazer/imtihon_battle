@@ -17,6 +17,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { MathText } from '@/components/math-text';
 import { AnimatedNumber } from '@/components/ui/animated-number';
 import { Button } from '@/components/ui/button';
 import { ApiRequestError } from '@/lib/client/api';
@@ -186,7 +187,7 @@ export function ResultsView({
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold text-pretty">
-                    {index + 1}. {localize(question.text, locale)}
+                    {index + 1}. <MathText text={localize(question.text, locale)} />
                   </p>
                   {answer ? (
                     <p className="mt-1 text-sm text-muted-foreground">

@@ -3,6 +3,7 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Check, Maximize, Minimize, Play, SkipForward, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { MathText } from '@/components/math-text';
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { livePhase, useBattle, useServerNow } from '@/lib/client/battle/use-battle';
@@ -283,7 +284,7 @@ function ScreenRound({
           </div>
         </div>
         <h1 className="text-[clamp(2rem,3.6vw,3.75rem)] leading-tight font-extrabold text-balance">
-          {localize(question.text, locale)}
+          <MathText text={localize(question.text, locale)} />
         </h1>
         {question.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- question images come from storage with unknown sizes
@@ -331,7 +332,9 @@ function ScreenRound({
                     ANSWER_LETTERS[index]
                   )}
                 </span>
-                <span className="relative flex-1">{localize(option, locale)}</span>
+                <span className="relative flex-1">
+                  <MathText text={localize(option, locale)} />
+                </span>
                 {reveal ? (
                   <span className="relative text-3xl font-extrabold tabular-nums">{count}</span>
                 ) : null}

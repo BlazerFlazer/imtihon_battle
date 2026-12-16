@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { CheckCircle2, Clock, SkipForward, XCircle } from 'lucide-react';
+import { MathText } from '@/components/math-text';
 import { AnswerOption, type AnswerState } from '@/components/ui/answer-option';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -116,7 +117,7 @@ export function RoundView({
 
       <section className="rounded-card border border-border bg-card p-5 shadow-md sm:p-6">
         <h2 className="text-xl leading-snug font-bold text-pretty sm:text-2xl">
-          {localize(question.text, locale)}
+          <MathText text={localize(question.text, locale)} />
         </h2>
         {question.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- question images come from storage with unknown sizes
@@ -140,7 +141,9 @@ export function RoundView({
               onSelect={() => onAnswer(index)}
             >
               <span className="flex items-center gap-3">
-                <span className="flex-1">{localize(option, locale)}</span>
+                <span className="flex-1">
+                  <MathText text={localize(option, locale)} />
+                </span>
                 {revealed ? (
                   <span
                     className="rounded-full bg-background/70 px-2 py-0.5 text-sm font-extrabold tabular-nums"

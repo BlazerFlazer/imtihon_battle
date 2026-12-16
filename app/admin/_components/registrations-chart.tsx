@@ -1,0 +1,65 @@
+'use client';
+
+import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+
+export interface RegistrationRow {
+  day: string;
+  label: string;
+  count: number;
+}
+
+function ChartTooltip({
+  active,
+  payload,
+}: {
+  active?: boolean;
+  payload?: { payload: RegistrationRow }[];
+}) {
+  const row = payload?.[0]?.payload;
+  if (!active || !row) return null;
+  return (
+    <div className="rounded-field border border-border bg-card px-3 py-2 text-sm shadow-(--elev-md)">
+      <p className="font-bold">{row.day}</p>
+      <p className="text-muted-foreground">
+        <span className="font-bold text-foreground tabular-nums">{row.count}</span> ta yangi
+        foydalanuvchi
+      </p>
+    </div>
+  );
+}
+
+/** One series: new users per day for the last 30 days. */
+export function RegistrationsChart({ rows }: { rows: RegistrationRow[] }) {
+  return (
+    <div className="h-64">
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart
+          data={rows}
+          margin={{ top: 8, right: 8, bottom: 0, left: -20 }}
+          accessibilityLayer
+        >
+          <XAxis
+            dataKey="label"
+            tickLine={false}
+            axisLine={false}
+            interval="preserveStartEnd"
+            minTickGap={16}
+            tick={{ fill: 'var(--muted-foreground)', fontSize: 12 }}
+          />
+          <YAxis
+            allowDecimals={false}
+            tickLine={false}
+            axisLine={false}
+            tick={{ fill: 'var(--muted-foreground)', fontSize: 12 }}
+          />
+          <Tooltip
+            cursor={{ fill: 'var(--muted)', opacity: 0.6 }}
+            content={<ChartTooltip />}
+            isAnimationActive={false}
+          />
+          <Bar dataKey="count" fill="var(--chart-1)" radius={[4, 4, 0, 0]} maxBarSize={22} />
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
