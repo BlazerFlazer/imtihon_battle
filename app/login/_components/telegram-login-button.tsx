@@ -64,6 +64,8 @@ export function TelegramLoginButton({ botUsername, next }: { botUsername: string
     const observer = new MutationObserver(() => {
       const iframe = container.querySelector('iframe');
       if (iframe) {
+        // The widget leaves its iframe unnamed; screen readers need a title for it.
+        iframe.title = 'Telegram orqali kirish';
         iframe.addEventListener('load', () => setReady(true), { once: true });
         observer.disconnect();
       }
