@@ -1,6 +1,11 @@
 import { APP_TIMEZONE, type Locale } from './constants';
 
-const intlLocale: Record<Locale, string> = { uz: 'uz-Latn-UZ', ru: 'ru-RU', en: 'en-US' };
+/*
+ * Numbers in Uzbek and Russian are grouped the same way ("5 485", "1 234,5"). Browsers that ship
+ * without Uzbek locale data fall back to "5,485" while the server prints "5 485", which broke
+ * hydration; ru-RU data is everywhere, so both locales format through it.
+ */
+const numberLocale: Record<Locale, string> = { uz: 'ru-RU', ru: 'ru-RU', en: 'en-US' };
 
 const currencyLabel: Record<Locale, string> = { uz: 'soʻm', ru: 'сум', en: 'UZS' };
 
@@ -11,7 +16,7 @@ export function formatUzs(amount: number, locale: Locale = 'uz'): string {
 }
 
 export function formatNumber(value: number, locale: Locale = 'uz'): string {
-  return new Intl.NumberFormat(intlLocale[locale]).format(value);
+  return new Intl.NumberFormat(numberLocale[locale]).format(value);
 }
 
 /** Calendar date (YYYY-MM-DD) in Tashkent — the key for daily usage and streaks. */
