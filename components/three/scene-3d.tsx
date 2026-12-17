@@ -1,6 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type ComponentType } from 'react';
 import { cn } from '@/lib/utils';
 import { requestTiltPermission, tiltNeedsPermission } from './tilt';
@@ -54,6 +55,7 @@ export function Scene3D({
   const box = useRef<HTMLDivElement>(null);
   const live = useLive3D(box);
   const [askTilt, setAskTilt] = useState(false);
+  const t = useTranslations('common');
 
   useEffect(() => {
     setAskTilt(kind === 'cube' && tiltNeedsPermission() && matchMedia('(pointer: coarse)').matches);
@@ -104,7 +106,7 @@ export function Scene3D({
           }}
           className="absolute bottom-0 left-1/2 min-h-11 -translate-x-1/2 rounded-button border-2 border-edge bg-paper px-3 text-sm font-bold whitespace-nowrap text-ink shadow-(--elev-sticker)"
         >
-          Telefonni qiyalatib koʻring
+          {t('tiltPhone')}
         </button>
       ) : null}
     </div>

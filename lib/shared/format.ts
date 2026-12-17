@@ -96,3 +96,50 @@ const UZ_MONTHS_SHORT = [
 export function shortMonthUz(month: number): string {
   return UZ_MONTHS_SHORT[month - 1] ?? '';
 }
+
+const intlLocale: Record<Exclude<Locale, 'uz'>, string> = { ru: 'ru-RU', en: 'en-US' };
+
+/** A calendar day in the page language: "14-dekabr", "14 декабря", "December 14". */
+export function formatDay(
+  value: string | Date,
+  locale: Locale = 'uz',
+  now: Date = new Date(),
+): string {
+  if (locale === 'uz') return formatDayUz(value, now);
+  const date = typeof value === 'string' ? new Date(value) : value;
+  const sameYear = tashkentDateKey(date).slice(0, 4) === tashkentDateKey(now).slice(0, 4);
+  const text = new Intl.DateTimeFormat(intlLocale[locale], {
+    timeZone: APP_TIMEZONE,
+    day: 'numeric',
+    month: 'long',
+    ...(sameYear ? {} : { year: 'numeric' }),
+  }).format(date);
+  // Russian adds "г." after the year, which doubles the full stop when a sentence ends on it.
+  return locale === 'ru' ? text.replace(/\s*г\.$/, '') : text;
+}
+
+/** The day plus a 24-hour time, in Tashkent: "15-dekabr, 14:05". */
+export function formatDateTime(
+  value: string | Date,
+  locale: Locale = 'uz',
+  now: Date = new Date(),
+): string {
+  const date = typeof value === 'string' ? new Date(value) : value;
+  const time = new Intl.DateTimeFormat('en-GB', {
+    timeZone: APP_TIMEZONE,
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(date);
+  return `${formatDay(date, locale, now)}, ${time}`;
+}
+
+const MONTHS_SHORT: Record<Exclude<Locale, 'uz'>, readonly string[]> = {
+  ru: ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'],
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+};
+
+/** Short month name for chart axes. */
+export function shortMonth(month: number, locale: Locale = 'uz'): string {
+  return locale === 'uz' ? shortMonthUz(month) : (MONTHS_SHORT[locale][month - 1] ?? '');
+}

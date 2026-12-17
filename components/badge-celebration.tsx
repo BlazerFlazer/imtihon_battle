@@ -1,12 +1,12 @@
 'use client';
 
+import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BadgeIcon } from '@/components/badge-icon';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { useApiFetch } from '@/lib/client/api-context';
 import { burstConfetti } from '@/lib/client/confetti';
-import type { Locale } from '@/lib/shared/constants';
 import { localize } from '@/lib/shared/localized';
 import type { BadgeView } from '@/lib/shared/ranking';
 
@@ -21,7 +21,9 @@ export function requestBadgeCheck() {
  * Shows each newly earned badge once, whichever screen earned it. Mounted in signed-in layouts;
  * checks on mount and whenever a screen asks.
  */
-export function BadgeCelebration({ locale = 'uz' }: { locale?: Locale }) {
+export function BadgeCelebration() {
+  const locale = useLocale();
+  const t = useTranslations('common.badge');
   const apiFetch = useApiFetch();
   const [queue, setQueue] = useState<BadgeView[]>([]);
   const shownRef = useRef(new Set<string>());
@@ -67,7 +69,7 @@ export function BadgeCelebration({ locale = 'uz' }: { locale?: Locale }) {
           <div className="flex justify-center pt-2">
             <BadgeIcon code={current.code} size="lg" className="animate-pop-in" />
           </div>
-          <p className="mt-5 text-sm font-bold text-primary-ink">Yangi nishon!</p>
+          <p className="mt-5 text-sm font-bold text-primary-ink">{t('new')}</p>
           <DialogTitle className="mt-1 text-2xl font-extrabold text-balance">
             {localize(current.title, locale)}
           </DialogTitle>
@@ -75,7 +77,7 @@ export function BadgeCelebration({ locale = 'uz' }: { locale?: Locale }) {
             {localize(current.description, locale)}
           </DialogDescription>
           <Button className="mt-6 w-full" size="lg" onClick={next}>
-            {queue.length > 1 ? 'Keyingisi' : 'Ajoyib!'}
+            {queue.length > 1 ? t('next') : t('great')}
           </Button>
         </DialogContent>
       ) : null}

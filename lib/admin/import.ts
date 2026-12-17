@@ -1,5 +1,7 @@
 import 'server-only';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { topicOptions } from './questions';
+import { validationTranslator } from './guard';
 import { questionInputSchema, zodMessage, type QuestionData } from './schemas';
 import { MAX_IMPORT_ROWS, type ImportRow } from './import-format';
 
@@ -16,12 +18,12 @@ const yes = (value: string | undefined) => /^(1|yes|ha|true|да|pro)$/i.test((v
 
 /** Validates every row; nothing is written. Line numbers count the header as line 1. */
 export async function checkImportRows(rows: ImportRow[]): Promise<ImportCheck[]> {
+  const t = await getTranslations('admin');
+  const translate = await validationTranslator();
   if (rows.length > MAX_IMPORT_ROWS) {
-    return [
-      { line: 0, ok: false, error: `Bir martada ${MAX_IMPORT_ROWS} tadan koʻp qator boʻlmasin.` },
-    ];
+    return [{ line: 0, ok: false, error: t('errors.tooManyRows', { max: MAX_IMPORT_ROWS }) }];
   }
-  const topics = await topicOptions();
+  const topics = await topicOptions(await getLocale());
   const byPath = new Map(topics.map((topic) => [topic.path, topic]));
   const byId = new Map(topics.map((topic) => [topic.id, topic]));
   const seen = new Set<string>();
@@ -34,14 +36,14 @@ export async function checkImportRows(rows: ImportRow[]): Promise<ImportCheck[]>
       return {
         line,
         ok: false,
-        error: `Mavzu topilmadi: «${row.topic ?? ''}» (imtihon/fan/mavzu slug)`,
+        error: t('errors.rowTopicMissing', { topic: row.topic ?? '' }),
       };
     const correct = LETTERS.indexOf((row.correct ?? '').trim().toUpperCase());
-    if (correct < 0) return { line, ok: false, error: 'correct: A, B, C yoki D boʻlishi kerak' };
+    if (correct < 0) return { line, ok: false, error: t('errors.rowCorrect') };
     const externalId = (row.external_id ?? '').trim() || null;
     if (externalId) {
       if (seen.has(externalId))
-        return { line, ok: false, error: `Takroriy external_id: ${externalId}` };
+        return { line, ok: false, error: t('errors.rowDuplicate', { id: externalId }) };
       seen.add(externalId);
     }
     const parsed = questionInputSchema.safeParse({
@@ -65,7 +67,7 @@ export async function checkImportRows(rows: ImportRow[]): Promise<ImportCheck[]>
       isPremium: yes(row.premium),
       isPublished: true,
     });
-    if (!parsed.success) return { line, ok: false, error: zodMessage(parsed.error) };
+    if (!parsed.success) return { line, ok: false, error: zodMessage(parsed.error, translate) };
     return {
       line,
       ok: true,

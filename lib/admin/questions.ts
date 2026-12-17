@@ -1,8 +1,11 @@
 import 'server-only';
 import { revalidateTag } from 'next/cache';
+import { getTranslations } from 'next-intl/server';
 import { db, Prisma } from '@/lib/db';
 import { CATALOG_CACHE_TAG } from '@/lib/practice/catalog';
 import { AdminError } from './guard';
+import { localize, type LocalizedText } from '@/lib/shared/localized';
+import type { Locale } from '@/lib/shared/constants';
 import type { QuestionData } from './schemas';
 
 function toDb(data: QuestionData) {
@@ -23,7 +26,8 @@ function toDb(data: QuestionData) {
 
 export async function writeQuestion(id: string | null, data: QuestionData): Promise<string> {
   const topic = await db.topic.findUnique({ where: { id: data.topicId }, select: { id: true } });
-  if (!topic) throw new AdminError('Mavzu topilmadi.');
+  const t = await getTranslations('admin.errors');
+  if (!topic) throw new AdminError(t('topicMissing'));
   try {
     const saved = id
       ? await db.question.update({ where: { id }, data: toDb(data), select: { id: true } })
@@ -32,7 +36,7 @@ export async function writeQuestion(id: string | null, data: QuestionData): Prom
     return saved.id;
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-      throw new AdminError('Bunday externalId allaqachon bor.');
+      throw new AdminError(t('externalIdTaken'));
     }
     throw error;
   }
@@ -69,7 +73,9 @@ export async function upsertImported(
 }
 
 /** Topic choices for selects: "DTM · Matematika · Algebra". */
-export async function topicOptions(): Promise<{ id: string; label: string; path: string }[]> {
+export async function topicOptions(
+  locale: Locale = 'uz',
+): Promise<{ id: string; label: string; path: string }[]> {
   const topics = await db.topic.findMany({
     orderBy: [
       { subject: { exam: { order: 'asc' } } },
@@ -85,10 +91,10 @@ export async function topicOptions(): Promise<{ id: string; label: string; path:
       },
     },
   });
-  const uz = (value: unknown) => ((value as Record<string, string> | null)?.uz ?? '').trim();
+  const name = (value: unknown) => localize(value as LocalizedText, locale).trim();
   return topics.map((topic) => ({
     id: topic.id,
-    label: `${uz(topic.subject.exam.title)} · ${uz(topic.subject.title)} · ${uz(topic.title)}`,
+    label: `${name(topic.subject.exam.title)} · ${name(topic.subject.title)} · ${name(topic.title)}`,
     path: `${topic.subject.exam.slug}/${topic.subject.slug}/${topic.slug}`,
   }));
 }

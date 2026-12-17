@@ -1,14 +1,22 @@
 import 'server-only';
 import { NextResponse, type NextRequest } from 'next/server';
 import type { z } from 'zod';
+import { asLocale, dictionaries } from '@/lib/i18n/dictionaries';
 import type { ApiErrorBody } from '@/lib/shared/auth';
+import type { Locale } from '@/lib/shared/constants';
 import { ApiError } from './errors';
 
 const MAX_JSON_BYTES = 16 * 1024;
 
-export function errorResponse(error: ApiError): NextResponse<ApiErrorBody> {
+/** The page language the client sent (apiFetch adds X-Locale); Uzbek otherwise. */
+export function requestLocale(request: NextRequest): Locale {
+  return asLocale(request.headers.get('x-locale'));
+}
+
+export function errorResponse(error: ApiError, locale: Locale): NextResponse<ApiErrorBody> {
+  const message = error.custom ? error.message : dictionaries[locale].errors[error.code];
   return NextResponse.json(
-    { error: { code: error.code, message: error.message } },
+    { error: { code: error.code, message } },
     { status: error.status, headers: { 'Cache-Control': 'no-store', ...error.headers } },
   );
 }
@@ -21,9 +29,10 @@ export function apiRoute<Ctx>(handler: Handler<Ctx>): Handler<Ctx> {
     try {
       return await handler(request, context);
     } catch (error) {
-      if (error instanceof ApiError) return errorResponse(error);
+      const locale = requestLocale(request);
+      if (error instanceof ApiError) return errorResponse(error, locale);
       console.error(`[api] ${request.method} ${request.nextUrl.pathname}`, error);
-      return errorResponse(new ApiError(500, 'INTERNAL'));
+      return errorResponse(new ApiError(500, 'INTERNAL'), locale);
     }
   };
 }

@@ -10,9 +10,8 @@ import {
   UserRound,
   Users,
 } from 'lucide-react';
-import type { Route } from 'next';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
+import { useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
 import { DropdownMenu } from 'radix-ui';
 import { useState } from 'react';
@@ -33,6 +32,7 @@ export function AccountMenu({ user }: { user: SessionUser }) {
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
   const [signingOut, setSigningOut] = useState(false);
+  const t = useTranslations('common');
   const fullName = [user.firstName, user.lastName].filter(Boolean).join(' ');
 
   async function signOut() {
@@ -42,7 +42,7 @@ export function AccountMenu({ user }: { user: SessionUser }) {
       router.replace('/');
       router.refresh();
     } catch (error) {
-      toast.error(error instanceof ApiRequestError ? error.message : 'Chiqib boʻlmadi.');
+      toast.error(error instanceof ApiRequestError ? error.message : t('logoutFailed'));
       setSigningOut(false);
     }
   }
@@ -54,7 +54,7 @@ export function AccountMenu({ user }: { user: SessionUser }) {
           'flex h-11 cursor-pointer items-center gap-2 rounded-button py-1 pr-2 pl-1 transition-colors duration-150',
           'hover:bg-muted focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-solid data-[state=open]:bg-muted',
         )}
-        aria-label={`Hisob menyusi: ${fullName}`}
+        aria-label={t('accountMenu', { name: fullName })}
       >
         <Avatar name={fullName} src={user.photoUrl} size="sm" pro={user.isPro} />
         <span className="hidden max-w-32 truncate text-sm font-bold sm:block">
@@ -74,7 +74,7 @@ export function AccountMenu({ user }: { user: SessionUser }) {
             <div className="min-w-0">
               <p className="truncate text-sm font-extrabold">{fullName}</p>
               <p className="truncate text-xs text-muted-foreground">
-                {user.username ? `@${user.username}` : `Daraja ${user.level}`}
+                {user.username ? `@${user.username}` : t('level', { level: user.level })}
               </p>
             </div>
             {user.isPro ? (
@@ -85,21 +85,21 @@ export function AccountMenu({ user }: { user: SessionUser }) {
           </div>
           <DropdownMenu.Separator className="my-1 h-px bg-border" />
           <DropdownMenu.Item asChild className={itemClass}>
-            <Link href={'/profile' as Route}>
+            <Link href={'/profile'}>
               <UserRound />
-              Profil
+              {t('profile')}
             </Link>
           </DropdownMenu.Item>
           <DropdownMenu.Item asChild className={itemClass}>
-            <Link href={'/friends' as Route}>
+            <Link href={'/friends'}>
               <Users />
-              Doʻstlar
+              {t('friends')}
             </Link>
           </DropdownMenu.Item>
           <DropdownMenu.Item asChild className={itemClass}>
-            <Link href={'/pro' as Route}>
+            <Link href={'/pro'}>
               <Crown />
-              PRO obuna
+              {t('pro')}
             </Link>
           </DropdownMenu.Item>
           <DropdownMenu.Item
@@ -107,12 +107,12 @@ export function AccountMenu({ user }: { user: SessionUser }) {
             onSelect={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
           >
             {resolvedTheme === 'dark' ? <Sun /> : <Moon />}
-            {resolvedTheme === 'dark' ? 'Yorugʻ mavzu' : 'Tungi mavzu'}
+            {resolvedTheme === 'dark' ? t('lightTheme') : t('darkTheme')}
           </DropdownMenu.Item>
           <DropdownMenu.Item asChild className={itemClass}>
             <a href={AUTHOR_TELEGRAM_URL} target="_blank" rel="noopener noreferrer">
               <MessageCircle />
-              Fikr bildirish
+              {t('feedback')}
             </a>
           </DropdownMenu.Item>
           <DropdownMenu.Separator className="my-1 h-px bg-border" />
@@ -125,7 +125,7 @@ export function AccountMenu({ user }: { user: SessionUser }) {
             }}
           >
             <LogOut />
-            {signingOut ? 'Chiqilmoqda…' : 'Chiqish'}
+            {signingOut ? t('loggingOut') : t('logout')}
           </DropdownMenu.Item>
         </DropdownMenu.Content>
       </DropdownMenu.Portal>

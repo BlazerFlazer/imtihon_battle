@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { ApiRequestError } from '@/lib/client/api';
@@ -37,6 +38,7 @@ interface UseBattleOptions {
  */
 export function useBattle({ initial, realtime, userId, drive = true }: UseBattleOptions) {
   const apiFetch = useApiFetch();
+  const te = useTranslations('errors');
   const code = initial.code;
   const [snapshot, setSnapshot] = useState(initial);
   const [offset, setOffset] = useState(0);
@@ -193,13 +195,11 @@ export function useBattle({ initial, realtime, userId, drive = true }: UseBattle
         await refresh();
         return true;
       } catch (error) {
-        toast.error(
-          error instanceof ApiRequestError ? error.message : 'Tarmoq xatosi. Qayta urinib koʻring.',
-        );
+        toast.error(error instanceof ApiRequestError ? error.message : te('NETWORK'));
         return false;
       }
     },
-    [post, refresh],
+    [post, refresh, te],
   );
 
   const answer = useCallback(
@@ -222,11 +222,11 @@ export function useBattle({ initial, realtime, userId, drive = true }: UseBattle
             ? { ...state, myAnswer: null }
             : state,
         );
-        toast.error(error instanceof ApiRequestError ? error.message : 'Javob yuborilmadi.');
+        toast.error(error instanceof ApiRequestError ? error.message : te('ANSWER_NOT_SENT'));
         void refresh();
       }
     },
-    [post, refresh],
+    [post, refresh, te],
   );
 
   const next = useCallback(

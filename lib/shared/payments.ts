@@ -65,6 +65,13 @@ export function isRejectReasonCode(value: string): value is RejectReasonCode {
   return Object.hasOwn(REJECT_REASONS, value);
 }
 
+/** Preset reasons are stored as their Uzbek text; this finds the code to show it in any language. */
+export function rejectReasonCodeOf(text: string): RejectReasonCode | undefined {
+  return (Object.keys(REJECT_REASONS) as RejectReasonCode[]).find(
+    (code) => REJECT_REASONS[code].text === text,
+  );
+}
+
 /** Bot callback data (≤ 64 bytes): pay:ok:<id>, pay:no:<id>, pay:rj:<id>:<reason>, pay:back:<id>. */
 export type PaymentCallback =
   | { action: 'approve'; paymentId: string }

@@ -14,10 +14,12 @@ import {
   BATTLE_DEFAULT_QUESTIONS,
   FREE_DAILY_QUESTION_LIMIT,
   PRO_PLANS,
+  type Locale,
 } from '@/lib/shared/constants';
-import { formatDayUz, formatNumber, formatUzs } from '@/lib/shared/format';
+import { formatDay, formatNumber, formatUzs } from '@/lib/shared/format';
 import { localize, type LocalizedText } from '@/lib/shared/localized';
 import { currentStreak, dateKeyToDate } from '@/lib/shared/progression';
+import { botLocale, botTranslator } from './i18n';
 import { escapeHtml } from './messages';
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'] as const;
@@ -47,48 +49,54 @@ async function accountFor(from: TelegramUser): Promise<User> {
   });
 }
 
-async function sendWelcome(ctx: Context) {
-  await ctx.reply(
-    [
-      '<b>Imtihon Battle</b> — DTM va IELTSga doʻstlar bilan birga tayyorlaning.',
-      '',
-      '• Mavzular boʻyicha testlar va xatolar ustida ishlash',
-      '• Jonli battlelar: 6 xonali kod bilan xonaga kiring',
-      '• Haftalik reyting, seriya va nishonlar',
-      '',
-      'Buyruqlar: /battle — battle yaratish, /stats — statistikam, /pro — obuna, /settings — eslatmalar, /feedback — muallifga yozish.',
-    ].join('\n'),
-    { parse_mode: 'HTML', ...keyboard([miniAppButton('Ilovani ochish')]) },
-  );
+/** The sender's language: saved on their account, else guessed from Telegram. */
+async function localeOf(ctx: Context): Promise<Locale> {
+  if (!ctx.from) return botLocale(null);
+  const saved = await db.user.findUnique({
+    where: { telegramId: BigInt(ctx.from.id) },
+    select: { language: true },
+  });
+  return botLocale(saved?.language, ctx.from.language_code);
+}
+
+async function sendWelcome(ctx: Context, locale: Locale) {
+  const t = botTranslator(locale);
+  await ctx.reply(t('bot.welcome', { brand: '<b>Imtihon Battle</b>' }), {
+    parse_mode: 'HTML',
+    ...keyboard([miniAppButton(t('bot.openApp'))]),
+  });
 }
 
 async function handleStart(ctx: Context, payload: string) {
   if (!ctx.from) return;
   const user = await accountFor(ctx.from);
   await db.user.update({ where: { id: user.id }, data: { botStarted: true } });
+  const locale = botLocale(user.language);
+  const t = botTranslator(locale);
 
   const room = /^room_(\d{6})$/.exec(payload);
   if (room?.[1]) {
-    await ctx.reply(`Battle xonasi <b>${formatBattleCode(room[1])}</b> sizni kutmoqda!`, {
+    await ctx.reply(t('bot.roomWaiting', { code: `<b>${formatBattleCode(room[1])}</b>` }), {
       parse_mode: 'HTML',
-      ...keyboard([miniAppButton('Battlega kirish', `room_${room[1]}`)]),
+      ...keyboard([miniAppButton(t('bot.joinBattle'), `room_${room[1]}`)]),
     });
     return;
   }
-  await sendWelcome(ctx);
+  await sendWelcome(ctx, locale);
 }
 
 async function handleBattle(ctx: Context) {
+  const locale = await localeOf(ctx);
   const catalog = await getCatalog();
   const rows = catalog.flatMap((exam) =>
     exam.subjects.map((subject) => [
       {
-        text: `${localize(exam.title, 'uz')} · ${localize(subject.title, 'uz')}`,
+        text: `${localize(exam.title, locale)} · ${localize(subject.title, locale)}`,
         callback_data: `bt:new:${subject.id}`,
       },
     ]),
   );
-  await ctx.reply('Qaysi fan boʻyicha battle oʻynaymiz?', {
+  await ctx.reply(botTranslator(locale)('bot.pickSubject'), {
     reply_markup: { inline_keyboard: rows },
   });
 }
@@ -96,6 +104,7 @@ async function handleBattle(ctx: Context) {
 async function handleBattleCreate(ctx: Context, subjectId: string) {
   if (!ctx.from) return;
   const user = await accountFor(ctx.from);
+  const t = botTranslator(botLocale(user.language));
   try {
     const { code } = await createBattle(user, {
       subjectId,
@@ -112,35 +121,36 @@ async function handleBattleCreate(ctx: Context, subjectId: string) {
         : bot
           ? `https://t.me/${bot}?start=room_${code}`
           : null;
-    await ctx.reply(
-      `Battle tayyor! Xona kodi: <b>${formatBattleCode(code)}</b>\nDoʻstlaringizga kodni yoki havolani yuboring, soʻng ilovada «Boshlash»ni bosing.`,
-      {
-        parse_mode: 'HTML',
-        ...keyboard(
-          [miniAppButton('Xonani ochish', `room_${code}`)],
-          [
-            inviteLink
-              ? {
-                  text: 'Doʻstlarni chaqirish',
-                  url: `https://t.me/share/url?url=${encodeURIComponent(inviteLink)}&text=${encodeURIComponent('Imtihon Battle: battlega qoʻshiling!')}`,
-                }
-              : null,
-          ],
-        ),
-      },
-    );
+    await ctx.reply(t('bot.battleReady', { code: `<b>${formatBattleCode(code)}</b>` }), {
+      parse_mode: 'HTML',
+      ...keyboard(
+        [miniAppButton(t('bot.openRoom'), `room_${code}`)],
+        [
+          inviteLink
+            ? {
+                text: t('bot.callFriends'),
+                url: `https://t.me/share/url?url=${encodeURIComponent(inviteLink)}&text=${encodeURIComponent(t('bot.shareText'))}`,
+              }
+            : null,
+        ],
+      ),
+    });
   } catch (error) {
     if (!(error instanceof ApiError)) throw error;
-    await ctx.answerCallbackQuery({ text: error.message, show_alert: true });
+    // ApiError carries a code; its own message is only set for developer-facing text.
+    const text = error.custom ? error.message : t(`errors.${error.code}`);
+    await ctx.answerCallbackQuery({ text, show_alert: true });
   }
 }
 
 async function handleStats(ctx: Context) {
   if (!ctx.from) return;
   const user = await db.user.findUnique({ where: { telegramId: BigInt(ctx.from.id) } });
+  const locale = botLocale(user?.language, ctx.from.language_code);
+  const t = botTranslator(locale);
   if (!user) {
-    await ctx.reply('Hali statistika yoʻq. Ilovani ochib birinchi testni yeching!', {
-      ...keyboard([miniAppButton('Ilovani ochish')]),
+    await ctx.reply(t('bot.noStats'), {
+      ...keyboard([miniAppButton(t('bot.openApp'))]),
     });
     return;
   }
@@ -155,62 +165,78 @@ async function handleStats(ctx: Context) {
   const correct = stats._sum.correct ?? 0;
   const total = stats._sum.total ?? 0;
   const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
+  const place = (rank: number | undefined) =>
+    rank ? `<b>${t('bot.stats.place', { rank })}</b>` : t('bot.stats.noPlace');
+  const streakDays = t('common.days', {
+    count: currentStreak(user.streak, user.lastActiveDate),
+  });
   const lines = [
-    `<b>${escapeHtml(user.firstName)}</b>, sizning natijalaringiz:`,
+    t('bot.stats.title', { name: `<b>${escapeHtml(user.firstName)}</b>` }),
     '',
-    `Daraja: <b>${user.level}</b> (${formatNumber(user.xp)} XP)`,
-    `Seriya: <b>${currentStreak(user.streak, user.lastActiveDate)} kun</b> (eng uzuni ${user.longestStreak})`,
-    `Javoblar: ${formatNumber(total)}, aniqlik <b>${accuracy}%</b>`,
-    `Haftalik reyting: ${places.week ? `<b>${places.week.rank}-oʻrin</b>` : 'hali yoʻq'}`,
-    `Umumiy reyting: ${places.all ? `<b>${places.all.rank}-oʻrin</b>` : 'hali yoʻq'}`,
-    `Nishonlar: ${badges} ta`,
+    t('bot.stats.level', { level: `<b>${user.level}</b>`, xp: formatNumber(user.xp, locale) }),
+    t('bot.stats.streak', { days: `<b>${streakDays}</b>`, longest: user.longestStreak }),
+    t('bot.stats.answers', { total: formatNumber(total, locale), accuracy: `<b>${accuracy}%</b>` }),
+    t('bot.stats.week', { place: place(places.week?.rank) }),
+    t('bot.stats.all', { place: place(places.all?.rank) }),
+    t('bot.stats.badges', { count: badges }),
     isProActive(user) && user.proUntil
-      ? `PRO: ${formatDayUz(user.proUntil)} gacha`
-      : 'Tarif: bepul',
+      ? t('bot.stats.proUntil', { date: formatDay(user.proUntil, locale) })
+      : t('bot.stats.free'),
   ];
   await ctx.reply(lines.join('\n'), {
     parse_mode: 'HTML',
-    ...keyboard([miniAppButton('Profilni ochish', 'profile')]),
+    ...keyboard([miniAppButton(t('bot.openProfile'), 'profile')]),
   });
 }
 
 async function handlePro(ctx: Context) {
-  const prices = PRO_PLANS.map((plan) => `• ${plan.months} oy — ${formatUzs(plan.priceUzs)}`);
+  const locale = await localeOf(ctx);
+  const t = botTranslator(locale);
+  const prices = PRO_PLANS.map((plan) =>
+    t('bot.pro.price', {
+      plan: t('common.monthsN', { count: plan.months }),
+      price: formatUzs(plan.priceUzs, locale),
+    }),
+  );
   await ctx.reply(
     [
       '<b>Imtihon Battle PRO</b>',
       '',
-      `Bepul: kuniga ${FREE_DAILY_QUESTION_LIMIT} ta savol va asosiy mavzular.`,
-      'PRO: cheksiz savollar, premium mavzular, toʻliq yechimlar va chuqur tahlil.',
-      'Reytingdagi oʻrin pulga bogʻliq emas: PRO hech qanday XP bermaydi.',
+      t('bot.pro.free', { limit: FREE_DAILY_QUESTION_LIMIT }),
+      t('bot.pro.pro'),
+      t('bot.pro.fair'),
       '',
       ...prices,
       '',
-      'Toʻlov karta orqali: chek rasmini yuborasiz, admin tasdiqlaydi.',
+      t('bot.pro.how'),
     ].join('\n'),
-    { parse_mode: 'HTML', ...keyboard([miniAppButton('PRO olish', 'pro')]) },
+    { parse_mode: 'HTML', ...keyboard([miniAppButton(t('bot.getPro'), 'pro')]) },
   );
 }
 
 async function handleFeedback(ctx: Context) {
+  const t = botTranslator(await localeOf(ctx));
   await ctx.reply(
-    'Gʻoya bormi yoki xato topdingizmi? Loyiha muallifiga toʻgʻridan-toʻgʻri yozing — har bir xabar oʻqiladi.',
-    keyboard([{ text: 'Muallifga yozish', url: AUTHOR_TELEGRAM_URL }]),
+    t('bot.feedback'),
+    keyboard([{ text: t('bot.writeAuthor'), url: AUTHOR_TELEGRAM_URL }]),
   );
 }
 
-function settingsKeyboard(user: Pick<User, 'notifyDailyQuestion' | 'notifyStreakReminder'>) {
+function settingsKeyboard(
+  user: Pick<User, 'notifyDailyQuestion' | 'notifyStreakReminder' | 'language'>,
+) {
+  const t = botTranslator(botLocale(user.language));
   return {
     inline_keyboard: [
       [
         {
-          text: `${user.notifyDailyQuestion ? '✅' : '⬜️'} Kun savoli (har kuni 09:00)`,
+          text: `${user.notifyDailyQuestion ? '✅' : '⬜️'} ${t('bot.settings.daily')}`,
           callback_data: 'st:dq',
         },
       ],
       [
         {
-          text: `${user.notifyStreakReminder ? '✅' : '⬜️'} Seriya eslatmasi (20:00)`,
+          text: `${user.notifyStreakReminder ? '✅' : '⬜️'} ${t('bot.settings.streak')}`,
           callback_data: 'st:sr',
         },
       ],
@@ -222,7 +248,7 @@ async function handleSettings(ctx: Context) {
   if (!ctx.from) return;
   const user = await accountFor(ctx.from);
   await db.user.update({ where: { id: user.id }, data: { botStarted: true } });
-  await ctx.reply('Qaysi xabarlarni olishni xohlaysiz?', {
+  await ctx.reply(botTranslator(botLocale(user.language))('bot.settings.ask'), {
     reply_markup: settingsKeyboard(user),
   });
 }
@@ -237,7 +263,9 @@ async function handleSettingsToggle(ctx: Context, key: 'dq' | 'sr') {
         ? { notifyDailyQuestion: !user.notifyDailyQuestion, botStarted: true }
         : { notifyStreakReminder: !user.notifyStreakReminder, botStarted: true },
   });
-  await ctx.answerCallbackQuery({ text: 'Saqlandi' });
+  await ctx.answerCallbackQuery({
+    text: botTranslator(botLocale(updated.language))('bot.settings.saved'),
+  });
   await ctx.editMessageReplyMarkup({ reply_markup: settingsKeyboard(updated) });
 }
 
@@ -245,15 +273,16 @@ async function handleSettingsToggle(ctx: Context, key: 'dq' | 'sr') {
 export function dailyQuestionMessage(
   dateKey: string,
   question: { text: unknown; options: unknown },
+  locale: Locale = 'uz',
 ) {
   const options = question.options as LocalizedText[];
   const text = [
-    '<b>Kun savoli</b>',
+    `<b>${botTranslator(locale)('bot.daily.title')}</b>`,
     '',
-    escapeHtml(localize(question.text as LocalizedText, 'uz')),
+    escapeHtml(localize(question.text as LocalizedText, locale)),
     '',
     ...options.map(
-      (option, index) => `${OPTION_LETTERS[index]}) ${escapeHtml(localize(option, 'uz'))}`,
+      (option, index) => `${OPTION_LETTERS[index]}) ${escapeHtml(localize(option, locale))}`,
     ),
   ].join('\n');
   const reply_markup = {
@@ -268,20 +297,22 @@ export function dailyQuestionMessage(
 }
 
 async function handleDailyAnswer(ctx: Context, dateKey: string, index: number) {
+  const locale = await localeOf(ctx);
+  const t = botTranslator(locale);
   const daily = await db.dailyQuestion.findUnique({
     where: { date: dateKeyToDate(dateKey) },
     select: { question: { select: { correctIndex: true, shortExplanation: true } } },
   });
   if (!daily) {
-    await ctx.answerCallbackQuery({ text: 'Bu savol endi mavjud emas.' });
+    await ctx.answerCallbackQuery({ text: t('bot.daily.gone') });
     return;
   }
   const { correctIndex, shortExplanation } = daily.question;
   const right = index === correctIndex;
-  const explanation = localize(shortExplanation as LocalizedText, 'uz');
+  const explanation = localize(shortExplanation as LocalizedText, locale);
   const head = right
-    ? 'Toʻgʻri! +bilim'
-    : `Notoʻgʻri. Toʻgʻri javob: ${OPTION_LETTERS[correctIndex] ?? correctIndex + 1}`;
+    ? t('bot.daily.right')
+    : t('bot.daily.wrong', { letter: OPTION_LETTERS[correctIndex] ?? correctIndex + 1 });
   const text = `${head}\n${explanation}`;
   // Alerts are capped at 200 characters.
   await ctx.answerCallbackQuery({

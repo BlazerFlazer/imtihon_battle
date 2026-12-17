@@ -1,5 +1,6 @@
 import { Lock } from 'lucide-react';
-import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
 import { PRO_HREF } from '@/lib/routes';
 import { Button } from '@/components/ui/button';
 
@@ -8,6 +9,7 @@ import { Button } from '@/components/ui/button';
  * so the blurred block is made of placeholder bars.
  */
 export function LockedSolution() {
+  const t = useTranslations('common.lockedSolution');
   return (
     <div className="relative overflow-hidden rounded-card border-2 border-dashed border-border-strong/40 bg-card bg-lines p-5">
       <div aria-hidden="true" className="flex flex-col gap-3 blur-[5px] select-none">
@@ -23,9 +25,9 @@ export function LockedSolution() {
         <span className="grid size-11 -rotate-6 place-items-center rounded-full border-2 border-edge fill-grain text-pro-foreground shadow-[2px_2px_0_var(--edge)] [--fill:var(--iridescent)]">
           <Lock className="size-5" aria-hidden="true" />
         </span>
-        <p className="text-sm font-bold">Bosqichma-bosqich yechim PRO obunachilari uchun</p>
+        <p className="text-sm font-bold">{t('text')}</p>
         <Button asChild variant="pro" size="sm">
-          <Link href={PRO_HREF}>PRO bilan ochish</Link>
+          <Link href={PRO_HREF}>{t('unlock')}</Link>
         </Button>
       </div>
     </div>

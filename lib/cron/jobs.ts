@@ -1,12 +1,19 @@
 import 'server-only';
 import { botApi } from '@/lib/bot/api';
 import { dailyQuestionMessage, miniAppButton } from '@/lib/bot/commands';
+import { botLocale, botTranslator } from '@/lib/bot/i18n';
 import { db } from '@/lib/db';
 import { tashkentDateKey } from '@/lib/shared/format';
 import { dateKeyToDate, shiftDateKey } from '@/lib/shared/progression';
 import { broadcast, type BroadcastResult } from './broadcast';
 
-const recipientSelect = { id: true, telegramId: true, streak: true, firstName: true } as const;
+const recipientSelect = {
+  id: true,
+  telegramId: true,
+  streak: true,
+  firstName: true,
+  language: true,
+} as const;
 
 /** Today's question: picked once (not repeated within 60 days), then sent to subscribers. */
 export async function sendDailyQuestion(
@@ -46,7 +53,17 @@ export async function sendDailyQuestion(
     where: { id: daily.questionId },
     select: { text: true, options: true },
   });
-  const message = dailyQuestionMessage(dateKey, question);
+  // Built once per language: each subscriber gets the question in their own.
+  const messages = new Map<string, ReturnType<typeof dailyQuestionMessage>>();
+  const messageFor = (language: string) => {
+    const locale = botLocale(language);
+    let message = messages.get(locale);
+    if (!message) {
+      message = dailyQuestionMessage(dateKey, question, locale);
+      messages.set(locale, message);
+    }
+    return message;
+  };
   // Marked first: a second cron call must not send the same question twice.
   await db.dailyQuestion.update({ where: { date }, data: { sentAt: now } });
 
@@ -54,12 +71,13 @@ export async function sendDailyQuestion(
     where: { botStarted: true, notifyDailyQuestion: true, isBanned: false },
     select: recipientSelect,
   });
-  return broadcast(recipients, (user) =>
-    botApi().sendMessage(user.telegramId.toString(), message.text, {
+  return broadcast(recipients, (user) => {
+    const message = messageFor(user.language);
+    return botApi().sendMessage(user.telegramId.toString(), message.text, {
       parse_mode: 'HTML',
       reply_markup: message.reply_markup,
-    }),
-  );
+    });
+  });
 }
 
 /** Evening nudge for everyone whose streak ends tonight unless they practise today. */
@@ -75,12 +93,13 @@ export async function sendStreakReminders(now = new Date()): Promise<BroadcastRe
     },
     select: recipientSelect,
   });
-  const button = miniAppButton('Mashq qilish', 'practice');
-  return broadcast(recipients, (user) =>
-    botApi().sendMessage(
+  return broadcast(recipients, (user) => {
+    const t = botTranslator(botLocale(user.language));
+    const button = miniAppButton(t('bot.practice'), 'practice');
+    return botApi().sendMessage(
       user.telegramId.toString(),
-      `${user.firstName}, ${user.streak} kunlik seriyangiz bugun yarim tunda uziladi! Bitta qisqa test yeching — 5 daqiqa kifoya.`,
+      t('bot.streakReminder', { name: user.firstName, streak: user.streak }),
       button ? { reply_markup: { inline_keyboard: [[button]] } } : {},
-    ),
-  );
+    );
+  });
 }

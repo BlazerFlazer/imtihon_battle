@@ -10,6 +10,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { useTranslations } from 'next-intl';
 import { apiFetch, ApiRequestError } from '@/lib/client/api';
 import type { SessionUser } from '@/lib/shared/auth';
 
@@ -49,6 +50,10 @@ async function readInitData(): Promise<string | null> {
 export function TmaSessionProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<TmaSessionStatus>({ state: 'loading' });
   const [attempt, setAttempt] = useState(0);
+  const te = useTranslations('errors');
+  // Plain strings, so the effects below re-run only when the language itself changes.
+  const loginFailed = te('LOGIN_FAILED');
+  const signInFirst = te('UNAUTHORIZED');
   const initDataRef = useRef<string | null>(null);
   // Kept in memory only: never in localStorage, so it dies with the Mini App.
   const tokenRef = useRef<{ token: string; expiresAt: number } | null>(null);
@@ -79,14 +84,14 @@ export function TmaSessionProvider({ children }: { children: ReactNode }) {
           setStatus({ state: 'ready', user: result.user, startParam: result.startParam });
       } catch (error) {
         if (cancelled) return;
-        const message = error instanceof ApiRequestError ? error.message : 'Kirib boʻlmadi.';
+        const message = error instanceof ApiRequestError ? error.message : loginFailed;
         setStatus({ state: 'error', message });
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [attempt, exchange]);
+  }, [attempt, exchange, loginFailed]);
 
   const tmaFetch = useCallback(
     async <T,>(path: string, init: RequestInit = {}): Promise<T> => {
@@ -94,7 +99,7 @@ export function TmaSessionProvider({ children }: { children: ReactNode }) {
       const ensureToken = async () => {
         const current = tokenRef.current;
         if (current && current.expiresAt - Date.now() > 30_000) return current.token;
-        if (!initData) throw new ApiRequestError(401, 'UNAUTHORIZED', 'Avval tizimga kiring.');
+        if (!initData) throw new ApiRequestError(401, 'UNAUTHORIZED', signInFirst);
         await exchange(initData);
         return tokenRef.current!.token;
       };
@@ -112,7 +117,7 @@ export function TmaSessionProvider({ children }: { children: ReactNode }) {
         return send(await ensureToken());
       }
     },
-    [exchange],
+    [exchange, signInFirst],
   );
 
   const value = useMemo<TmaSessionValue>(

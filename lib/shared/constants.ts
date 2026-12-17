@@ -76,6 +76,10 @@ export const BATTLE_PODIUM_MIN_PLAYERS = 3;
 export const LOCALES = ['uz', 'ru', 'en'] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = 'uz';
+/** Narrows any string (an html lang, a header) to a supported locale, Uzbek by default. */
+export function asClientLocale(value: string | null | undefined): Locale {
+  return LOCALES.find((locale) => locale === value) ?? DEFAULT_LOCALE;
+}
 
 // ── Author / feedback ──────────────────────────────────────────────────
 export const AUTHOR_TELEGRAM_USERNAME = 'policecoding';

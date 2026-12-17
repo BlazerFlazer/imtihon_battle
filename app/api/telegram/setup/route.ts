@@ -1,15 +1,19 @@
 import { ApiError } from '@/lib/api/errors';
 import { apiRoute, noStoreJson } from '@/lib/api/http';
+import { botTranslator } from '@/lib/bot/i18n';
 import { assertCron } from '@/lib/cron/broadcast';
+import type { Locale } from '@/lib/shared/constants';
 
-const COMMANDS = [
-  { command: 'start', description: 'Boshlash va ilovani ochish' },
-  { command: 'battle', description: 'Battle yaratish' },
-  { command: 'stats', description: 'Mening statistikam' },
-  { command: 'pro', description: 'PRO obuna haqida' },
-  { command: 'settings', description: 'Eslatmalar' },
-  { command: 'feedback', description: 'Muallifga yozish' },
-];
+const COMMAND_NAMES = ['start', 'battle', 'stats', 'pro', 'settings', 'feedback'] as const;
+
+/** The command menu in one language; Telegram shows the user's own (Uzbek is the default). */
+function commandsIn(locale: Locale) {
+  const t = botTranslator(locale);
+  return COMMAND_NAMES.map((command) => ({
+    command,
+    description: t(`bot.commands.${command}`),
+  }));
+}
 
 /**
  * Points the bot at this deployment (webhook, command menu, Mini App menu button) from the
@@ -39,9 +43,15 @@ export const POST = apiRoute(async (request) => {
       secret_token: secret,
       allowed_updates: ['message', 'callback_query'],
     }),
-    await call('setMyCommands', { commands: COMMANDS }),
+    await call('setMyCommands', { commands: commandsIn('uz') }),
+    await call('setMyCommands', { commands: commandsIn('ru'), language_code: 'ru' }),
+    await call('setMyCommands', { commands: commandsIn('en'), language_code: 'en' }),
     await call('setChatMenuButton', {
-      menu_button: { type: 'web_app', text: 'Ilova', web_app: { url: `${appUrl}/tma` } },
+      menu_button: {
+        type: 'web_app',
+        text: botTranslator('uz')('bot.commands.menu'),
+        web_app: { url: `${appUrl}/tma` },
+      },
     }),
     await call('getWebhookInfo', {}),
   ];

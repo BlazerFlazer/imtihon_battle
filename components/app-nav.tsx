@@ -12,15 +12,18 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type { Route } from 'next';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { useTranslations, type Messages } from 'next-intl';
+import { Link, usePathname } from '@/i18n/navigation';
+
+type NavKey = keyof Messages['common']['nav'];
 import { cn } from '@/lib/utils';
 
 interface NavItem {
   href: Route;
-  label: string;
+  /** Keys in common.nav. */
+  label: NavKey;
   /** Shorter label for the mobile tab bar. */
-  short: string;
+  short: NavKey;
   icon: LucideIcon;
   match: (path: string) => boolean;
   pro?: boolean;
@@ -30,60 +33,60 @@ interface NavItem {
 
 const items: NavItem[] = [
   {
-    href: '/dashboard' as Route,
-    label: 'Bosh sahifa',
-    short: 'Bosh',
+    href: '/dashboard',
+    label: 'home',
+    short: 'homeShort',
     icon: House,
     match: (path) => path === '/dashboard',
   },
   {
-    href: '/practice' as Route,
-    label: 'Mashq qilish',
-    short: 'Mashq',
+    href: '/practice',
+    label: 'practice',
+    short: 'practiceShort',
     icon: BookOpen,
     match: (path) => path.startsWith('/practice') && !path.startsWith('/practice/mistakes'),
   },
   {
-    href: '/battle' as Route,
-    label: 'Jonli battle',
-    short: 'Battle',
+    href: '/battle',
+    label: 'battle',
+    short: 'battleShort',
     icon: Swords,
     match: (path) => path.startsWith('/battle'),
   },
   {
-    href: '/leaderboard' as Route,
-    label: 'Reyting',
-    short: 'Reyting',
+    href: '/leaderboard',
+    label: 'leaderboard',
+    short: 'leaderboardShort',
     icon: Trophy,
     match: (path) => path.startsWith('/leaderboard'),
   },
   {
-    href: '/practice/mistakes' as Route,
-    label: 'Xatolar ustida ishlash',
-    short: 'Xatolar',
+    href: '/practice/mistakes',
+    label: 'mistakes',
+    short: 'mistakesShort',
     icon: Target,
     match: (path) => path.startsWith('/practice/mistakes'),
     desktopOnly: true,
   },
   {
-    href: '/profile' as Route,
-    label: 'Profil va statistika',
-    short: 'Profil',
+    href: '/profile',
+    label: 'profile',
+    short: 'profileShort',
     icon: UserRound,
     match: (path) => path.startsWith('/profile'),
   },
   {
-    href: '/friends' as Route,
-    label: 'Doʻstlar',
-    short: 'Doʻstlar',
+    href: '/friends',
+    label: 'friends',
+    short: 'friends',
     icon: Users,
     match: (path) => path.startsWith('/friends'),
     desktopOnly: true,
   },
   {
-    href: '/pro' as Route,
-    label: 'PRO obuna',
-    short: 'PRO',
+    href: '/pro',
+    label: 'pro',
+    short: 'proShort',
     icon: Crown,
     match: (path) => path === '/pro' || path.startsWith('/pro/'),
     pro: true,
@@ -97,8 +100,9 @@ const focusRing =
 /** Desktop: a vertical list in the sidebar. */
 export function SidebarNav() {
   const pathname = usePathname();
+  const t = useTranslations('common.nav');
   return (
-    <nav aria-label="Asosiy menyu">
+    <nav aria-label={t('main')}>
       <ul className="flex flex-col gap-1">
         {items.map((item) => {
           const active = item.match(pathname);
@@ -122,7 +126,7 @@ export function SidebarNav() {
                   strokeWidth={active ? 2.4 : 2}
                   aria-hidden="true"
                 />
-                {item.label}
+                {t(item.label)}
               </Link>
             </li>
           );
@@ -135,9 +139,10 @@ export function SidebarNav() {
 /** Mobile: a fixed tab bar at the bottom, above the home indicator. */
 export function BottomNav() {
   const pathname = usePathname();
+  const t = useTranslations('common.nav');
   return (
     <nav
-      aria-label="Asosiy menyu"
+      aria-label={t('main')}
       className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-edge bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
     >
       <ul className="mx-auto grid max-w-lg grid-cols-5">
@@ -169,7 +174,7 @@ export function BottomNav() {
                       aria-hidden="true"
                     />
                   </span>
-                  {item.short}
+                  {t(item.short)}
                 </Link>
               </li>
             );

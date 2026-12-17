@@ -1,6 +1,8 @@
 import { LogIn } from 'lucide-react';
-import Link from 'next/link';
+import { getTranslations } from 'next-intl/server';
+import { Link } from '@/i18n/navigation';
 import { Brand } from '@/components/brand';
+import { LanguageSwitcher } from '@/components/language-switcher';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
 import { getCurrentUser } from '@/lib/auth/session';
@@ -9,6 +11,7 @@ import { AccountMenu } from './account-menu';
 
 export async function SiteHeader({ showLogin = true }: { showLogin?: boolean }) {
   const user = await getCurrentUser();
+  const t = await getTranslations('common');
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-md">
@@ -19,15 +22,16 @@ export async function SiteHeader({ showLogin = true }: { showLogin?: boolean }) 
         >
           <Brand />
         </Link>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 sm:gap-2">
           <ThemeToggle className="hidden sm:inline-flex" />
+          <LanguageSwitcher signedIn={Boolean(user)} />
           {user ? (
             <AccountMenu user={toSessionUser(user)} />
           ) : showLogin ? (
             <Button asChild size="sm">
               <Link href="/login">
                 <LogIn />
-                Kirish
+                {t('login')}
               </Link>
             </Button>
           ) : null}

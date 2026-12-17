@@ -1,4 +1,5 @@
 import { Infinity as InfinityIcon, Zap } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import type { DailyUsageInfo } from '@/lib/shared/practice';
 import { cn } from '@/lib/utils';
 
@@ -10,6 +11,7 @@ export function DailyUsagePill({
   usage: DailyUsageInfo;
   className?: string;
 }) {
+  const t = useTranslations('common.usage');
   if (usage.limit === null) {
     return (
       <span
@@ -19,7 +21,7 @@ export function DailyUsagePill({
         )}
       >
         <InfinityIcon className="size-4" aria-hidden="true" />
-        PRO: cheksiz
+        {t('proUnlimited')}
       </span>
     );
   }
@@ -40,10 +42,10 @@ export function DailyUsagePill({
         tone,
         className,
       )}
-      aria-label={`Bugun ${usage.limit} ta savoldan ${remaining} tasi qoldi`}
+      aria-label={t('label', { limit: usage.limit, remaining })}
     >
       <Zap className="size-4" aria-hidden="true" />
-      <span className="font-semibold">Bugun qoldi:</span>
+      <span className="font-semibold">{t('left')}</span>
       <span className="tabular-nums">
         {remaining} / {usage.limit}
       </span>

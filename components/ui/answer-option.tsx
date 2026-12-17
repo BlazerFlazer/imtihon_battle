@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { motion, useAnimationControls, useReducedMotion } from 'framer-motion';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { InkCheck, InkCircle, InkStrike } from '@/components/ink/marks';
@@ -57,6 +58,7 @@ export function AnswerOption({
   const controls = useAnimationControls();
   const reduceMotion = useReducedMotion();
   const haptics = useHaptics();
+  const t = useTranslations('common');
   const previousState = useRef<AnswerState>(state);
 
   // Feedback fires once when the verdict arrives, not on re-renders.
@@ -132,7 +134,9 @@ export function AnswerOption({
       </span>
       {state === 'correct' ? <InkCheck className="size-9 shrink-0 text-ok" /> : null}
       {state === 'correct' || state === 'wrong' ? (
-        <span className="sr-only">{state === 'correct' ? 'Toʻgʻri javob' : 'Notoʻgʻri javob'}</span>
+        <span className="sr-only">
+          {state === 'correct' ? t('correctAnswer') : t('wrongAnswer')}
+        </span>
       ) : null}
     </motion.button>
   );

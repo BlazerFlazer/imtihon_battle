@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import createNextIntlPlugin from 'next-intl/plugin';
 
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -15,10 +16,10 @@ const nextConfig: NextConfig = {
   turbopack: { root: projectRoot },
   reactStrictMode: true,
   poweredByHeader: false,
-  typedRoutes: true,
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },
 };
 
-export default nextConfig;
+// Messages and locale per request come from i18n/request.ts.
+export default createNextIntlPlugin('./i18n/request.ts')(nextConfig);

@@ -1,7 +1,6 @@
 'use client';
 
-import type { Route } from 'next';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter } from '@/i18n/navigation';
 import { useTheme } from 'next-themes';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { type Haptics, HapticsProvider, silentHaptics } from '@/lib/haptics/context';
@@ -83,7 +82,7 @@ export function TelegramBridge({ children }: { children: ReactNode }) {
     sdk.backButton.show();
     return sdk.backButton.onClick(() => {
       if (window.history.length > 1) routerRef.current.back();
-      else routerRef.current.push('/dashboard' as Route);
+      else routerRef.current.push('/dashboard');
     });
   }, [sdk, pathname]);
 

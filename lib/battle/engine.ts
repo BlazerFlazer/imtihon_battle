@@ -388,7 +388,7 @@ export async function startBattle(user: User, code: string): Promise<void> {
   if (battle.status === 'IN_PROGRESS') return;
   if (battle.status !== 'LOBBY') throw new ApiError(409, 'BATTLE_CLOSED');
   if (battle._count.players === 0) {
-    throw new ApiError(409, 'BAD_REQUEST', 'Boshlash uchun kamida bitta oʻyinchi kerak.');
+    throw new ApiError(409, 'NO_PLAYERS');
   }
   const pool = await db.question.findMany({
     where: eligibleQuestions(battle.subjectId, battle.topicId),

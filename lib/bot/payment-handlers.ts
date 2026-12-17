@@ -2,8 +2,10 @@ import 'server-only';
 import { GrammyError, type CallbackQueryContext, type Composer, type Context } from 'grammy';
 import { db } from '@/lib/db';
 import { approvePayment, rejectPayment, type ReviewOutcome } from '@/lib/payments/service';
+import type { Locale } from '@/lib/shared/constants';
 import { parsePaymentCallback } from '@/lib/shared/payments';
 import { isTelegramAdmin } from './admins';
+import { botLocale, botTranslator } from './i18n';
 import {
   adminPaymentCaption,
   paymentApprovedText,
@@ -37,25 +39,40 @@ async function editAlert(
   }
 }
 
-async function showOutcome(ctx: Ctx, result: Exclude<ReviewOutcome, { outcome: 'missing' }>) {
+/** The pressing admin's saved language, else a guess from Telegram. */
+async function reviewerLocale(ctx: Ctx) {
+  const saved = await db.user.findUnique({
+    where: { telegramId: BigInt(ctx.from.id) },
+    select: { language: true },
+  });
+  return botLocale(saved?.language, ctx.from.language_code);
+}
+
+async function showOutcome(
+  ctx: Ctx,
+  result: Exclude<ReviewOutcome, { outcome: 'missing' }>,
+  locale: Locale,
+) {
   const reviewer =
     result.outcome === 'done'
       ? ctx.from.username
         ? `@${ctx.from.username}`
         : ctx.from.first_name
       : undefined;
-  await editAlert(ctx, adminPaymentCaption(result.payment, result.user, reviewer));
+  await editAlert(ctx, adminPaymentCaption(result.payment, result.user, reviewer, locale));
 }
 
 async function handle(ctx: Ctx): Promise<void> {
+  const locale = await reviewerLocale(ctx);
+  const t = botTranslator(locale);
   const parsed = parsePaymentCallback(ctx.callbackQuery.data);
   if (!parsed) {
-    await ctx.answerCallbackQuery({ text: 'Nomaʼlum amal.' });
+    await ctx.answerCallbackQuery({ text: t('bot.payment.unknown') });
     return;
   }
   if (!(await isTelegramAdmin(ctx.from.id))) {
     await ctx.answerCallbackQuery({
-      text: 'Bu tugmalar faqat administratorlar uchun.',
+      text: t('bot.payment.adminOnly'),
       show_alert: true,
     });
     return;
@@ -69,22 +86,26 @@ async function handle(ctx: Ctx): Promise<void> {
       include: { user: true },
     });
     if (!payment) {
-      await ctx.answerCallbackQuery({ text: 'Soʻrov topilmadi.' });
+      await ctx.answerCallbackQuery({ text: t('admin.errors.requestMissing') });
       return;
     }
     const { user, ...rest } = payment;
     if (rest.status !== 'PENDING') {
-      await showOutcome(ctx, { outcome: 'already', payment: rest, user });
-      await ctx.answerCallbackQuery({ text: 'Bu soʻrov allaqachon koʻrib chiqilgan.' });
+      await showOutcome(ctx, { outcome: 'already', payment: rest, user }, locale);
+      await ctx.answerCallbackQuery({ text: t('admin.payments.already') });
       return;
     }
-    const caption = adminPaymentCaption(rest, user);
+    const caption = adminPaymentCaption(rest, user, undefined, locale);
     await editAlert(
       ctx,
       caption,
-      parsed.action === 'askReason' ? reasonKeyboard(paymentId) : reviewKeyboard(paymentId),
+      parsed.action === 'askReason'
+        ? reasonKeyboard(paymentId, locale)
+        : reviewKeyboard(paymentId, locale),
     );
-    await ctx.answerCallbackQuery(parsed.action === 'askReason' ? { text: 'Sababni tanlang' } : {});
+    await ctx.answerCallbackQuery(
+      parsed.action === 'askReason' ? { text: t('bot.payment.pickReason') } : {},
+    );
     return;
   }
 
@@ -93,20 +114,25 @@ async function handle(ctx: Ctx): Promise<void> {
       ? await approvePayment(paymentId, reviewer)
       : await rejectPayment(paymentId, reviewer, parsed.reason);
   if (result.outcome === 'missing') {
-    await ctx.answerCallbackQuery({ text: 'Soʻrov topilmadi.' });
+    await ctx.answerCallbackQuery({ text: t('admin.errors.requestMissing') });
     return;
   }
-  await showOutcome(ctx, result);
+  await showOutcome(ctx, result, locale);
   if (result.outcome === 'already') {
-    await ctx.answerCallbackQuery({ text: 'Bu soʻrov allaqachon koʻrib chiqilgan.' });
+    await ctx.answerCallbackQuery({ text: t('admin.payments.already') });
     return;
   }
   const approved = result.payment.status === 'APPROVED';
-  await ctx.answerCallbackQuery({ text: approved ? 'PRO yoqildi ✅' : 'Rad etildi' });
+  await ctx.answerCallbackQuery({
+    text: approved ? t('bot.payment.proOn') : t('admin.payments.rejectedDone'),
+  });
+  const userLocale = botLocale(result.user.language);
   await notifyUser(
     result.user,
-    approved ? paymentApprovedText(result.user) : paymentRejectedText(result.payment),
-    paymentLinkKeyboard(paymentId),
+    approved
+      ? paymentApprovedText(result.user, userLocale)
+      : paymentRejectedText(result.payment, userLocale),
+    paymentLinkKeyboard(paymentId, userLocale),
   );
 }
 
@@ -117,7 +143,10 @@ export function registerPaymentHandlers(bot: Composer<Context>): void {
     } catch (error) {
       console.error('[bot] payment callback failed', error);
       await ctx
-        .answerCallbackQuery({ text: 'Xatolik yuz berdi. Qayta urinib koʻring.', show_alert: true })
+        .answerCallbackQuery({
+          text: botTranslator(botLocale(null, ctx.from.language_code))('bot.payment.failed'),
+          show_alert: true,
+        })
         .catch(() => undefined);
     }
   });

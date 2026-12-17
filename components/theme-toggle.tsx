@@ -1,18 +1,20 @@
 'use client';
 
 import { Monitor, Moon, Sun } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
 import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
 
 const options = [
-  { value: 'light', label: 'Yorugʻ', icon: Sun },
-  { value: 'dark', label: 'Tungi', icon: Moon },
-  { value: 'system', label: 'Tizim', icon: Monitor },
+  { value: 'light', icon: Sun },
+  { value: 'dark', icon: Moon },
+  { value: 'system', icon: Monitor },
 ] as const;
 
 export function ThemeToggle({ className }: { className?: string }) {
   const { theme, setTheme } = useTheme();
+  const t = useTranslations('common.theme');
   // The chosen theme is only known on the client; avoid a hydration mismatch.
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -20,10 +22,11 @@ export function ThemeToggle({ className }: { className?: string }) {
   return (
     <div
       role="group"
-      aria-label="Rang mavzusi"
+      aria-label={t('group')}
       className={cn('inline-flex h-11 items-center gap-0.5 rounded-button bg-muted p-1', className)}
     >
-      {options.map(({ value, label, icon: Icon }) => {
+      {options.map(({ value, icon: Icon }) => {
+        const label = t(value);
         const active = mounted && theme === value;
         return (
           <button

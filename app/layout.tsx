@@ -1,8 +1,13 @@
 import type { Metadata, Viewport } from 'next';
 import { Caveat, Manrope, Unbounded } from 'next/font/google';
 import localFont from 'next/font/local';
+import { NextIntlClientProvider } from 'next-intl';
+import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { Providers } from '@/components/providers';
+import { pickMessages } from '@/lib/i18n/messages';
+import { ogLocale } from '@/lib/i18n/seo';
+import { siteUrl } from '@/lib/i18n/site-url';
 import { APP_NAME } from '@/lib/shared/constants';
 import './globals.css';
 
@@ -52,13 +57,20 @@ const fontVariables = [unbounded, manrope, caveat, manropeOkina, caveatOkina]
   .map((font) => font.variable)
   .join(' ');
 
-export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'),
-  title: { default: APP_NAME, template: `%s · ${APP_NAME}` },
-  description:
-    'DTM va IELTS imtihonlariga tayyorlaning: mavzular boʻyicha testlar va doʻstlar bilan jonli battlelar.',
-  applicationName: APP_NAME,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const t = await getTranslations('landing');
+  return {
+    metadataBase: new URL(siteUrl()),
+    title: { default: APP_NAME, template: `%s · ${APP_NAME}` },
+    description: t('metaDescription'),
+    applicationName: APP_NAME,
+    openGraph: { siteName: APP_NAME, type: 'website', ...ogLocale(locale) },
+    twitter: { card: 'summary_large_image' },
+    appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: 'default' },
+    formatDetection: { telephone: false },
+  };
+}
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -70,15 +82,22 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  // The locale comes from the address (set by the middleware); /ru and /en pages are Russian
+  // and English, everything else Uzbek.
+  const locale = await getLocale();
+  const messages = await getMessages();
   return (
-    <html lang="uz" className={fontVariables} suppressHydrationWarning>
+    <html lang={locale} className={fontVariables} suppressHydrationWarning>
       <body className="min-h-dvh">
         {/* Without JavaScript, scroll-reveal animations play straight away (see globals.css). */}
         <noscript>
           <style>{'[data-reveal] * { animation-play-state: running !important; }'}</style>
         </noscript>
-        <Providers>{children}</Providers>
+        {/* Only what shared client components need; pages add their own namespaces. */}
+        <NextIntlClientProvider messages={pickMessages(messages, ['common', 'errors'])}>
+          <Providers>{children}</Providers>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

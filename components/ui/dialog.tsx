@@ -1,6 +1,7 @@
 'use client';
 
 import { X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { Dialog as DialogPrimitive } from 'radix-ui';
 import type { ComponentProps, HTMLAttributes } from 'react';
 import { cn } from '@/lib/utils';
@@ -12,9 +13,10 @@ export const DialogClose = DialogPrimitive.Close;
 export function DialogContent({
   className,
   children,
-  closeLabel = 'Yopish',
+  closeLabel,
   ...props
 }: ComponentProps<typeof DialogPrimitive.Content> & { closeLabel?: string }) {
+  const t = useTranslations('common');
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay
@@ -40,7 +42,7 @@ export function DialogContent({
             'transition-colors hover:bg-muted hover:text-foreground',
             'focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-solid',
           )}
-          aria-label={closeLabel}
+          aria-label={closeLabel ?? t('close')}
         >
           <X className="size-5" />
         </DialogPrimitive.Close>

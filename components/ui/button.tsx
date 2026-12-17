@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Slot } from 'radix-ui';
 import { forwardRef, type ButtonHTMLAttributes, type MouseEvent, type ReactNode } from 'react';
@@ -113,7 +114,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     fullWidth,
     asChild = false,
     loading = false,
-    loadingLabel = 'Yuklanmoqda…',
+    loadingLabel,
     leftIcon,
     rightIcon,
     haptic = 'light',
@@ -128,6 +129,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   const haptics = useHaptics();
   const isDisabled = Boolean(disabled) || loading;
 
+  const t = useTranslations('common');
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
     if (isDisabled) return;
     if (haptic) haptics.impact(haptic);
@@ -172,7 +174,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       {loading ? (
         <span className="absolute inset-0 grid place-items-center">
           <Spinner />
-          <span className="sr-only">{loadingLabel}</span>
+          <span className="sr-only">{loadingLabel ?? t('loading')}</span>
         </span>
       ) : null}
     </button>

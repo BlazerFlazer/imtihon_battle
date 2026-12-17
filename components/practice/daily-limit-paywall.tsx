@@ -1,8 +1,9 @@
 'use client';
 
 import { Check, Crown, Hourglass } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import type { Route } from 'next';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { PRO_HREF } from '@/lib/routes';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -17,11 +18,7 @@ function formatCountdown(ms: number): string {
   return [h, m, s].map((part) => String(part).padStart(2, '0')).join(':');
 }
 
-const perks = [
-  'Cheksiz savollar — limit yoʻq',
-  'Har bir savolga bosqichma-bosqich yechim',
-  '“Xatolar ustida ishlash” — shaxsiy test',
-] as const;
+const perks = ['perkUnlimited', 'perkSolutions', 'perkMistakes'] as const;
 
 /** Shown instead of an error when the free daily questions are used up. */
 export function DailyLimitPaywall({
@@ -37,6 +34,7 @@ export function DailyLimitPaywall({
   className?: string;
 }) {
   const [now, setNow] = useState<number | null>(null);
+  const t = useTranslations('common.paywall');
   useEffect(() => {
     setNow(Date.now());
     const timer = setInterval(() => setNow(Date.now()), 1000);
@@ -53,9 +51,9 @@ export function DailyLimitPaywall({
         <Hourglass className="size-10" aria-hidden="true" />
       </span>
       <h2 id="paywall-title" className="text-2xl text-balance">
-        Bugungi {FREE_DAILY_QUESTION_LIMIT} ta bepul savol tugadi
+        {t('title', { count: FREE_DAILY_QUESTION_LIMIT })}
       </h2>
-      <p className="mt-2 text-base text-pretty text-ink-soft">Yangi savollar ochilishiga qoldi:</p>
+      <p className="mt-2 text-base text-pretty text-ink-soft">{t('resetsIn')}</p>
       <p className="mt-1 font-display text-3xl text-primary-ink tabular-nums" aria-live="off">
         {left === null ? '––:––:––' : formatCountdown(left)}
       </p>
@@ -63,28 +61,28 @@ export function DailyLimitPaywall({
       <div className="mt-6 w-full rounded-card border-2 border-edge bg-card p-5 text-left shadow-(--elev-sticker)">
         <p className="flex items-center gap-2 font-display">
           <Crown className="size-5 text-pro-to" aria-hidden="true" />
-          Kutmasdan davom eting
+          {t('keepGoing')}
         </p>
         <ul className="mt-3 flex flex-col gap-2">
           {perks.map((perk) => (
             <li key={perk} className="flex items-start gap-2 text-sm">
               <Check className="mt-0.5 size-4 shrink-0 text-success-ink" aria-hidden="true" />
-              {perk}
+              {t(perk)}
             </li>
           ))}
         </ul>
         <Button asChild variant="pro" size="lg" fullWidth className="mt-5">
-          <Link href={PRO_HREF}>PRO olish</Link>
+          <Link href={PRO_HREF}>{t('getPro')}</Link>
         </Button>
       </div>
 
       {onBack ? (
         <Button variant="ghost" className="mt-3" onClick={onBack}>
-          Mavzularga qaytish
+          {t('back')}
         </Button>
       ) : (
         <Button asChild variant="ghost" className="mt-3">
-          <Link href={backHref}>Mavzularga qaytish</Link>
+          <Link href={backHref}>{t('back')}</Link>
         </Button>
       )}
     </section>
