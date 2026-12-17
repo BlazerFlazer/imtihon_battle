@@ -1,24 +1,38 @@
 import { House } from 'lucide-react';
 import Link from 'next/link';
+import { Brand } from '@/components/brand';
+import { RunawaySheet } from '@/components/ink/illustrations';
 import { Button } from '@/components/ui/button';
-import { EmptyState } from '@/components/ui/empty-state';
 
 export default function NotFound() {
   return (
-    <main className="grid min-h-dvh place-items-center px-4">
-      <EmptyState
-        art="🧭"
-        title="Bunday sahifa yoʻq"
-        description="Havola eskirgan yoki manzilda xato bor. Bosh sahifadan davom eting."
-        action={
-          <Button asChild>
+    <main className="flex min-h-dvh flex-col bg-grid px-4 py-6">
+      <Link
+        href="/"
+        className="w-fit rounded-field focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ring focus-visible:outline-solid"
+      >
+        <Brand />
+      </Link>
+      <div className="mx-auto my-auto grid w-full max-w-3xl items-center gap-6 py-10 sm:grid-cols-[1fr_15rem] sm:gap-10">
+        <div className="order-2 sm:order-1">
+          <p className="font-hand text-[1.75rem] leading-tight text-error-ink">
+            Bu sahifa imtihondan qochib ketdi
+          </p>
+          <h1 className="mt-2 font-display text-[1.75rem] leading-tight sm:text-[2.25rem]">
+            Bunday sahifa yoʻq
+          </h1>
+          <p className="mt-3 max-w-prose text-base text-ink-soft">
+            Havola eskirgan yoki manzilda xato bor. Bosh sahifadan davom eting.
+          </p>
+          <Button asChild className="mt-6">
             <Link href="/">
               <House />
               Bosh sahifaga
             </Link>
           </Button>
-        }
-      />
+        </div>
+        <RunawaySheet className="order-1 mx-auto w-52 sm:order-2 sm:w-full" />
+      </div>
     </main>
   );
 }

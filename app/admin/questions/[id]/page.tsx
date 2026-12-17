@@ -44,12 +44,12 @@ export default async function AdminQuestionPage({
   }
   return (
     <>
-      <h1 className="text-2xl font-extrabold sm:text-3xl">
+      <h1 className="text-2xl sm:text-[1.75rem]">
         {initial ? 'Savolni tahrirlash' : 'Yangi savol'}
       </h1>
       {reports.length > 0 ? (
         <section className="mt-4 rounded-card border border-error/40 bg-error-soft p-4">
-          <h2 className="font-extrabold text-error-ink">Ochiq shikoyatlar</h2>
+          <h2 className="text-base text-error-ink">Ochiq shikoyatlar</h2>
           <ul className="mt-2 list-inside list-disc text-sm">
             {reports.map((report) => (
               <li key={report.id}>

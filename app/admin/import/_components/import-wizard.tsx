@@ -126,7 +126,7 @@ export function ImportWizard({ topicPaths }: { topicPaths: { path: string; label
       {checks ? (
         <section aria-labelledby="preview-title">
           <div className="flex flex-wrap items-center gap-3">
-            <h2 id="preview-title" className="text-lg font-extrabold">
+            <h2 id="preview-title" className="text-lg">
               {fileName}: {checks.length} ta qator
             </h2>
             <span className="text-sm font-bold text-success-ink">{valid} ta toʻgʻri</span>
@@ -143,7 +143,7 @@ export function ImportWizard({ topicPaths }: { topicPaths: { path: string; label
               {valid} ta savolni import qilish
             </Button>
           </div>
-          <ul className="mt-3 flex flex-col divide-y divide-border rounded-card border border-border bg-card">
+          <ul className="mt-3 flex flex-col divide-y divide-dashed divide-border rounded-card border-2 border-border-strong bg-card">
             {checks.map((check) => (
               <li key={check.line} className="flex gap-3 px-4 py-3 text-sm">
                 {check.ok ? (

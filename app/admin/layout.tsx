@@ -21,7 +21,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       <SiteHeader />
       <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-6 lg:flex-row lg:py-8">
         <aside className="lg:w-56 lg:shrink-0">
-          <p className="mb-3 hidden text-xs font-bold text-muted-foreground lg:block">
+          <p className="mb-3 hidden font-hand text-xl leading-none text-primary-ink lg:block">
             Boshqaruv paneli
           </p>
           <div className="lg:sticky lg:top-20">

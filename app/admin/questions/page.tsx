@@ -61,7 +61,7 @@ export default async function AdminQuestionsPage({
     <>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold sm:text-3xl">Savollar</h1>
+          <h1 className="text-2xl sm:text-[1.75rem]">Savollar</h1>
           <p className="mt-1 text-muted-foreground">{total} ta savol</p>
         </div>
         <Button leftIcon={<Plus />} asChild>
@@ -97,7 +97,7 @@ export default async function AdminQuestionsPage({
         </Button>
       </form>
 
-      <ul className="mt-4 flex flex-col divide-y divide-border rounded-card border border-border bg-card">
+      <ul className="mt-4 flex flex-col divide-y divide-dashed divide-border rounded-card border-2 border-border-strong bg-card">
         {questions.map((question) => (
           <li key={question.id}>
             <Link
@@ -121,7 +121,9 @@ export default async function AdminQuestionsPage({
           </li>
         ))}
         {questions.length === 0 ? (
-          <li className="p-6 text-center text-muted-foreground">Hech narsa topilmadi.</li>
+          <li className="p-6 text-center font-hand text-xl leading-snug text-primary-ink">
+            Hech narsa topilmadi.
+          </li>
         ) : null}
       </ul>
 

@@ -9,7 +9,7 @@ export default async function AdminImportPage() {
   const topics = await topicOptions();
   return (
     <>
-      <h1 className="text-2xl font-extrabold sm:text-3xl">Savollarni import qilish</h1>
+      <h1 className="text-2xl sm:text-[1.75rem]">Savollarni import qilish</h1>
       <p className="mt-1 max-w-prose text-muted-foreground">
         CSV yoki Excel (.xlsx) fayl yuklang. Avval har bir qator tekshiriladi, xatosiz boʻlsa bitta
         tugma bilan import qilinadi. Bir xil external_id qayta yuklansa, savol yangilanadi.

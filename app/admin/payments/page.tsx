@@ -39,7 +39,7 @@ export default async function AdminPaymentsPage() {
     return (
       <li
         key={payment.id}
-        className="flex flex-col gap-4 rounded-card border border-border bg-card p-4 sm:flex-row"
+        className="flex flex-col gap-4 rounded-card border-2 border-border-strong bg-card p-4 sm:flex-row"
       >
         {payment.receiptUrl ? (
           <a
@@ -86,13 +86,13 @@ export default async function AdminPaymentsPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-extrabold sm:text-3xl">Toʻlovlar</h1>
+      <h1 className="text-2xl sm:text-[1.75rem]">Toʻlovlar</h1>
       <p className="mt-1 text-muted-foreground">
         Qaror shu yerda yoki botdagi tugmalarda qabul qilinadi — qaysi biri birinchi boʻlsa.
       </p>
-      <h2 className="mt-6 text-lg font-extrabold">Tekshirish kerak ({pending.length})</h2>
+      <h2 className="mt-6 text-lg">Tekshirish kerak ({pending.length})</h2>
       {pending.length === 0 ? (
-        <p className="mt-2 rounded-card border border-dashed border-border p-6 text-center text-muted-foreground">
+        <p className="mt-2 rounded-card border-2 border-dashed border-border-strong/40 p-6 text-center font-hand text-xl leading-snug text-primary-ink">
           Yangi cheklar yoʻq.
         </p>
       ) : (
@@ -100,7 +100,7 @@ export default async function AdminPaymentsPage() {
           {pending.map((payment) => card(payment, true))}
         </ul>
       )}
-      <h2 className="mt-8 text-lg font-extrabold">Soʻnggi qarorlar</h2>
+      <h2 className="mt-8 text-lg">Soʻnggi qarorlar</h2>
       <ul className="mt-3 flex flex-col gap-3">{recent.map((payment) => card(payment, false))}</ul>
     </>
   );

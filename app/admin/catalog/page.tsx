@@ -46,7 +46,7 @@ export default async function AdminCatalogPage() {
   }));
   return (
     <>
-      <h1 className="text-2xl font-extrabold sm:text-3xl">Katalog</h1>
+      <h1 className="text-2xl sm:text-[1.75rem]">Katalog</h1>
       <p className="mt-1 text-muted-foreground">Imtihonlar, fanlar va mavzular</p>
       <CatalogEditor exams={rows} />
     </>

@@ -111,6 +111,7 @@ export default async function LeaderboardPage({
           <EmptyState
             art={<Users className="size-10" aria-hidden="true" />}
             title="Doʻstlar reytingi hali boʻsh"
+            note="jadval hali toza"
             description="Doʻstlaringizni taklif qiling yoki battledan keyin raqiblarni bir bosishda qoʻshing."
             action={
               <div className="flex flex-col gap-2 sm:flex-row">
@@ -127,6 +128,7 @@ export default async function LeaderboardPage({
           <EmptyState
             art={<CalendarClock className="size-10" aria-hidden="true" />}
             title="Bu hafta hali hech kim XP toʻplamadi"
+            note="birinchi boʻlish imkoniyati!"
             description="Birinchi boʻling: test yeching yoki battle oʻynang."
             action={
               <Button asChild>

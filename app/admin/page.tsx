@@ -9,6 +9,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type { Metadata } from 'next';
+import { ScoreSheet, type ScoreItem } from '@/components/paper/score-sheet';
 import { db } from '@/lib/db';
 import { formatNumber, tashkentDateKey } from '@/lib/shared/format';
 import { dateKeyToDate, shiftDateKey } from '@/lib/shared/progression';
@@ -20,16 +21,13 @@ export const dynamic = 'force-dynamic';
 const ONLINE_WINDOW_MS = 5 * 60_000;
 const CHART_DAYS = 30;
 
-function Stat({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: number }) {
-  return (
-    <div className="rounded-card border border-border bg-card p-4">
-      <p className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
-        <Icon className="size-4 text-primary" aria-hidden="true" />
-        {label}
-      </p>
-      <p className="mt-1 text-3xl font-extrabold tabular-nums">{formatNumber(value)}</p>
-    </div>
-  );
+/** One cell of the score box: an icon, a handwritten label and the number in pen. */
+function stat(Icon: LucideIcon, label: string, value: number): ScoreItem {
+  return {
+    icon: <Icon aria-hidden="true" />,
+    label,
+    value: formatNumber(value),
+  };
 }
 
 export default async function AdminDashboard() {
@@ -74,23 +72,24 @@ export default async function AdminDashboard() {
 
   return (
     <>
-      <h1 className="text-2xl font-extrabold sm:text-3xl">Dashboard</h1>
-      <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat icon={Users} label="Jami foydalanuvchilar" value={total} />
-        <Stat icon={CalendarCheck} label="Bugun faol" value={activeToday} />
-        <Stat icon={Activity} label="Hafta davomida faol" value={activeWeek} />
-        <Stat icon={CircleDot} label="Hozir onlayn" value={online} />
-        <Stat
-          icon={FileCheck2}
-          label="Yechilgan savollar"
-          value={practiceAnswers + battleAnswers}
-        />
-        <Stat icon={Swords} label="Oʻtkazilgan battlelar" value={battles} />
-        <Stat icon={Crown} label="PRO foydalanuvchilar" value={pro} />
-        <Stat icon={Users} label={`${CHART_DAYS} kunda roʻyxatdan oʻtgan`} value={lastMonth} />
-      </div>
-      <section className="mt-6 rounded-card border border-border bg-card p-5">
-        <h2 className="text-lg font-extrabold">Roʻyxatdan oʻtishlar</h2>
+      <h1 className="text-2xl sm:text-[1.75rem]">Dashboard</h1>
+      <ScoreSheet
+        className="mt-6 shadow-none"
+        label="Asosiy koʻrsatkichlar"
+        dense
+        items={[
+          stat(Users, 'Jami foydalanuvchilar', total),
+          stat(CalendarCheck, 'Bugun faol', activeToday),
+          stat(Activity, 'Hafta davomida faol', activeWeek),
+          stat(CircleDot, 'Hozir onlayn', online),
+          stat(FileCheck2, 'Yechilgan savollar', practiceAnswers + battleAnswers),
+          stat(Swords, 'Oʻtkazilgan battlelar', battles),
+          stat(Crown, 'PRO foydalanuvchilar', pro),
+          stat(Users, `${CHART_DAYS} kunda roʻyxatdan oʻtgan`, lastMonth),
+        ]}
+      />
+      <section className="mt-6 rounded-card border-2 border-border-strong bg-card p-5">
+        <h2 className="text-lg">Roʻyxatdan oʻtishlar</h2>
         <p className="text-sm text-muted-foreground">Oxirgi {CHART_DAYS} kun, Toshkent vaqti</p>
         <div className="mt-4">
           <RegistrationsChart rows={rows} />

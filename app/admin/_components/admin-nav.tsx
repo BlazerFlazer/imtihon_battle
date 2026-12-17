@@ -28,7 +28,10 @@ const items: { href: string; label: string; icon: LucideIcon; exact?: boolean }[
 export function AdminNav({ counts }: { counts: { payments: number; reports: number } }) {
   const pathname = usePathname();
   return (
-    <nav aria-label="Admin menyusi" className="-mx-4 overflow-x-auto px-4 lg:mx-0 lg:px-0">
+    <nav
+      aria-label="Admin menyusi"
+      className="-mx-4 scrollbar-none overflow-x-auto px-4 py-1 lg:mx-0 lg:overflow-visible lg:px-0"
+    >
       <ul className="flex gap-1 lg:flex-col">
         {items.map((item) => {
           const active = item.exact ? pathname === item.href : pathname.startsWith(item.href);
@@ -45,17 +48,18 @@ export function AdminNav({ counts }: { counts: { payments: number; reports: numb
                 href={item.href as Route}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'flex min-h-11 items-center gap-3 rounded-field px-3 text-sm font-bold whitespace-nowrap transition-colors',
-                  'focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-solid',
+                  // Same index tabs as the site's sidebar: the open section is a marker tab.
+                  'flex min-h-11 items-center gap-3 rounded-[4px] border-[1.5px] px-3 text-sm font-bold whitespace-nowrap transition-colors',
+                  'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
                   active
-                    ? 'bg-primary-soft text-primary-ink'
-                    : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                    ? 'border-edge bg-marker text-[#1c2340] shadow-[2px_2px_0_var(--edge)]'
+                    : 'border-transparent text-ink-soft hover:bg-paper-2 hover:text-foreground',
                 )}
               >
                 <Icon className="size-5 shrink-0" aria-hidden="true" />
                 {item.label}
                 {badge > 0 ? (
-                  <span className="ml-auto rounded-full bg-error px-2 text-xs leading-5 text-error-foreground tabular-nums">
+                  <span className="ml-auto rounded-[4px] border-[1.5px] border-edge bg-[#c22d33] px-1.5 text-xs leading-5 font-bold text-white tabular-nums">
                     {badge}
                   </span>
                 ) : null}

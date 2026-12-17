@@ -73,6 +73,7 @@ export default async function MistakesPage() {
             className="mt-8 rounded-card border border-border bg-card"
             art={<Target className="size-9 text-primary-ink" />}
             title="Hozircha zaif mavzular yoʻq"
+            note="xatosiz varaq — zoʻr!"
             description={`Mavzu zaif hisoblanishi uchun unda kamida ${WEAK_TOPIC_MIN_ANSWERS} ta javob boʻlishi kerak. Koʻproq test yeching — tizim xatolaringizni oʻzi topadi.`}
             action={
               <Button asChild>

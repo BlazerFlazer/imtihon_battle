@@ -168,9 +168,9 @@ export function CatalogEditor({ exams }: { exams: CatalogExamRow[] }) {
         </Button>
       </div>
       {exams.map((exam) => (
-        <section key={exam.id} className="rounded-card border border-border bg-card p-4">
+        <section key={exam.id} className="rounded-card border-2 border-border-strong bg-card p-4">
           <div className="flex items-center gap-2">
-            <h2 className="text-xl font-extrabold">{title(exam.title)}</h2>
+            <h2 className="text-xl">{title(exam.title)}</h2>
             <code className="text-sm text-muted-foreground">{exam.slug}</code>
             {!exam.isPublished ? (
               <EyeOff className="size-4 text-muted-foreground" aria-label="Yashirin" />
@@ -181,14 +181,14 @@ export function CatalogEditor({ exams }: { exams: CatalogExamRow[] }) {
             {exam.subjects.map((subject) => (
               <li key={subject.id} className="rounded-field border border-border p-3">
                 <div className="flex items-center gap-2">
-                  <h3 className="font-extrabold">{title(subject.title)}</h3>
+                  <h3 className="text-base">{title(subject.title)}</h3>
                   <code className="text-xs text-muted-foreground">{subject.slug}</code>
                   {!subject.isPublished ? (
                     <EyeOff className="size-4 text-muted-foreground" aria-label="Yashirin" />
                   ) : null}
                   {actions('subject', subject, exam.id)}
                 </div>
-                <ul className="mt-2 flex flex-col divide-y divide-border">
+                <ul className="mt-2 flex flex-col divide-y divide-dashed divide-border">
                   {subject.topics.map((topic) => (
                     <li key={topic.id} className="flex min-h-12 items-center gap-2 py-1 pl-3">
                       <span className="min-w-0 truncate">{title(topic.title)}</span>
@@ -236,7 +236,7 @@ export function CatalogEditor({ exams }: { exams: CatalogExamRow[] }) {
       <Dialog open={draft !== null} onOpenChange={(value) => (!value ? setDraft(null) : undefined)}>
         {draft ? (
           <DialogContent className="max-w-2xl">
-            <DialogTitle className="pr-10 text-xl font-extrabold">
+            <DialogTitle className="pr-10 text-xl">
               {draft.id ? 'Tahrirlash' : 'Yangi'} {kindNames[draft.kind]}
             </DialogTitle>
             <div className="mt-4 flex max-h-[65dvh] flex-col gap-4 overflow-y-auto pr-1">
@@ -299,9 +299,7 @@ export function CatalogEditor({ exams }: { exams: CatalogExamRow[] }) {
         onOpenChange={(value) => (!value ? setRemoving(null) : undefined)}
       >
         <DialogContent>
-          <DialogTitle className="pr-10 text-xl font-extrabold">
-            «{removing?.name}» oʻchirilsinmi?
-          </DialogTitle>
+          <DialogTitle className="pr-10 text-xl">«{removing?.name}» oʻchirilsinmi?</DialogTitle>
           <DialogDescription className="mt-2 text-muted-foreground">
             Ichidagi hamma narsa ham oʻchadi: fanlar, mavzular, savollar va ularning statistikasi.
             Buni qaytarib boʻlmaydi. Vaqtincha yashirish uchun «Chop etilgan»ni oʻchiring.

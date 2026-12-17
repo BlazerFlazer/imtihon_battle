@@ -5,12 +5,14 @@ interface EmptyStateProps {
   /** An emoji or a small illustration. */
   art: ReactNode;
   title: string;
+  /** A short handwritten line under the title, in the red pen of the examiner. */
+  note?: string;
   description?: string;
   action?: ReactNode;
   className?: string;
 }
 
-export function EmptyState({ art, title, description, action, className }: EmptyStateProps) {
+export function EmptyState({ art, title, note, description, action, className }: EmptyStateProps) {
   return (
     <div className={cn('flex flex-col items-center gap-3 px-6 py-10 text-center', className)}>
       {/* A rubber stamp: ink ring over halftone dots. */}
@@ -22,6 +24,9 @@ export function EmptyState({ art, title, description, action, className }: Empty
         <span className="relative">{art}</span>
       </div>
       <h3 className="text-lg text-balance">{title}</h3>
+      {note ? (
+        <p className="-mt-1 font-hand text-xl leading-tight text-primary-ink">{note}</p>
+      ) : null}
       {description ? (
         <p className="max-w-sm text-base text-pretty text-ink-soft">{description}</p>
       ) : null}

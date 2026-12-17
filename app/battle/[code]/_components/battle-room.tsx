@@ -50,8 +50,9 @@ export function BattleRoom({
   if (phase === 'cancelled') {
     content = (
       <EmptyState
-        art={<Ban className="size-10 text-muted-foreground" />}
+        art={<Ban className="size-10 text-ink-soft" aria-hidden="true" />}
         title="Battle bekor qilindi"
+        note="bu safar boʻlmadi"
         description="Host bu battleni yopdi. Yangisini yaratishingiz yoki boshqa kod bilan qoʻshilishingiz mumkin."
         action={
           <Button asChild>

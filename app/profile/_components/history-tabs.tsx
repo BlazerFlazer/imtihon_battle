@@ -78,6 +78,7 @@ function TestsList({ initial, locale }: { initial: HistoryPage<TestHistoryItem>;
       <EmptyState
         art={<BookOpen className="size-9 text-primary-ink" />}
         title="Hali yakunlangan test yoʻq"
+        note="daftar hali toza"
         description="Birinchi testni yeching, natijalar shu yerda saqlanadi."
         action={
           <Button asChild>
@@ -151,6 +152,7 @@ function BattlesList({
       <EmptyState
         art={<Swords className="size-9 text-primary-ink" />}
         title="Hali battlelarda qatnashmagansiz"
+        note="birinchi jang oldinda"
         description="Doʻstlaringiz bilan jonli bellashuvlar tez orada shu yerda koʻrinadi."
       />
     );

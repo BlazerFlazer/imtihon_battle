@@ -18,7 +18,7 @@ function ChartTooltip({
   const row = payload?.[0]?.payload;
   if (!active || !row) return null;
   return (
-    <div className="rounded-field border border-border bg-card px-3 py-2 text-sm shadow-(--elev-md)">
+    <div className="rounded-field border-2 border-edge bg-card px-3 py-2 text-sm shadow-(--elev-sticker)">
       <p className="font-bold">{row.day}</p>
       <p className="text-muted-foreground">
         <span className="font-bold text-foreground tabular-nums">{row.count}</span> ta yangi

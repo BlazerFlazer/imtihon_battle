@@ -29,10 +29,10 @@ export default async function AdminReportsPage() {
   });
   return (
     <>
-      <h1 className="text-2xl font-extrabold sm:text-3xl">Savollar boʻyicha shikoyatlar</h1>
+      <h1 className="text-2xl sm:text-[1.75rem]">Savollar boʻyicha shikoyatlar</h1>
       <p className="mt-1 text-muted-foreground">{reports.length} ta ochiq</p>
       {reports.length === 0 ? (
-        <p className="mt-6 rounded-card border border-dashed border-border p-6 text-center text-muted-foreground">
+        <p className="mt-6 rounded-card border-2 border-dashed border-border-strong/40 p-6 text-center font-hand text-xl leading-snug text-primary-ink">
           Ochiq shikoyatlar yoʻq.
         </p>
       ) : (
@@ -40,7 +40,7 @@ export default async function AdminReportsPage() {
           {reports.map((report) => (
             <li
               key={report.id}
-              className="flex flex-col gap-3 rounded-card border border-border bg-card p-4"
+              className="flex flex-col gap-3 rounded-card border-2 border-border-strong bg-card p-4"
             >
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <Badge variant="error">{reasonLabels[report.reason] ?? report.reason}</Badge>
