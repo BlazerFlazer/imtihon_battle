@@ -1,225 +1,222 @@
 @import 'tailwindcss';
 
-/* Dark mode is class-based (next-themes); the Mini App maps Telegram themeParams onto the same tokens. */
+/*
+ * Neo-Swiss Arena. A strict modular grid, huge narrow capitals, rules instead of cards, and the
+ * big numbers of a scoreboard (timer, score, question number) as the main visual element.
+ *
+ * Two kinds of screen, chosen by what the screen is for, never by a theme switch:
+ *   light (white): test, dashboard, profile, admin. The default (:root).
+ *   dark (forest): landing, battle. Wrap the screen or section in `.dark`; the same tokens then
+ *                  resolve to the dark values, and `dark:` utilities apply inside it.
+ *
+ * 60-30-10: background 60 %, content (text, rules, numbers) 30 %, accent 10 %. Lime is the accent
+ * for the one main action of a screen and for points; fuchsia appears only in battles, on error
+ * screens and in the one brand gradient (`bg-arena`). No shadows, no glow, no glass anywhere.
+ *
+ * Spacing: an 8px scale only: 8 16 24 32 48 64 96 128 (Tailwind 2 4 6 8 12 16 24 32).
+ * Radii: 0 for sections and tables, 4px for fields and buttons, 8px at most for separate objects.
+ */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ───────────────────────────── Tokens: light ─────────────────────────────
-   "An exam sheet that comes alive": paper, ink, a blue pen, the checker's red pen and a yellow
-   highlighter. Text colours meet WCAG AA on --paper; --ok and --check are for fills and marks,
-   their *-ink variants for text.
-   `.dark` repeats this block so the aliases below (var(--paper) and so on) resolve again inside a
-   nested `.dark` element, such as the always-dark projector screen; the dark block then wins. */
+/* ───────────────────────────── Tokens: light screens ───────────────────── */
 :root,
+.light,
 .dark {
-  --paper: #f6f1e7;
-  --paper-2: #efe7d8;
-  --ink: #1c2340;
-  --ink-soft: #5a6075;
-  --pen: #2747d6;
-  --check: #e5484d;
-  --marker: #ffe45c;
-  --ok: #1e9e6a;
-  --grid: rgb(39 71 214 / 0.1);
-  --grid-major: rgb(39 71 214 / 0.18);
-  /* Outline + hard shadow of "sticker" surfaces (buttons, stamps). */
-  --edge: var(--ink);
-  --grain-opacity: 0.2;
+  --white: #ffffff;
+  --forest: #04321e;
+  --lime: #cff367;
+  --fuchsia: #d72f92;
 
-  --background: var(--paper);
-  --foreground: var(--ink);
-  --card: var(--paper);
-  --card-foreground: var(--ink);
-  --muted: var(--paper-2);
+  --background: #ffffff;
+  --foreground: #0b1f15;
+  /* Secondary text: 7.4:1 on white. */
+  --ink-soft: #4a5a51;
+  /* A quiet surface inside a white screen (table header, hover row). Not a page background. */
+  --surface-2: #f1f4f2;
+  --border: rgb(11 31 21 / 0.12);
+  --border-strong: #0b1f15;
+  --input: rgb(11 31 21 / 0.36);
+  --ring: #0b1f15;
+
+  /* Lime fill, ink text. On white the fill alone is 1.2:1, so it carries a 2px ink outline. */
+  --primary: var(--lime);
+  --primary-hover: color-mix(in oklab, var(--lime), #000 8%);
+  --primary-foreground: #0b1f15;
+  --primary-border: #0b1f15;
+  --primary-soft: #f3fbdc;
+  --primary-soft-edge: #dcef9f;
+  /* Accent as text on white: lime is unreadable there, so text accents use deep green. */
+  --primary-ink: #1f7a3e;
+
+  /* Correct answer. */
+  --success: #1f7a3e;
+  --success-foreground: #ffffff;
+  --success-soft: #e4f2e8;
+  --success-ink: #1f7a3e;
+
+  /* Wrong answer, destructive actions. */
+  --error: var(--fuchsia);
+  --error-strong: #b51f78;
+  --error-foreground: #ffffff;
+  --error-soft: #fbe5f1;
+  --error-ink: #a8186c;
+
+  /* Attention, not alarm: a lime wash with dark olive text. */
+  --warning: var(--lime);
+  --warning-foreground: #0b1f15;
+  --warning-soft: #f3fbdc;
+  --warning-ink: #3c5400;
+
+  /* Sequential ramp for heat maps and bars: empty → busiest. */
+  --chart-1: #1f7a3e;
+  --heat-0: #eef2ef;
+  --heat-1: #dcef9f;
+  --heat-2: #9fcf6a;
+  --heat-3: #3f8f4c;
+  --heat-4: #04321e;
+
+  /* Former names, kept so markup not yet redrawn renders in the new palette. Removed as each
+     screen is rebuilt; new code uses the names above. */
+  --paper: var(--background);
+  --paper-2: var(--surface-2);
+  --ink: var(--foreground);
+  --pen: var(--primary-ink);
+  --check: var(--error);
+  --marker: var(--lime);
+  --ok: var(--success);
+  --edge: var(--border-strong);
+  --grid: transparent;
+  --grid-major: var(--border);
+  --card: var(--background);
+  --card-foreground: var(--foreground);
+  --muted: var(--surface-2);
   --muted-foreground: var(--ink-soft);
-  /* Charts: the pen colour, and a paper → pen sequential ramp (empty → busiest). */
-  --chart-1: var(--pen);
-  --heat-0: #e8dfcd;
-  --heat-1: #c9d2f2;
-  --heat-2: #93a6ec;
-  --heat-3: #5a75e0;
-  --heat-4: #2747d6;
-  /* Hairlines are faded ink; strong outlines are ink itself. */
-  --border: rgb(28 35 64 / 0.16);
-  --border-strong: var(--ink);
-  --input: var(--ink-soft);
-  --ring: var(--pen);
-
-  --primary: var(--pen);
-  --primary-2: #3d5ce8;
-  --primary-edge: var(--edge);
-  --primary-foreground: var(--paper);
-  --primary-soft: #e3e8fb;
-  --primary-soft-edge: #c5cff5;
-  --primary-ink: var(--pen);
-
-  --success: var(--ok);
-  --success-edge: var(--edge);
-  --success-foreground: var(--ink);
-  --success-soft: #ddefe3;
-  --success-ink: #12704a;
-
-  --error: var(--check);
-  /* Filled destructive surfaces use a deeper red so paper-coloured text keeps AA contrast. */
-  --error-strong: #c42f35;
-  --error-edge: var(--edge);
-  --error-foreground: var(--paper);
-  --error-soft: #f8dedb;
-  --error-ink: #b4232a;
-
-  --warning: var(--marker);
-  --warning-edge: var(--edge);
-  --warning-foreground: var(--ink);
-  --warning-soft: #fff4b8;
-  --warning-ink: #6e5200;
-
-  /* PRO: an iridescent foil. --pro-to doubles as a readable accent for icons and text. */
-  --pro-from: #ffc4dc;
-  --pro-to: #2747d6;
-  --pro-edge: var(--edge);
-  --pro-foreground: var(--ink);
-  --iridescent: linear-gradient(
-    115deg,
-    #ffc4dc 0%,
-    #c7ecff 26%,
-    #fff1a8 50%,
-    #c6f4dc 72%,
-    #d3dcff 100%
-  );
-
-  /* Elevation: paper resting on paper (soft, low) and stickers (hard, no blur). No glow. */
-  --elev-sm: 0 1px 0 rgb(28 35 64 / 0.08), 0 2px 6px -2px rgb(28 35 64 / 0.14);
-  --elev-md: 0 2px 0 rgb(28 35 64 / 0.08), 0 12px 18px -12px rgb(28 35 64 / 0.38);
-  --elev-lg: 0 3px 0 rgb(28 35 64 / 0.1), 0 24px 32px -20px rgb(28 35 64 / 0.45);
-  --elev-primary: 0 4px 0 var(--edge);
-  --elev-primary-hover: 0 6px 0 var(--edge);
-  --elev-pro: 0 4px 0 var(--edge);
-  --elev-pro-hover: 0 6px 0 var(--edge);
-  --elev-sticker: 3px 3px 0 var(--edge);
-  --elev-flat: 0 0 0 0 transparent;
+  --primary-2: var(--primary-hover);
+  --primary-edge: var(--primary-border);
+  --success-edge: var(--border-strong);
+  --error-edge: var(--border-strong);
+  --warning-edge: var(--border-strong);
+  --pro-from: var(--lime);
+  --pro-to: var(--primary-ink);
+  --pro-edge: var(--border-strong);
+  --pro-foreground: #0b1f15;
+  --iridescent: linear-gradient(var(--lime), var(--lime));
 }
 
-/* ───────────────────────────── Tokens: dark ("night desk") ──────────────── */
+/* ───────────────────────────── Tokens: dark screens ────────────────────── */
 .dark {
-  --paper: #141a2e;
-  --paper-2: #1b2340;
-  --ink: #ede8dc;
-  --ink-soft: #a3a9bf;
-  --check: #ff7a7e;
-  --ok: #3fcb8e;
-  --grid: rgb(143 162 255 / 0.09);
-  --grid-major: rgb(143 162 255 / 0.16);
-  --edge: #070a14;
-  --grain-opacity: 0.14;
+  --background: var(--forest);
+  --foreground: #ffffff;
+  /* Secondary text: 8.6:1 on forest. */
+  --ink-soft: #b9c8bf;
+  --surface-2: #0a4029;
+  --border: rgb(255 255 255 / 0.16);
+  --border-strong: #ffffff;
+  --input: rgb(255 255 255 / 0.4);
+  --ring: var(--lime);
 
-  --chart-1: #8fa2ff;
-  --heat-0: #1f2846;
-  --heat-1: #283b80;
-  --heat-2: #3a55c4;
-  --heat-3: #6f86ff;
-  --heat-4: #b3c0ff;
-  --border: rgb(237 232 220 / 0.14);
-  --border-strong: rgb(237 232 220 / 0.6);
-  --ring: #8fa2ff;
+  --primary-border: var(--lime);
+  --primary-soft: rgb(207 243 103 / 0.14);
+  --primary-soft-edge: rgb(207 243 103 / 0.3);
+  --primary-ink: var(--lime);
 
-  --primary-foreground: #ede8dc;
-  --primary-soft: #1f2b5c;
-  --primary-soft-edge: #16204a;
-  --primary-ink: #8fa2ff;
+  --success: var(--lime);
+  --success-foreground: #0b1f15;
+  --success-soft: rgb(207 243 103 / 0.14);
+  --success-ink: var(--lime);
 
-  --success: #1e9e6a;
-  --success-foreground: #0b1022;
-  --success-soft: #12352a;
-  --success-ink: #3fcb8e;
+  /* Fuchsia text on forest is 2.9:1; text uses a lighter pink (6.4:1). */
+  --error-soft: rgb(215 47 146 / 0.2);
+  --error-ink: #ff8ccb;
 
-  --error: #e5484d;
-  --error-foreground: #ede8dc;
-  --error-soft: #3a1a22;
-  --error-ink: #ff7a7e;
+  --warning-soft: rgb(207 243 103 / 0.14);
+  --warning-ink: var(--lime);
 
-  --warning-foreground: #1c2340;
-  --warning-soft: #3a3418;
-  --warning-ink: #ffe45c;
-
-  --pro-to: #8fa2ff;
-  --pro-foreground: #1c2340;
-
-  --elev-sm: 0 1px 0 rgb(0 0 0 / 0.25);
-  --elev-md: 0 2px 0 rgb(0 0 0 / 0.3), 0 12px 18px -12px rgb(0 0 0 / 0.6);
-  --elev-lg: 0 3px 0 rgb(0 0 0 / 0.3), 0 24px 32px -20px rgb(0 0 0 / 0.7);
+  --chart-1: var(--lime);
+  --heat-0: #0a4029;
+  --heat-1: #1d5a36;
+  --heat-2: #4e8a3d;
+  --heat-3: #96c254;
+  --heat-4: var(--lime);
 
   color-scheme: dark;
 }
 
 /* ───────────────────────────── Tailwind theme ──────────────────────────── */
 @theme inline {
-  /* The okina patches (unicode-range U+02BB only) go first: they supply ʻ, the real font the rest.
-     Unbounded has its own ʻ. */
+  /* The okina patch (unicode-range U+02BB only) goes first: it supplies ʻ, Golos the rest. */
   --font-sans:
-    var(--font-manrope-okina), var(--font-manrope), ui-sans-serif, system-ui, -apple-system,
-    'Segoe UI', Roboto, sans-serif;
-  --font-display: var(--font-unbounded), ui-sans-serif, sans-serif;
-  --font-hand: var(--font-caveat-okina), var(--font-caveat), 'Segoe Print', cursive;
+    var(--font-golos-okina), var(--font-golos), ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+    Roboto, sans-serif;
+  --font-display: var(--font-fira-xc), 'Arial Narrow', var(--font-golos), ui-sans-serif, sans-serif;
+  --font-mono:
+    var(--font-jetbrains), ui-monospace, 'Cascadia Mono', Consolas, var(--font-golos), monospace;
 
-  --color-paper: var(--paper);
-  --color-paper-2: var(--paper-2);
-  --color-ink: var(--ink);
-  --color-ink-soft: var(--ink-soft);
-  --color-pen: var(--pen);
-  --color-check: var(--check);
-  --color-marker: var(--marker);
-  --color-ok: var(--ok);
-  --color-edge: var(--edge);
+  --color-white: var(--white);
+  --color-forest: var(--forest);
+  --color-lime: var(--lime);
+  --color-fuchsia: var(--fuchsia);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
+  --color-ink-soft: var(--ink-soft);
+  --color-surface-2: var(--surface-2);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
   --color-input: var(--input);
   --color-ring: var(--ring);
 
   --color-primary: var(--primary);
-  --color-primary-2: var(--primary-2);
-  --color-primary-edge: var(--primary-edge);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-border: var(--primary-border);
   --color-primary-soft: var(--primary-soft);
   --color-primary-soft-edge: var(--primary-soft-edge);
   --color-primary-ink: var(--primary-ink);
 
   --color-success: var(--success);
-  --color-success-edge: var(--success-edge);
   --color-success-foreground: var(--success-foreground);
   --color-success-soft: var(--success-soft);
   --color-success-ink: var(--success-ink);
 
   --color-error: var(--error);
   --color-error-strong: var(--error-strong);
-  --color-error-edge: var(--error-edge);
   --color-error-foreground: var(--error-foreground);
   --color-error-soft: var(--error-soft);
   --color-error-ink: var(--error-ink);
 
   --color-warning: var(--warning);
-  --color-warning-edge: var(--warning-edge);
   --color-warning-foreground: var(--warning-foreground);
   --color-warning-soft: var(--warning-soft);
   --color-warning-ink: var(--warning-ink);
 
+  /* Former names (see the note in the light tokens). */
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-pen: var(--pen);
+  --color-check: var(--check);
+  --color-marker: var(--marker);
+  --color-ok: var(--ok);
+  --color-edge: var(--edge);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary-2: var(--primary-2);
+  --color-primary-edge: var(--primary-edge);
+  --color-success-edge: var(--success-edge);
+  --color-error-edge: var(--error-edge);
+  --color-warning-edge: var(--warning-edge);
   --color-pro-from: var(--pro-from);
   --color-pro-to: var(--pro-to);
   --color-pro-edge: var(--pro-edge);
   --color-pro-foreground: var(--pro-foreground);
-
-  --shadow-sm: var(--elev-sm);
-  --shadow-md: var(--elev-md);
-  --shadow-lg: var(--elev-lg);
 }
 
 @theme {
-  /* Type scale: 12 / 14 / 16 / 20 / 24 / 32 / 48 — nothing else. */
+  /* Type: 12 / 14 / 16 / 20 / 24 / 32 / 48 for the interface; 64 for app headings; 96 / 128 / 160
+     for the landing. The display sizes are for the narrow capitals (`title`), so they sit tight. */
   --text-*: initial;
   --text-xs: 0.75rem;
   --text-xs--line-height: 1rem;
@@ -229,46 +226,54 @@
   --text-base--line-height: 1.5rem;
   --text-lg: 1.25rem;
   --text-lg--line-height: 1.75rem;
-  --text-lg--letter-spacing: -0.01em;
   --text-xl: 1.5rem;
   --text-xl--line-height: 2rem;
-  --text-xl--letter-spacing: -0.015em;
   --text-2xl: 2rem;
-  --text-2xl--line-height: 2.5rem;
-  --text-2xl--letter-spacing: -0.025em;
+  --text-2xl--line-height: 2.25rem;
   --text-3xl: 3rem;
-  --text-3xl--line-height: 3.25rem;
-  --text-3xl--letter-spacing: -0.035em;
+  --text-3xl--line-height: 3rem;
+  --text-4xl: 4rem;
+  --text-4xl--line-height: 3.75rem;
+  --text-5xl: 6rem;
+  --text-5xl--line-height: 5.5rem;
+  --text-6xl: 8rem;
+  --text-6xl--line-height: 7.25rem;
+  --text-7xl: 10rem;
+  --text-7xl--line-height: 9rem;
 
-  /* Radii: paper is barely rounded — fields 6, buttons 10, cards 8. */
-  --radius-field: 6px;
-  --radius-button: 10px;
+  /* Radii: nothing soft. Every Tailwind step is capped at 8px. */
+  --radius-*: initial;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --radius-xl: 8px;
+  --radius-2xl: 8px;
+  --radius-3xl: 8px;
+  --radius-4xl: 8px;
+  --radius-field: 4px;
+  --radius-button: 4px;
   --radius-card: 8px;
 
-  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  /* No shadows: `shadow-*` utilities produce nothing. */
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
 
-  --animate-shine: shine 4.5s ease-in-out infinite;
-  --animate-shimmer: shimmer 1.8s ease-in-out infinite;
-  --animate-overlay-in: overlay-in 180ms ease-out;
-  --animate-overlay-out: overlay-out 150ms ease-in;
-  --animate-dialog-in: dialog-in 200ms var(--ease-out-soft);
-  --animate-dialog-out: dialog-out 150ms ease-in;
-  --animate-pop-in: pop-in 160ms var(--ease-out-soft);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+  --animate-overlay-in: overlay-in 160ms ease-out;
+  --animate-overlay-out: overlay-out 120ms ease-in;
+  --animate-dialog-in: dialog-in 180ms var(--ease-out-soft);
+  --animate-dialog-out: dialog-out 120ms ease-in;
+  --animate-pop-in: pop-in 140ms var(--ease-out-soft);
   --animate-draw: draw 420ms var(--ease-out-soft) both;
   --animate-wipe: wipe 360ms var(--ease-out-soft) both;
   --animate-shake: shake 360ms ease-in-out;
-  --animate-thermal: thermal-drift 14s ease-in-out infinite alternate;
-  --animate-place: place 420ms var(--ease-out-soft) both;
+  --animate-place: place 240ms var(--ease-out-soft) both;
 
-  @keyframes shine {
-    0%,
-    70% {
-      transform: translateX(-120%) skewX(-20deg);
-    }
-    100% {
-      transform: translateX(340%) skewX(-20deg);
-    }
-  }
   @keyframes shimmer {
     from {
       background-position: 200% 0;
@@ -290,22 +295,22 @@
   @keyframes dialog-in {
     from {
       opacity: 0;
-      transform: translateY(8px) scale(0.96);
+      transform: scale(0.96);
     }
   }
   @keyframes dialog-out {
     to {
       opacity: 0;
-      transform: translateY(4px) scale(0.97);
+      transform: scale(0.98);
     }
   }
   @keyframes pop-in {
     from {
       opacity: 0;
-      transform: scale(0.96);
+      transform: scale(0.97);
     }
   }
-  /* Handwritten strokes: set stroke-dasharray to the path length (pathLength="1" → 1). */
+  /* Strokes: set stroke-dasharray to the path length (pathLength="1" → 1). */
   @keyframes draw {
     from {
       stroke-dashoffset: 1;
@@ -322,443 +327,126 @@
       clip-path: inset(0 0 0 0);
     }
   }
+  /* Wrong answer: a shake that dies out. */
   @keyframes shake {
     0%,
     100% {
       transform: translateX(0);
     }
-    20%,
-    60% {
+    15% {
+      transform: translateX(-8px);
+    }
+    35% {
+      transform: translateX(6px);
+    }
+    55% {
       transform: translateX(-4px);
     }
-    40%,
-    80% {
-      transform: translateX(4px);
+    75% {
+      transform: translateX(2px);
     }
   }
-  @keyframes thermal-drift {
-    0% {
-      background-position:
-        0% 0%,
-        100% 0%,
-        50% 100%,
-        0 0;
-    }
-    100% {
-      background-position:
-        30% 40%,
-        70% 30%,
-        40% 60%,
-        0 0;
-    }
-  }
-  /* "Put on the desk": a small turn and drop. */
   @keyframes place {
     from {
       opacity: 0;
-      transform: translateY(-10px) rotate(-2.5deg) scale(1.02);
+      transform: translateY(4px);
     }
   }
 }
 
-/* ───────────────────────────── Utilities ─────────────────────────────────
-   Texture rules (each effect has one job, nothing else is added):
-   paper → page background · grid → hero and maths · grain → buttons, badges, accent blocks ·
-   iridescent → hero / PRO · thermal → battles · halftone → wins, podium, badges ·
-   fluted → PRO card · contour → footer. */
-:root {
-  /* Fine fibres for paper, and coarser grain for fills; both tiny inline SVGs. */
-  --noise-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.11 0 0 0 0 0.137 0 0 0 0 0.25 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --noise-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  /* Grain with transparency baked in, for blending into fills. */
-  --noise-grain-soft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 0.45 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  --hand-underline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='8' viewBox='0 0 200 8' preserveAspectRatio='none'%3E%3Cpath d='M2 5.5C40 2.5 70 6.5 105 4S170 2 198 4.5' fill='none' stroke='%232747d6' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
-  --hand-strike: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='10' viewBox='0 0 200 10' preserveAspectRatio='none'%3E%3Cpath d='M2 7C50 4.5 95 8 140 5S185 4.5 198 3' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E");
-  --contour-lines: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='360' viewBox='0 0 640 360' fill='none' stroke='%231c2340' stroke-opacity='0.12' stroke-width='1.2'%3E%3Cpath d='M-20 300C80 250 140 310 230 270S380 180 470 220 600 300 660 250'/%3E%3Cpath d='M-20 260C70 215 150 270 235 232S370 150 465 185 610 255 660 210'/%3E%3Cpath d='M-20 220C60 180 160 230 240 195S365 120 460 150 615 210 660 170'/%3E%3Cpath d='M-20 180C55 145 165 190 245 158S360 92 455 115 620 165 660 130'/%3E%3Cpath d='M-20 140C50 110 170 150 250 121S355 64 450 80 625 120 660 90'/%3E%3Cpath d='M-20 100C45 75 175 110 255 84S350 36 445 45 630 75 660 50'/%3E%3Cpath d='M360 330c30-34 92-38 120-6s-8 58-58 54-88-16-62-48Z'/%3E%3Cpath d='M380 330c20-20 64-22 82-4s-6 36-40 34-58-12-42-30Z'/%3E%3Cpath d='M90 60c34-22 90-14 98 14s-42 40-80 30-48-28-18-44Z'/%3E%3C/svg%3E");
-}
-.dark {
-  --noise-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.91 0 0 0 0 0.86 0 0 0 0.035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --contour-lines: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='360' viewBox='0 0 640 360' fill='none' stroke='%23ede8dc' stroke-opacity='0.08' stroke-width='1.2'%3E%3Cpath d='M-20 300C80 250 140 310 230 270S380 180 470 220 600 300 660 250'/%3E%3Cpath d='M-20 260C70 215 150 270 235 232S370 150 465 185 610 255 660 210'/%3E%3Cpath d='M-20 220C60 180 160 230 240 195S365 120 460 150 615 210 660 170'/%3E%3Cpath d='M-20 180C55 145 165 190 245 158S360 92 455 115 620 165 660 130'/%3E%3Cpath d='M-20 140C50 110 170 150 250 121S355 64 450 80 625 120 660 90'/%3E%3Cpath d='M-20 100C45 75 175 110 255 84S350 36 445 45 630 75 660 50'/%3E%3Cpath d='M360 330c30-34 92-38 120-6s-8 58-58 54-88-16-62-48Z'/%3E%3Cpath d='M380 330c20-20 64-22 82-4s-6 36-40 34-58-12-42-30Z'/%3E%3Cpath d='M90 60c34-22 90-14 98 14s-42 40-80 30-48-28-18-44Z'/%3E%3C/svg%3E");
+/* ───────────────────────────── Utilities ───────────────────────────────── */
+
+/* Narrow capitals for headings and big numbers. Sizes come from text-*. */
+@utility title {
+  font-family: var(--font-display);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+  line-height: 0.92;
+  text-wrap: balance;
 }
 
-/* Paper fibres on any surface (the body has them already). */
-@utility texture-paper {
-  background-color: var(--paper);
-  background-image: var(--noise-paper);
+/* Data set in mono: timers, scores, room codes. Never decoration. */
+@utility data {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
 }
 
-/* Exercise-book / blueprint grid: a major line every 5 cells. */
-@utility bg-grid {
+/* The one gradient of the product: forest → fuchsia → lime with visible grain, like a poster.
+   Only for the live battle, the victory screen and OG images. Hard edges, never a glow. */
+@utility bg-arena {
+  background-color: var(--forest);
   background-image:
-    linear-gradient(var(--grid-major) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
-    linear-gradient(var(--grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.26 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #04321e 0%, #04321e 18%, #d72f92 62%, #cff367 100%);
   background-size:
-    120px 120px,
-    120px 120px,
-    24px 24px,
-    24px 24px;
-  background-position: -1px -1px;
+    180px 180px,
+    100% 100%;
+  background-blend-mode: overlay, normal;
 }
 
-/* Grain over any fill (gradients are never smooth). The host gets its own stacking context. */
-@utility grain {
-  position: relative;
-  isolation: isolate;
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    border-radius: inherit;
-    background-image: var(--noise-grain);
-    mix-blend-mode: overlay;
-    opacity: var(--grain-opacity);
-    pointer-events: none;
+/* A full-width rule between sections, rows and list items. */
+@utility rule {
+  border-top: 1px solid var(--border);
+}
+
+/* The 12-column grid. Content is aligned left; spans are set on the children. */
+@utility grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 1rem;
+  @media (width >= 48rem) {
+    column-gap: 1.5rem;
   }
 }
 
-/* A filled surface with grain mixed into the fill itself (no pseudo-element needed).
-   Set the fill as a background image: [--fill:linear-gradient(...)]. */
-@utility fill-grain {
-  background-image:
-    var(--noise-grain-soft), var(--fill, linear-gradient(var(--paper), var(--paper)));
-  background-blend-mode: overlay, normal;
-  background-size:
-    160px 160px,
-    100% 100%;
-}
-
-/* Handwritten underline stroke (ghost buttons, links); animate background-size to draw it. */
-@utility bg-hand-underline {
-  background-image: var(--hand-underline);
-}
-
-/* Notebook page: ruled lines and a red margin rule (exam sheet backs, FAQ). */
-@utility bg-ruled {
-  background-image:
-    linear-gradient(
-      90deg,
-      transparent 2.75rem,
-      color-mix(in oklab, var(--check) 55%, transparent) 2.75rem,
-      color-mix(in oklab, var(--check) 55%, transparent) calc(2.75rem + 1.5px),
-      transparent calc(2.75rem + 1.5px)
-    ),
-    linear-gradient(transparent calc(2rem - 1px), var(--grid-major) calc(2rem - 1px));
-  background-size:
-    100% 100%,
-    100% 2rem;
-  /* Rows are 2rem tall and start 1rem down (py-4), so the rules sit under each line of text. */
-  background-position:
-    0 0,
-    0 1rem;
-}
-
-/* Only the red margin rule of a notebook page. */
-@utility bg-margin {
-  background-image: linear-gradient(
-    90deg,
-    transparent 2.75rem,
-    color-mix(in oklab, var(--check) 55%, transparent) 2.75rem,
-    color-mix(in oklab, var(--check) 55%, transparent) calc(2.75rem + 1.5px),
-    transparent calc(2.75rem + 1.5px)
-  );
-}
-
-/* Ruled lines under a block of text set with leading-8: every line of text sits on a rule. */
-@utility bg-lines {
-  background-image: linear-gradient(
-    transparent calc(2rem - 1px),
-    var(--grid-major) calc(2rem - 1px)
-  );
-  background-size: 100% 2rem;
-  background-attachment: local;
-}
-
-/* Comic halftone dots fading out towards one corner. */
-@utility bg-halftone {
-  background-image: radial-gradient(circle at center, currentColor 1.4px, transparent 1.8px);
-  background-size: 9px 9px;
-  mask-image: linear-gradient(135deg, #000 10%, transparent 75%);
-}
-
-/* Fluted (reeded) glass for the PRO card. */
-@utility bg-fluted {
-  background-color: rgb(255 255 255 / 0.18);
-  background-image: repeating-linear-gradient(
-    90deg,
-    rgb(255 255 255 / 0.42) 0 2px,
-    rgb(255 255 255 / 0.06) 2px 9px,
-    rgb(28 35 64 / 0.07) 9px 12px
-  );
-  backdrop-filter: blur(10px) saturate(1.2);
-}
-
-/* Topographic lines (footer). */
-@utility bg-contour {
-  background-image: var(--contour-lines);
-  background-size: 640px 360px;
-}
-
-/* Thermal map (CSS fallback for the battle shader, and the Mini App version). */
-@utility bg-thermal {
-  background-color: #fff3c4;
-  background-image:
-    radial-gradient(40% 55% at 20% 30%, rgb(229 72 77 / 0.55), transparent 70%),
-    radial-gradient(45% 50% at 80% 25%, rgb(255 150 60 / 0.55), transparent 70%),
-    radial-gradient(55% 60% at 50% 90%, rgb(255 228 92 / 0.85), transparent 70%), var(--noise-grain);
-  background-size:
-    160% 160%,
-    160% 160%,
-    160% 160%,
-    160px 160px;
-}
-
-/* At night the map glows on the navy desk instead of sitting on light paper. */
-.dark .bg-thermal {
-  background-color: #1d1a30;
-  background-image:
-    radial-gradient(40% 55% at 20% 30%, rgb(229 72 77 / 0.45), transparent 70%),
-    radial-gradient(45% 50% at 80% 25%, rgb(255 150 60 / 0.38), transparent 70%),
-    radial-gradient(55% 60% at 50% 90%, rgb(255 228 92 / 0.28), transparent 70%), var(--noise-grain);
-  background-blend-mode: normal, normal, normal, soft-light;
-}
-
-/* Iridescent foil (PRO), always with grain. */
-@utility bg-iridescent {
-  background-image: var(--iridescent);
-}
-
-/* Text link in pen ink; a hand-drawn underline is drawn in on hover. */
+/* Text link: an underline that gets thicker on hover. */
 @utility link-ink {
-  font-weight: 700;
-  color: var(--primary-ink);
-  background-image: var(--hand-underline);
-  background-repeat: no-repeat;
-  background-size: 0% 6px;
-  background-position: 0 100%;
-  padding-bottom: 3px;
-  transition: background-size 200ms var(--ease-out-soft, ease-out);
+  font-weight: 600;
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-thickness 120ms ease-out;
   &:hover {
-    background-size: 100% 6px;
+    text-decoration-thickness: 3px;
   }
   &:focus-visible {
-    outline: 3px solid var(--ring);
+    outline: 2px solid var(--ring);
     outline-offset: 2px;
     border-radius: 2px;
   }
 }
 
-/* A square-dot grid (profile and stats pages). */
-@utility bg-dots {
-  background-image: radial-gradient(var(--grid-major) 1.2px, transparent 1.4px);
-  background-size: 18px 18px;
-  background-position: 9px 9px;
+/* A flat fill set as [--fill:...]. Kept for markup not yet redrawn; no texture any more. */
+@utility fill-grain {
+  background-image: var(--fill, none);
 }
 
-/* Yellow highlighter behind a word. */
-@utility mark-marker {
-  background-image: linear-gradient(
-    100deg,
-    transparent 0.2em,
-    var(--marker) 0.35em,
-    var(--marker) calc(100% - 0.35em),
-    transparent calc(100% - 0.2em)
-  );
-  background-size: 100% 62%;
-  background-position: 0 78%;
-  background-repeat: no-repeat;
-  padding-inline: 0.18em;
-  margin-inline: -0.18em;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-  color: var(--ink);
-}
-.dark .mark-marker {
-  color: #1c2340;
-}
-
-/* Handwritten margin notes. */
+/* Former decoration, now neutral until each screen is redrawn: no hand lettering, no marker. */
 @utility font-hand {
-  font-family: var(--font-hand);
+  font-family: var(--font-sans);
   font-weight: 600;
   letter-spacing: 0;
 }
-
-/* Kept for existing markup: the pen fill and the PRO foil, now with texture via `grain`. */
-@utility bg-gradient-primary {
-  background-image:
-    var(--noise-grain-soft), linear-gradient(160deg, var(--primary-2) 0%, var(--primary) 70%);
-  background-blend-mode: overlay, normal;
-  background-size:
-    160px 160px,
-    100% 100%;
+@utility mark-marker {
+  color: inherit;
 }
 
-@utility bg-gradient-pro {
-  background-image: var(--noise-grain-soft), var(--iridescent);
-  background-blend-mode: overlay, normal;
-  background-size:
-    160px 160px,
-    100% 100%;
-}
-
-@utility text-gradient-primary {
-  color: var(--primary-ink);
-}
-
-/* Endless background drift runs only while its section is on screen (Reveal with `live`). */
-[data-live-watch]:not([data-live]).animate-thermal,
-[data-live-watch]:not([data-live]) .animate-thermal {
-  animation-play-state: paused;
-}
-
-/* Scroll reveal: animations inside [data-reveal] wait until it is on screen (see Reveal).
-   Without JavaScript they simply play (noscript style in the root layout). */
-[data-reveal]:not([data-shown]) .animate-place,
-[data-reveal]:not([data-shown]) .animate-draw,
-[data-reveal]:not([data-shown]) .animate-wipe {
-  animation-play-state: paused;
-}
-
-/* ───────────────────────────── Motion ────────────────────────────────────
-   Timings match lib/motion.ts. Every rule here drops to a plain opacity change (or nothing)
-   for reduced motion, at the end of this block. */
-
-/* RevealText: words come up out of a blur, one after another, on the first paint.
-   Opacity starts just above zero so the heading still counts as painted for LCP. */
-.reveal-word {
-  display: inline-block;
-  animation: reveal-word 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: var(--reveal-delay, 0ms);
-}
-@keyframes reveal-word {
-  from {
-    opacity: 0.01;
-    transform: translateY(0.35em);
-    filter: blur(8px);
+/* Hides scrollbars on horizontally scrolling rails while keeping them scrollable. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
   }
 }
 
-/* Content that replaces a skeleton develops out of a light blur instead of popping in. */
-.animate-unblur {
-  animation: unblur 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
-}
-@keyframes unblur {
-  from {
-    opacity: 0.4;
-    filter: blur(6px);
-  }
-}
-
-/* A field's error message rises out of a blur under the field. */
-.animate-error-in {
-  animation: error-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@keyframes error-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-    filter: blur(4px);
-  }
-}
-
-/* Menus grow out of the button that opened them (Radix gives the transform origin), with a
-   small spring overshoot; their items are written in 25 ms apart. Closing is quicker. */
-.menu-grow[data-state='open'] {
-  animation: menu-in 260ms cubic-bezier(0.34, 1.36, 0.64, 1) both;
-}
-.menu-grow[data-state='closed'] {
-  animation: menu-out 150ms cubic-bezier(0.4, 0, 1, 1) both;
-}
-.menu-grow[data-state='open']
-  :is([role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox']) {
-  animation: menu-item-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-.menu-grow
-  :is([role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox']):nth-of-type(2) {
-  animation-delay: 25ms;
-}
-.menu-grow
-  :is([role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox']):nth-of-type(3) {
-  animation-delay: 50ms;
-}
-.menu-grow
-  :is([role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox']):nth-of-type(4) {
-  animation-delay: 75ms;
-}
-.menu-grow
-  :is([role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox']):nth-of-type(n + 5) {
-  animation-delay: 100ms;
-}
-@keyframes menu-in {
-  from {
-    opacity: 0;
-    transform: scale(0.82);
-    filter: blur(4px);
-  }
-}
-@keyframes menu-out {
-  to {
-    opacity: 0;
-    transform: scale(0.9);
-    filter: blur(2px);
-  }
-}
-@keyframes menu-item-in {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-}
-
-/* A living glow that creeps slowly round the edge of the PRO card: an uneven conic light,
-   masked to the border ring. Very faint; off in the Mini App and for reduced motion. */
-@property --glow-angle {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-.edge-glow::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 3px;
-  pointer-events: none;
-  background: conic-gradient(
-    from var(--glow-angle),
-    transparent 0deg,
-    rgb(255 255 255 / 0.85) 40deg,
-    rgb(255 228 92 / 0.7) 70deg,
-    transparent 120deg,
-    transparent 200deg,
-    rgb(143 162 255 / 0.6) 240deg,
-    transparent 290deg
-  );
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  animation: edge-glow 9s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-  z-index: 1;
-}
-@keyframes edge-glow {
-  to {
-    --glow-angle: 360deg;
-  }
-}
-:root.tma .edge-glow::after {
-  display: none;
-}
-
-/* Depth carousel: a horizontal strip that snaps, where the card in the middle is full size and
-   its neighbours shrink and fade back as they scroll away. Driven by scroll position, not time. */
+/* Depth carousel: a horizontal strip that snaps, where the item in the middle is full size and
+   its neighbours shrink back as they scroll away. Driven by scroll position, not time. */
 @utility depth-carousel {
   display: flex;
-  gap: 0.75rem;
+  gap: 1rem;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
@@ -780,8 +468,8 @@
 @keyframes depth-card {
   0%,
   100% {
-    transform: scale(0.8);
-    opacity: 0.45;
+    transform: scale(0.85);
+    opacity: 0.5;
   }
   50% {
     transform: scale(1);
@@ -789,26 +477,99 @@
   }
 }
 
-/* The start-test dialog grows into the question sheet (lib/client/sheet-morph.ts). */
-::view-transition-group(test-sheet) {
-  animation-duration: 380ms;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+/* ───────────────────────────── Motion ────────────────────────────────────
+   Frequent actions (answer, next) stay at 150 ms or less; bright motion is for rare events.
+   Nothing comes out of a blur. Timings match lib/motion.ts; reduced motion keeps only opacity. */
+
+/* RevealText (kept until the landing is redrawn): words rise in one after another. */
+.reveal-word {
+  display: inline-block;
+  animation: reveal-word 360ms var(--ease-out-soft) both;
+  animation-delay: var(--reveal-delay, 0ms);
 }
-::view-transition-old(test-sheet),
-::view-transition-new(test-sheet) {
-  height: 100%;
-  object-fit: cover;
-  animation-duration: 240ms;
+@keyframes reveal-word {
+  from {
+    opacity: 0.01;
+    transform: translateY(0.25em);
+  }
 }
 
-/* MoreArrow: "›" grows a tail into "→" and slides a little while its link is hovered. */
+/* Content that replaces a skeleton. */
+.animate-unblur {
+  animation: fade-only 160ms ease-out backwards;
+}
+
+/* A field's error message under the field. */
+.animate-error-in {
+  animation: error-in 160ms var(--ease-out-soft) both;
+}
+@keyframes error-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* Menus grow out of the button that opened them (Radix gives the transform origin). */
+.menu-grow[data-state='open'] {
+  animation: menu-in 180ms cubic-bezier(0.34, 1.3, 0.64, 1) both;
+}
+.menu-grow[data-state='closed'] {
+  animation: menu-out 120ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+.menu-grow[data-state='open']
+  :is([role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox']) {
+  animation: menu-item-in 160ms var(--ease-out-soft) both;
+}
+.menu-grow
+  :is([role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox']):nth-of-type(2) {
+  animation-delay: 30ms;
+}
+.menu-grow
+  :is([role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox']):nth-of-type(3) {
+  animation-delay: 60ms;
+}
+.menu-grow
+  :is([role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox']):nth-of-type(n + 4) {
+  animation-delay: 90ms;
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+@keyframes menu-out {
+  to {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+@keyframes menu-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* Waiting text ("Waiting for opponents…"): it breathes. */
+.text-shimmer {
+  animation: breathe 1.8s var(--ease-in-out-soft) infinite;
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* MoreArrow, on links that lead to another page: the tail draws in on hover. */
 .more-arrow {
-  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 160ms var(--ease-out-soft);
 }
 .more-arrow-tail {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  transition: stroke-dashoffset 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: stroke-dashoffset 160ms var(--ease-out-soft);
 }
 :is(a, button):is(:hover, :focus-visible) .more-arrow {
   transform: translateX(3px);
@@ -817,28 +578,21 @@
   stroke-dashoffset: 0;
 }
 
-/* Waiting text ("Waiting for opponents…"): a soft highlight passes along the letters. */
-.text-shimmer {
-  background-image: linear-gradient(
-    100deg,
-    currentColor 0%,
-    currentColor 38%,
-    color-mix(in oklab, currentColor 30%, transparent) 50%,
-    currentColor 62%,
-    currentColor 100%
-  );
-  background-size: 260% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: text-shimmer 2.2s ease-in-out infinite;
+/* The start-test dialog grows into the question sheet (lib/client/sheet-morph.ts). */
+::view-transition-group(test-sheet) {
+  animation-duration: 320ms;
+  animation-timing-function: var(--ease-out-soft);
 }
-@keyframes text-shimmer {
+::view-transition-old(test-sheet),
+::view-transition-new(test-sheet) {
+  height: 100%;
+  object-fit: cover;
+  animation-duration: 200ms;
+}
+
+@keyframes fade-only {
   from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: 0% 0;
+    opacity: 0;
   }
 }
 
@@ -846,44 +600,13 @@
   .reveal-word {
     animation: none;
   }
-  .animate-unblur,
-  .animate-error-in {
-    animation: fade-only 200ms ease-out both;
-  }
-  .edge-glow::after {
-    animation: none;
-    opacity: 0.5;
+  .animate-error-in,
+  .menu-grow[data-state],
+  .menu-grow[data-state] [role] {
+    animation: fade-only 120ms ease-out both;
   }
   .text-shimmer {
     animation: none;
-    -webkit-text-fill-color: currentColor;
-    background-image: none;
-  }
-}
-@keyframes fade-only {
-  from {
-    opacity: 0;
-  }
-}
-
-/* Theme change as spreading ink (lib/client/ink-theme.ts). The new page is revealed through an
-   ink-blot mask (or a circle in the Mini App) that the script grows from the button. */
-html[data-ink-swap]::view-transition-old(root),
-html[data-ink-swap]::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-html[data-ink-swap='blot']::view-transition-new(root) {
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M84.3 45.2Q86.1 50.0 84.7 54.9Q83.3 59.8 82.9 65.4Q82.6 70.9 77.4 73.3Q72.3 75.8 69.0 80.1Q65.7 84.4 60.4 85.2Q55.2 86.1 50.2 84.8Q45.2 83.6 39.8 83.9Q34.4 84.2 31.1 79.9Q27.9 75.5 23.4 72.8Q18.9 70.0 18.1 64.8Q17.3 59.6 16.5 54.8Q15.8 50.0 15.2 44.8Q14.6 39.6 15.4 34.0Q16.3 28.3 21.8 26.1Q27.4 23.9 31.4 20.9Q35.3 17.9 39.9 14.9Q44.5 11.9 50.2 10.6Q55.8 9.3 60.8 12.3Q65.8 15.3 69.9 18.8Q74.0 22.3 79.4 25.0Q84.8 27.7 83.6 34.1Q82.5 40.5 84.3 45.2Z'/%3E%3Ccircle cx='93.0' cy='63.3' r='2.2'/%3E%3Ccircle cx='70.9' cy='91.0' r='1.5'/%3E%3Ccircle cx='35.8' cy='91.6' r='2.6'/%3E%3Ccircle cx='9.7' cy='74.2' r='1.6'/%3E%3Ccircle cx='6.5' cy='38.5' r='2.4'/%3E%3Ccircle cx='27.2' cy='9.5' r='1.4'/%3E%3Ccircle cx='62.6' cy='7.3' r='2.0'/%3E%3Ccircle cx='89.2' cy='24.1' r='1.3'/%3E%3C/svg%3E");
-  mask-repeat: no-repeat;
-  mask-size: 0 0;
-}
-
-/* Hides scrollbars on horizontally scrolling rails while keeping them scrollable. */
-@utility scrollbar-none {
-  scrollbar-width: none;
-  &::-webkit-scrollbar {
-    display: none;
   }
 }
 
@@ -902,7 +625,6 @@ html[data-ink-swap='blot']::view-transition-new(root) {
 
   body {
     background-color: var(--background);
-    background-image: var(--noise-paper);
     color: var(--foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -910,12 +632,14 @@ html[data-ink-swap='blot']::view-transition-new(root) {
     text-rendering: optimizeLegibility;
   }
 
+  /* Headings are narrow and heavy. Capitals are opt-in (`title`): question texts are headings
+     too and must stay readable. */
   h1,
   h2,
   h3 {
     font-family: var(--font-display);
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    font-weight: 800;
+    letter-spacing: 0;
     text-wrap: balance;
   }
 
@@ -927,8 +651,8 @@ html[data-ink-swap='blot']::view-transition-new(root) {
   }
 
   ::selection {
-    background-color: var(--marker);
-    color: #1c2340;
+    background-color: var(--lime);
+    color: #0b1f15;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -941,17 +665,4 @@ html[data-ink-swap='blot']::view-transition-new(root) {
       scroll-behavior: auto !important;
     }
   }
-}
-
-/* Inside the Telegram Mini App (html.tma): the same paper, lighter. Telegram's theme picks day
-   paper or the night desk (TelegramBridge), and Telegram's bars are painted to match. Effects
-   that cost frames on weak Android phones are dropped: drifting heat maps and backdrop blur.
-   No 3D is loaded there at all (see canUse3D). */
-:root.tma .animate-thermal {
-  animation: none;
-}
-:root.tma .backdrop-blur-md,
-:root.tma .backdrop-blur-\[2px\] {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }

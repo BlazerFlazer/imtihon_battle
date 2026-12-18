@@ -83,7 +83,7 @@ export function ResultsView({
 
       {me && xp ? (
         // The marked result slip: the place is written large by the examiner, circled in red.
-        <section className="relative overflow-hidden rounded-card border-2 border-edge bg-card bg-ruled p-5 text-center shadow-(--elev-sticker)">
+        <section className="bg-ruled relative overflow-hidden rounded-card border-2 border-edge bg-card p-5 text-center shadow-(--elev-sticker)">
           <p className="relative mx-auto w-fit px-5 py-1 font-display text-[2.5rem] leading-tight tabular-nums">
             {/* The place decodes itself once the podium has risen. */}
             <ScrambleText text={t('place', { rank: me.rank })} delayMs={700} durationMs={520} />

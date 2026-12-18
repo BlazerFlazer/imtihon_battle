@@ -9,24 +9,23 @@ import { cn } from '@/lib/utils';
 import { Spinner } from './spinner';
 
 /*
- * Buttons feel like stickers or keys: a 2px ink outline and a hard, blur-free shadow of the same
- * ink. Hover lifts the face 2px (shadow 6px); pressing sinks it onto the desk (translate 4px,
- * shadow 0). Fills always carry grain (`fill-grain`), never a smooth gradient.
+ * Rectangles, 4px corners, capitals in the display face. No shadows, glow or gradients.
+ *   primary     lime fill, ink text; on white it carries a 2px ink outline (lime alone is 1.2:1).
+ *   secondary   no fill, a 2px outline in the text colour.
+ *   ghost       a text button: an underline that gets thicker on hover.
+ *   destructive fuchsia fill; success deep green (lime on dark screens).
+ * States: hover darkens the fill by 8 %, press scales to 0.98, focus shows a 2px ring 2px out,
+ * loading keeps the width and puts a spinner inside, disabled fades.
  * Effects use `not-disabled:` so they also work when rendered as a link via asChild.
  */
-const press = [
-  'border-2 border-edge shadow-[0_4px_0_var(--edge)]',
-  'not-disabled:hover:-translate-y-0.5 not-disabled:hover:shadow-[0_6px_0_var(--edge)]',
-  'not-disabled:active:translate-y-1 not-disabled:active:shadow-[0_0_0_var(--edge)] not-disabled:active:duration-75',
-];
-
 const buttonVariants = cva(
   [
-    'group/button relative isolate inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 font-bold whitespace-nowrap select-none',
-    'rounded-button outline-none',
-    'transition-[translate,box-shadow,background-color,background-size,border-color,color,opacity] duration-150 ease-out',
-    'focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ring focus-visible:outline-solid',
-    'data-disabled:cursor-not-allowed data-disabled:opacity-50 data-disabled:shadow-none data-disabled:saturate-[.35]',
+    'group/button relative isolate inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap select-none',
+    'rounded-button font-display font-extrabold tracking-[0.01em] uppercase outline-none',
+    'transition-[background-color,border-color,color,text-decoration-thickness,scale] duration-150 ease-out',
+    'not-disabled:active:scale-[0.98] not-disabled:active:duration-75',
+    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+    'data-disabled:cursor-not-allowed data-disabled:opacity-40',
     'data-loading:cursor-wait',
     '[&_svg]:pointer-events-none [&_svg]:shrink-0',
   ],
@@ -34,48 +33,47 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary: [
-          ...press,
-          'fill-grain text-primary-foreground [--fill:linear-gradient(160deg,var(--primary-2),var(--primary)_70%)]',
+          'border-2 border-primary-border bg-primary text-primary-foreground',
+          'not-disabled:hover:bg-primary-hover',
         ],
         secondary: [
-          ...press,
-          'fill-grain text-ink [--fill:linear-gradient(var(--paper-2),var(--paper-2))]',
-          'not-disabled:hover:[--fill:linear-gradient(color-mix(in_oklab,var(--paper-2),var(--ink)_6%),color-mix(in_oklab,var(--paper-2),var(--ink)_6%))]',
+          'border-2 border-border-strong bg-transparent text-foreground',
+          'not-disabled:hover:bg-[color-mix(in_oklab,currentColor_8%,transparent)]',
         ],
-        // Same sticker on fresh paper; kept for existing call sites.
-        outline: [...press, 'bg-paper text-ink not-disabled:hover:bg-paper-2'],
-        marker: [
-          ...press,
-          'fill-grain text-[#1c2340] [--fill:linear-gradient(var(--marker),var(--marker))]',
-        ],
-        // No surface: a handwritten underline draws itself in on hover.
         ghost: [
-          'border-2 border-transparent bg-transparent text-foreground',
-          'bg-hand-underline bg-[length:0%_8px] bg-[position:0.75rem_calc(100%-6px)] bg-no-repeat',
-          'not-disabled:hover:bg-[length:calc(100%-1.5rem)_8px] not-disabled:active:translate-y-px',
+          'border-2 border-transparent bg-transparent px-2 text-foreground',
+          'underline decoration-1 underline-offset-[0.25em] not-disabled:hover:decoration-[3px]',
         ],
         destructive: [
-          ...press,
-          'fill-grain text-error-foreground [--fill:linear-gradient(var(--error-strong),var(--error-strong))]',
+          'border-2 border-error-strong bg-error-strong text-error-foreground',
+          'not-disabled:hover:bg-[color-mix(in_oklab,var(--error-strong),#000_8%)]',
         ],
         success: [
-          ...press,
-          'fill-grain text-success-foreground [--fill:linear-gradient(var(--success),var(--success))]',
+          'border-2 border-success bg-success text-success-foreground',
+          'not-disabled:hover:bg-[color-mix(in_oklab,var(--success),#000_8%)]',
+        ],
+        // Former names, drawn with the new variants until their screens are redrawn.
+        outline: [
+          'border-2 border-border-strong bg-transparent text-foreground',
+          'not-disabled:hover:bg-[color-mix(in_oklab,currentColor_8%,transparent)]',
+        ],
+        marker: [
+          'border-2 border-primary-border bg-primary text-primary-foreground',
+          'not-disabled:hover:bg-primary-hover',
         ],
         pro: [
-          ...press,
-          'overflow-hidden fill-grain text-pro-foreground [--fill:var(--iridescent)]',
-          // A light sweeps across every few seconds. Clipped by overflow-hidden; the shadow stays.
-          "after:pointer-events-none after:absolute after:inset-y-0 after:left-0 after:w-1/3 after:animate-shine after:bg-linear-to-r after:from-transparent after:via-white/70 after:to-transparent after:content-[''] motion-reduce:after:hidden",
+          'border-2 border-primary-border bg-primary text-primary-foreground',
+          'not-disabled:hover:bg-primary-hover',
         ],
       },
       size: {
         // sm is 40px tall; the invisible ::before pad grows its hit area to 44px.
         sm: "h-10 px-4 text-sm before:absolute before:inset-x-0 before:-inset-y-0.5 before:content-[''] [&_svg]:size-4",
-        md: 'h-12 px-5 text-base [&_svg]:size-5',
-        lg: 'h-14 px-6 text-base [&_svg]:size-5',
-        xl: 'h-16 px-8 text-lg [&_svg]:size-6',
-        icon: 'size-12 [&_svg]:size-5',
+        md: 'h-12 px-6 text-base [&_svg]:size-5',
+        lg: 'h-12 px-8 text-lg [&_svg]:size-5',
+        // The projector screen and the landing hero only.
+        xl: 'h-16 px-8 text-xl [&_svg]:size-6',
+        icon: 'size-12 px-0 [&_svg]:size-5',
       },
       fullWidth: {
         true: 'w-full',

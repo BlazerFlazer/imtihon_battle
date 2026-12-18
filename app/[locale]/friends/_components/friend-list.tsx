@@ -54,7 +54,7 @@ export function FriendList({ initial }: { initial: FriendView[] }) {
 
   return (
     <>
-      <ul className="flex flex-col rounded-card border border-border bg-card shadow-md">
+      <ul className="shadow-md flex flex-col rounded-card border border-border bg-card">
         {friends.map((friend) => (
           <li
             key={friend.userId}

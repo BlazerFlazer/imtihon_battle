@@ -24,7 +24,7 @@ export function BattleFrame({
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-30 border-b-2 border-edge bg-background/90 backdrop-blur-md">
         {/* A thin strip of the battle heat map along the top edge. */}
-        <span aria-hidden="true" className="block h-1.5 animate-thermal bg-thermal" />
+        <span aria-hidden="true" className="animate-thermal bg-thermal block h-1.5" />
         <div className="mx-auto flex h-16 w-full max-w-3xl items-center gap-3 px-4">
           <Button asChild variant="ghost" size="icon" aria-label={t('exit')}>
             <Link href={'/battle'}>

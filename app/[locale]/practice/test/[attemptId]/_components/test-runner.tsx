@@ -285,7 +285,7 @@ export function TestRunner({ initial }: { initial: AttemptState }) {
             }
             transition={reduceMotion ? { duration: 0.2 } : spring.smooth}
             // The question sheet: a red margin with the question number written in it.
-            className="relative rounded-card border border-border bg-card bg-margin py-6 pr-4 pl-14 shadow-md sm:py-8 sm:pr-8 sm:pl-16"
+            className="bg-margin shadow-md relative rounded-card border border-border bg-card py-6 pr-4 pl-14 sm:py-8 sm:pr-8 sm:pl-16"
           >
             <span
               aria-hidden="true"
@@ -347,7 +347,7 @@ export function TestRunner({ initial }: { initial: AttemptState }) {
                   </div>
                 </div>
                 {answered.fullSolution ? (
-                  <div className="rounded-[4px] border border-dashed border-border-strong/40 bg-lines px-4 pt-2 pb-4">
+                  <div className="bg-lines rounded-[4px] border border-dashed border-border-strong/40 px-4 pt-2 pb-4">
                     <h2 className="font-hand text-xl leading-8 font-semibold tracking-normal text-primary-ink">
                       {t('fullSolution')}
                     </h2>

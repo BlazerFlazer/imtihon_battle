@@ -92,7 +92,7 @@ export function ResultsView({
         initial={reduceMotion ? false : { opacity: 0, y: 12, rotate: -1 }}
         animate={{ opacity: 1, y: 0, rotate: 0 }}
         transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-        className="relative rounded-card border border-border bg-card bg-margin py-7 pr-5 pl-14 shadow-md sm:pr-8 sm:pl-16"
+        className="bg-margin shadow-md relative rounded-card border border-border bg-card py-7 pr-5 pl-14 sm:pr-8 sm:pl-16"
         aria-labelledby="results-title"
       >
         <div className="flex items-start justify-between gap-4">
@@ -167,7 +167,7 @@ export function ResultsView({
           {t('review')}
         </h2>
         {/* One ruled sheet, each answer ticked or crossed in the margin. */}
-        <ol className="mt-4 rounded-card border border-border bg-card bg-margin shadow-md">
+        <ol className="bg-margin shadow-md mt-4 rounded-card border border-border bg-card">
           {questions.map((question, index) => {
             const answer = question.answer;
             const correct = answer?.isCorrect ?? false;

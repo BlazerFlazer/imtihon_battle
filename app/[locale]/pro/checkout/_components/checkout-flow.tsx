@@ -319,7 +319,7 @@ export function CheckoutFlow({ card, initialPlan }: { card: CardDisplay; initial
               event.preventDefault();
               pickFile(event.dataTransfer.files[0]);
             }}
-            className="flex min-h-36 cursor-pointer flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed border-border-strong/50 bg-paper-2 bg-grid px-4 text-center transition-colors hover:border-edge has-focus-visible:outline-3 has-focus-visible:outline-ring has-focus-visible:outline-solid"
+            className="bg-grid flex min-h-36 cursor-pointer flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed border-border-strong/50 bg-paper-2 px-4 text-center transition-colors hover:border-edge has-focus-visible:outline-3 has-focus-visible:outline-ring has-focus-visible:outline-solid"
           >
             <ImageUp className="size-8 text-primary-ink" aria-hidden="true" />
             <span className="font-bold">{t('pick')}</span>

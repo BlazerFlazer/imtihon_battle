@@ -80,7 +80,7 @@ export default async function HomePage() {
       <SiteHeader />
       <main className="flex-1">
         {/* Hero: exercise-book grid, the heading first (it is the LCP), the cube beside it. */}
-        <section className="relative overflow-hidden border-b border-border bg-grid">
+        <section className="bg-grid relative overflow-hidden border-b border-border">
           <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-4 px-4 pt-10 pb-12 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:gap-8 lg:py-20">
             <div>
               <h1 className="font-display text-[2rem] leading-[1.1] sm:text-[2.75rem] lg:text-[3.4rem]">
@@ -148,7 +148,7 @@ export default async function HomePage() {
               <li
                 key={step}
                 className={cn(
-                  'relative animate-place rounded-card border border-border p-6 shadow-md',
+                  'shadow-md relative animate-place rounded-card border border-border p-6',
                   sheetStyles[index],
                 )}
                 style={{ animationDelay: `${index * 140}ms` }}
@@ -182,7 +182,7 @@ export default async function HomePage() {
           as="section"
           live
           aria-labelledby="demo"
-          className="relative animate-thermal overflow-hidden bg-thermal"
+          className="animate-thermal bg-thermal relative overflow-hidden"
         >
           <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_1.5fr] lg:items-center lg:py-20">
             <div className="text-ink">
@@ -209,10 +209,10 @@ export default async function HomePage() {
             {t('pricingTitle')}
           </h2>
           <div className="mt-10 grid grid-cols-1 items-start gap-10 md:grid-cols-2 md:gap-8">
-            <div className="rounded-card border border-border bg-card bg-margin p-6 pl-16 shadow-md md:-rotate-1">
+            <div className="bg-margin shadow-md rounded-card border border-border bg-card p-6 pl-16 md:-rotate-1">
               <h3 className="text-xl">{t('free')}</h3>
               <p className="mt-1 font-display text-3xl">{t('freePrice')}</p>
-              <ul className="mt-5 flex flex-col bg-lines">
+              <ul className="bg-lines mt-5 flex flex-col">
                 {freeFeatures.map((feature) => (
                   <li key={feature} className="flex items-center gap-2 leading-8">
                     <InkCheck animate={false} className="size-6 shrink-0 text-success-ink" />
@@ -229,11 +229,11 @@ export default async function HomePage() {
               <MarginNote arrow="down" className="absolute -top-14 left-4 md:-left-4">
                 {t('noBuyingRank')}
               </MarginNote>
-              <div className="edge-glow relative isolate overflow-hidden rounded-card border-2 border-edge bg-gradient-pro shadow-(--elev-sticker) md:rotate-1">
+              <div className="edge-glow bg-gradient-pro relative isolate overflow-hidden rounded-card border-2 border-edge shadow-(--elev-sticker) md:rotate-1">
                 <div className="pointer-events-none absolute -top-6 -right-8 -z-10 w-60 sm:w-72">
                   <Scene3D kind="crystal" />
                 </div>
-                <div className="m-3 mt-32 rounded-[6px] border border-white/60 bg-fluted p-6 text-pro-foreground sm:mt-36">
+                <div className="bg-fluted m-3 mt-32 rounded-[6px] border border-white/60 p-6 text-pro-foreground sm:mt-36">
                   <h3 className="text-xl">PRO</h3>
                   <p className="mt-1 font-display text-[1.75rem] sm:text-3xl md:text-[1.75rem] lg:text-3xl">
                     {t.rich('priceFrom', {
@@ -276,7 +276,7 @@ export default async function HomePage() {
           <h2 id="faq" className="font-display text-2xl sm:text-[2.25rem]">
             {t('faqTitle')}
           </h2>
-          <div className="mt-8 rounded-card border border-border bg-card bg-ruled shadow-md">
+          <div className="bg-ruled shadow-md mt-8 rounded-card border border-border bg-card">
             {faq.map((item, index) => (
               <details key={item} className="group relative pr-4 pl-14">
                 <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 leading-8 font-bold [&::-webkit-details-marker]:hidden">

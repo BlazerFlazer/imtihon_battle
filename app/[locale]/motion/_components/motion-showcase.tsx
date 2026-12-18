@@ -16,7 +16,6 @@ import { ScrambleText } from '@/components/motion/scramble-text';
 import { SwapText } from '@/components/motion/swap-text';
 import { TiltCard } from '@/components/motion/tilt-card';
 import { useShake } from '@/components/motion/use-shake';
-import { ThemeToggle } from '@/components/theme-toggle';
 import { AnimatedNumber } from '@/components/ui/animated-number';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -72,7 +71,7 @@ function OdometerDemo() {
   const [value, setValue] = useState(1280);
   return (
     <>
-      <span className="text-4xl font-display text-primary-ink">
+      <span className="font-display text-4xl text-primary-ink">
         <AnimatedNumber value={value} suffix=" XP" />
       </span>
       <Button size="sm" onClick={() => setValue((v) => v + Math.ceil(Math.random() * 120))}>
@@ -311,7 +310,6 @@ export function MotionShowcase() {
             прозрачности.
           </p>
         </div>
-        <ThemeToggle />
       </header>
       <div className="grid gap-5 md:grid-cols-2">
         <Demo n={1} title="Смена темы кляксой" where="Переключатель темы в шапке и меню профиля">
@@ -323,7 +321,7 @@ export function MotionShowcase() {
         <Demo n={3} title="Расшифровка текста" where="Код комнаты, «1-oʻrin»">
           {() => (
             <>
-              <ScrambleText text="482 913" className="text-4xl mark-marker font-mono" />
+              <ScrambleText text="482 913" className="font-mono text-4xl mark-marker" />
               <ScrambleText text="1-oʻrin" delayMs={200} className="font-display text-3xl" />
             </>
           )}
@@ -331,8 +329,8 @@ export function MotionShowcase() {
         <Demo n={4} title="3D-наклон с бликом" where="Карточка PRO (только мышь, не в Mini App)">
           {() => (
             <TiltCard className="w-full">
-              <div className="edge-glow relative overflow-hidden rounded-card border-2 border-edge bg-gradient-pro p-3">
-                <div className="rounded-[6px] border border-white/60 bg-fluted p-6 text-pro-foreground">
+              <div className="edge-glow bg-gradient-pro relative overflow-hidden rounded-card border-2 border-edge p-3">
+                <div className="bg-fluted rounded-[6px] border border-white/60 p-6 text-pro-foreground">
                   <p className="font-display text-2xl">PRO</p>
                   <p className="font-semibold">Cheksiz savollar</p>
                 </div>
@@ -438,7 +436,7 @@ export function MotionShowcase() {
         </Demo>
         <Demo n={16} title="Живое свечение по краю" where="PRO на лендинге и в тарифах">
           {() => (
-            <div className="edge-glow relative h-24 w-full rounded-card border-2 border-edge bg-gradient-pro" />
+            <div className="edge-glow bg-gradient-pro relative h-24 w-full rounded-card border-2 border-edge" />
           )}
         </Demo>
         <Demo n={17} title="Меню из кнопки" where="Профиль и язык в шапке">

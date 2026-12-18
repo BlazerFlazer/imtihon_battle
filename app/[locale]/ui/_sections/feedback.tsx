@@ -1,6 +1,5 @@
 'use client';
 
-import { Info, Swords } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,99 +13,97 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { EmptyState } from '@/components/ui/empty-state';
+import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Spinner } from '@/components/ui/spinner';
 import { toast } from '@/components/ui/toaster';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { Section } from './section';
+import { Section, Specimen } from './section';
 
 export function FeedbackSection() {
   return (
     <Section
       id="feedback"
-      title="Загрузка, пустые состояния, диалоги"
-      description="Скелетоны вместо полноэкранных спиннеров; пустой экран всегда предлагает следующее действие."
+      title="Метки, загрузка, окна"
+      description="Метки только внутри контента, не над заголовками. Скелетоны вместо полноэкранных спиннеров. Пустой экран: короткий текст и одно действие, без картинок."
     >
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div
-          className="flex flex-col gap-4 rounded-card border border-border bg-card p-6"
-          aria-busy="true"
-          aria-label="Yuklanmoqda"
-        >
-          <div className="flex items-center gap-4">
-            <Skeleton className="size-12 rounded-full" />
-            <div className="flex flex-1 flex-col gap-2">
-              <Skeleton className="h-4 w-2/3" />
-              <Skeleton className="h-3 w-1/3" />
-            </div>
-          </div>
-          <Skeleton className="h-3 w-full rounded-full" />
-          <div className="grid grid-cols-3 gap-3">
-            <Skeleton className="h-20" />
-            <Skeleton className="h-20" />
-            <Skeleton className="h-20" />
-          </div>
-          <Skeleton className="h-12 rounded-button" />
+      <Specimen label="Метки">
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge>DTM</Badge>
+          <Badge variant="neutral">Matematika</Badge>
+          <Badge variant="success">Toʻgʻri</Badge>
+          <Badge variant="error">Xato</Badge>
+          <Badge variant="warning">Bugun 3 ta qoldi</Badge>
+          <Badge variant="outline">12-daraja</Badge>
+          <Badge variant="pro">PRO</Badge>
         </div>
+      </Specimen>
 
-        <div className="rounded-card border border-border bg-card">
-          <EmptyState
-            art="⚔️"
-            title="Hali battle oʻynamadingiz"
-            description="Doʻstlaringizni chaqiring: kod yoki QR orqali bir daqiqada qoʻshilishadi."
-            action={<Button leftIcon={<Swords />}>Battle yaratish</Button>}
-          />
+      <Specimen label="Прогресс">
+        <div className="flex max-w-md flex-col gap-4">
+          <Progress value={7} max={10} aria-label="7 / 10" />
+          <Progress value={64} tone="success" aria-label="64%" />
         </div>
-      </div>
+      </Specimen>
 
-      <div className="mt-6 flex flex-wrap items-center gap-3 rounded-card border border-border bg-card p-6">
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button variant="outline">Dialogni ochish</Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <Badge variant="warning" className="self-start">
-                Limit tugadi
-              </Badge>
-              <DialogTitle>Bugungi 15 ta savol ishlatildi</DialogTitle>
-              <DialogDescription>
-                Ertaga 00:00 da yana 15 ta savol ochiladi. Battlelar limitga kirmaydi — hoziroq
-                doʻstlar bilan oʻynashingiz mumkin.
-              </DialogDescription>
-            </DialogHeader>
-            <DialogFooter>
-              <DialogClose asChild>
-                <Button variant="outline">Battlega oʻtish</Button>
-              </DialogClose>
-              <Button variant="pro">PRO olish</Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+      <Specimen label="Загрузка">
+        <div className="flex max-w-md flex-col gap-4" aria-busy="true" aria-label="Yuklanmoqda">
+          <Skeleton className="h-8 w-2/3" />
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-5/6" />
+          <Spinner />
+        </div>
+      </Specimen>
 
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button variant="ghost" size="icon" aria-label="XP haqida">
-              <Info />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Reytingda kuniga birinchi 15 ta mashq savoli hisoblanadi.</TooltipContent>
-        </Tooltip>
+      <Specimen label="Уведомления, окно, подсказка">
+        <div className="flex flex-wrap items-center gap-4">
+          <Button variant="secondary" size="sm" onClick={() => toast.success('Saqlandi')}>
+            Tost: muvaffaqiyat
+          </Button>
+          <Button variant="secondary" size="sm" onClick={() => toast.error('Internet yoʻq')}>
+            Tost: xato
+          </Button>
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="secondary" size="sm">
+                Oyna
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Testni tugatish?</DialogTitle>
+                <DialogDescription>Javob berilmagan 3 ta savol xato hisoblanadi.</DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <DialogClose asChild>
+                  <Button variant="secondary">Davom etish</Button>
+                </DialogClose>
+                <DialogClose asChild>
+                  <Button>Testni tugatish</Button>
+                </DialogClose>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="sm">
+                XP nima?
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              Har bir toʻgʻri javob uchun ochko. Reyting shu bilan tuziladi.
+            </TooltipContent>
+          </Tooltip>
+        </div>
+      </Specimen>
 
-        <Button
-          variant="secondary"
-          onClick={() => toast.success('Natija saqlandi', { description: '8 / 10 toʻgʻri javob' })}
-        >
-          Toast: muvaffaqiyat
-        </Button>
-        <Button
-          variant="secondary"
-          onClick={() =>
-            toast.error('Internet aloqasi uzildi', { description: 'Qayta ulanmoqda…' })
-          }
-        >
-          Toast: xato
-        </Button>
-      </div>
+      <Specimen label="Пустое состояние">
+        <EmptyState
+          title="Hali xato yoʻq"
+          description="Test yeching: notoʻgʻri javoblar shu yerda yigʻiladi va ularni qayta ishlash mumkin."
+          action={<Button>Testni boshlash</Button>}
+        />
+      </Specimen>
     </Section>
   );
 }

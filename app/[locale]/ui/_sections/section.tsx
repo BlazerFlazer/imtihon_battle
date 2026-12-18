@@ -9,20 +9,26 @@ interface SectionProps {
   className?: string;
 }
 
+/** A section of the kit: a full-width rule above, the heading in narrow capitals, no box. */
 export function Section({ id, title, description, children, className }: SectionProps) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className={cn('scroll-mt-24', className)}>
-      <header className="mb-6 max-w-2xl">
-        <h2 id={`${id}-title`} className="text-xl font-extrabold">
+    <section
+      id={id}
+      aria-labelledby={`${id}-title`}
+      className={cn('scroll-mt-24 border-t-2 border-border-strong pt-6', className)}
+    >
+      <header className="mb-8 max-w-prose">
+        <h2 id={`${id}-title`} className="title text-4xl">
           {title}
         </h2>
-        {description ? <p className="mt-1 text-base text-muted-foreground">{description}</p> : null}
+        {description ? <p className="mt-4 text-base text-ink-soft">{description}</p> : null}
       </header>
-      {children}
+      <div className="flex flex-col gap-12">{children}</div>
     </section>
   );
 }
 
+/** One specimen: a small plain label, then the thing itself. */
 export function Specimen({
   label,
   children,
@@ -33,9 +39,21 @@ export function Specimen({
   className?: string;
 }) {
   return (
-    <div className={cn('flex flex-col gap-3', className)}>
-      <span className="text-xs font-semibold text-muted-foreground">{label}</span>
+    <div className={cn('flex flex-col gap-4', className)}>
+      <h3 className="font-sans text-sm font-semibold text-ink-soft">{label}</h3>
       {children}
+    </div>
+  );
+}
+
+/** The same content on a white and on a forest screen: side by side, or one under the other. */
+export function OnBoth({ children, stack }: { children: ReactNode; stack?: boolean }) {
+  return (
+    <div className={cn('grid grid-cols-1', !stack && 'lg:grid-cols-2')}>
+      <div className="light bg-background p-6 text-foreground outline outline-border">
+        {children}
+      </div>
+      <div className="dark bg-background p-6 text-foreground">{children}</div>
     </div>
   );
 }

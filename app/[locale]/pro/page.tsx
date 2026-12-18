@@ -62,8 +62,8 @@ async function MiniAppStatus({ isPro, proUntil }: { isPro: boolean; proUntil: Da
   const t = await getTranslations('pro');
   return (
     <AppShell>
-      <section className="max-w-3xl overflow-hidden rounded-card border-2 border-edge bg-gradient-pro p-3 shadow-(--elev-sticker)">
-        <div className="relative rounded-[6px] border border-white/60 bg-fluted p-5 text-pro-foreground sm:p-7">
+      <section className="bg-gradient-pro max-w-3xl overflow-hidden rounded-card border-2 border-edge p-3 shadow-(--elev-sticker)">
+        <div className="bg-fluted relative rounded-[6px] border border-white/60 p-5 text-pro-foreground sm:p-7">
           <Crown className="absolute top-5 right-5 size-7" aria-hidden="true" />
           <h1 className="pr-10 font-display text-[1.75rem] leading-[1.15] text-balance">
             {isPro ? t('titlePro') : t('miniApp.freeTitle')}
@@ -108,8 +108,8 @@ export default async function ProPage() {
       <div className="max-w-3xl">
         {/* The holographic PRO sheet: iridescent grain under a pane of fluted glass. */}
         <TiltCard>
-          <section className="edge-glow relative overflow-hidden rounded-card border-2 border-edge bg-gradient-pro p-3 shadow-(--elev-sticker)">
-            <div className="relative rounded-[6px] border border-white/60 bg-fluted p-5 text-pro-foreground sm:p-7">
+          <section className="edge-glow bg-gradient-pro relative overflow-hidden rounded-card border-2 border-edge p-3 shadow-(--elev-sticker)">
+            <div className="bg-fluted relative rounded-[6px] border border-white/60 p-5 text-pro-foreground sm:p-7">
               <span
                 aria-hidden="true"
                 className="absolute top-4 right-4 grid size-14 rotate-12 place-items-center rounded-full border-2 border-[#1c2340] bg-white/40 sm:size-16"
@@ -201,7 +201,7 @@ export default async function ProPage() {
             <h2 id="payments-title" className="text-lg">
               {t('payments')}
             </h2>
-            <ul className="mt-4 overflow-hidden rounded-card border border-border bg-card shadow-md">
+            <ul className="shadow-md mt-4 overflow-hidden rounded-card border border-border bg-card">
               {payments.map((payment) => (
                 <li key={payment.id} className="border-b border-dashed border-border last:border-0">
                   <Link
@@ -237,7 +237,7 @@ export default async function ProPage() {
           <h2 id="faq-title" className="text-lg">
             {t('questions')}
           </h2>
-          <div className="mt-4 flex flex-col rounded-card border border-border bg-card shadow-md">
+          <div className="shadow-md mt-4 flex flex-col rounded-card border border-border bg-card">
             {faq.map(([q, a]) => (
               <details
                 key={q}

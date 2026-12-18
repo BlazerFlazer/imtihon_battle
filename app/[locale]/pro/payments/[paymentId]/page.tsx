@@ -158,7 +158,7 @@ export default async function PaymentStatusPage({
         </section>
 
         <div className="mt-4 grid gap-4 sm:grid-cols-[1fr_auto]">
-          <dl className="rounded-card border border-border bg-card p-5 shadow-md">
+          <dl className="shadow-md rounded-card border border-border bg-card p-5">
             {details.map(([label, value]) => (
               <div
                 key={label}

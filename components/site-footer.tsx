@@ -14,7 +14,7 @@ export function SiteFooter() {
   const t = useTranslations('common');
   return (
     // Contour lines: the one place this texture is used.
-    <footer className="border-t-2 border-border-strong bg-paper-2 bg-contour">
+    <footer className="bg-contour border-t-2 border-border-strong bg-paper-2">
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-10 sm:grid-cols-3 sm:px-6">
         <div>
           <Brand />

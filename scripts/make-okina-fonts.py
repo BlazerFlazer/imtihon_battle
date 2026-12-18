@@ -1,17 +1,19 @@
 """Builds the tiny "okina patch" fonts in app/fonts/.
 
-Manrope and Caveat have no glyph for U+02BB (ʻ, used in Uzbek oʻ / gʻ). Each patch font maps
-U+02BB to the font's own U+2018 (‘) glyph, keeps variable weights, and contains nothing else.
-The CSS font stacks list the patch right after the real font, so the browser takes only ʻ from it.
+Golos Text has no glyph for U+02BB (ʻ, used in Uzbek oʻ / gʻ). The patch font maps U+02BB to
+the font's own U+2018 (‘) glyph, keeps variable weights, and contains nothing else. The CSS font
+stack lists the patch first with unicode-range U+02BB, so the browser takes only ʻ from it.
+(Fira Sans Extra Condensed has ʻ itself; JetBrains Mono shows only numbers and codes.)
 
   pip install fonttools brotli
-  python scripts/make-okina-fonts.py Manrope.woff2 Caveat.woff2   # variable latin subsets from Google Fonts
+  python scripts/make-okina-fonts.py GolosText.woff2:golos   # variable latin subset from Google Fonts
 """
 import sys
 from fontTools import subset
 from fontTools.ttLib import TTFont
 
-for src, fam in zip(sys.argv[1:3], ('manrope', 'caveat')):
+for arg in sys.argv[1:]:
+    src, fam = arg.rsplit(':', 1)
     font = TTFont(src)
     glyph = font.getBestCmap()[0x2018]
     for table in font['cmap'].tables:
@@ -28,7 +30,6 @@ for src, fam in zip(sys.argv[1:3], ('manrope', 'caveat')):
     for rec in font['name'].names:  # OFL: a modified font must not keep the reserved name
         if rec.nameID in (1, 4, 16):
             rec.string = f'{fam.capitalize()} Okina Patch'
-        if rec.nameID == 6:
-            rec.string = f'{fam.capitalize()}OkinaPatch'
-    font.flavor = 'woff2'
-    font.save(f'app/fonts/{fam}-okina.woff2')
+    out = f'app/fonts/{fam}-okina.woff2'
+    font.save(out)
+    print(out, 'axes:', [a.axisTag for a in font['fvar'].axes] if 'fvar' in font else 'static')

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Caveat, Manrope, Unbounded } from 'next/font/google';
+import { Fira_Sans_Extra_Condensed, Golos_Text, JetBrains_Mono } from 'next/font/google';
 import localFont from 'next/font/local';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages, getTranslations } from 'next-intl/server';
@@ -13,50 +13,40 @@ import { APP_NAME } from '@/lib/shared/constants';
 import './globals.css';
 
 // `subsets` only picks what is preloaded: every subset stays in the CSS behind its unicode-range.
-// Google's latin subset already has U+02BB (Uzbek oʻ / gʻ); Cyrillic loads only where it is used.
-// Headings. Unbounded has U+02BB and Cyrillic.
-const unbounded = Unbounded({
+// Google's latin subset carries U+02BB (Uzbek oʻ / gʻ) where a font has it; Cyrillic loads only
+// where it is used. All three have Cyrillic, including the Uzbek letters ў қ ғ ҳ.
+// Headings and big numbers: narrow, heavy, set in capitals. Has ʻ of its own.
+const display = Fira_Sans_Extra_Condensed({
   subsets: ['latin'],
-  variable: '--font-unbounded',
+  weight: ['800', '900'],
+  variable: '--font-fira-xc',
   display: 'swap',
 });
-// Body and UI.
-const manrope = Manrope({
+// Interface text.
+const golos = Golos_Text({
   subsets: ['latin'],
-  variable: '--font-manrope',
+  variable: '--font-golos',
   display: 'swap',
 });
-// Handwritten margin notes, used sparingly. The largest file of the three and never the LCP,
-// so it is not preloaded: notes switch to it a moment after the first paint.
-const caveat = Caveat({
+// Data only: timers, scores, room codes. Never the LCP, so not preloaded.
+const mono = JetBrains_Mono({
   subsets: ['latin'],
-  variable: '--font-caveat',
+  variable: '--font-jetbrains',
   display: 'swap',
   preload: false,
 });
-// Manrope and Caveat lack U+02BB; these sub-1 KB fonts draw it with each font's own ‘ glyph
-// (scripts/make-okina-fonts.py). With unicode-range U+02BB and no fallback face of their own,
-// they go first in the font stacks and supply only that one character.
-const manropeOkina = localFont({
-  src: './fonts/manrope-okina.woff2',
-  variable: '--font-manrope-okina',
-  weight: '200 800',
+// Golos lacks U+02BB; this sub-1 KB font draws it with Golos's own ‘ glyph
+// (scripts/make-okina-fonts.py). With unicode-range U+02BB and no fallback face of its own, it
+// goes first in the font stack and supplies only that one character.
+const golosOkina = localFont({
+  src: './fonts/golos-okina.woff2',
+  variable: '--font-golos-okina',
+  weight: '400 900',
   display: 'swap',
   adjustFontFallback: false,
   declarations: [{ prop: 'unicode-range', value: 'U+02BB' }],
 });
-const caveatOkina = localFont({
-  src: './fonts/caveat-okina.woff2',
-  preload: false,
-  variable: '--font-caveat-okina',
-  weight: '400 700',
-  display: 'swap',
-  adjustFontFallback: false,
-  declarations: [{ prop: 'unicode-range', value: 'U+02BB' }],
-});
-const fontVariables = [unbounded, manrope, caveat, manropeOkina, caveatOkina]
-  .map((font) => font.variable)
-  .join(' ');
+const fontVariables = [display, golos, mono, golosOkina].map((font) => font.variable).join(' ');
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -77,10 +67,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f6f1e7' },
-    { media: '(prefers-color-scheme: dark)', color: '#141a2e' },
-  ],
+  themeColor: '#04321e',
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {

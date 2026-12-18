@@ -29,7 +29,7 @@ export function JoinView({
     <section className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-5 py-8 text-center">
       {/* A challenge card pinned to the heat map. */}
       <span
-        className="grid size-20 -rotate-6 place-items-center rounded-[10px] border-2 border-edge bg-thermal shadow-(--elev-sticker)"
+        className="bg-thermal grid size-20 -rotate-6 place-items-center rounded-[10px] border-2 border-edge shadow-(--elev-sticker)"
         aria-hidden="true"
       >
         <Swords className="size-10 text-[#1c2340] dark:text-foreground" strokeWidth={2.2} />

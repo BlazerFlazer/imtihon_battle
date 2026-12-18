@@ -56,7 +56,7 @@ export function CountdownSplash({ snapshot, now }: { snapshot: BattleSnapshot; n
           }
           transition={reduceMotion ? { duration: duration.base } : spring.bouncy}
           // A big stamp on the heat map.
-          className="grid size-32 -rotate-3 place-items-center rounded-[14px] border-2 border-edge bg-thermal font-display text-[4rem] leading-none text-[#1c2340] tabular-nums shadow-[4px_5px_0_var(--edge)] dark:text-foreground"
+          className="bg-thermal grid size-32 -rotate-3 place-items-center rounded-[14px] border-2 border-edge font-display text-[4rem] leading-none text-[#1c2340] tabular-nums shadow-[4px_5px_0_var(--edge)] dark:text-foreground"
         >
           {left}
         </motion.span>
@@ -134,7 +134,7 @@ export function RoundView({
       </div>
 
       {/* The same exam sheet as in practice: the question number sits in the red margin. */}
-      <section className="relative rounded-card border-2 border-edge bg-card bg-margin py-5 pr-4 pl-14 shadow-(--elev-sticker) sm:py-6 sm:pr-6 sm:pl-16">
+      <section className="bg-margin relative rounded-card border-2 border-edge bg-card py-5 pr-4 pl-14 shadow-(--elev-sticker) sm:py-6 sm:pr-6 sm:pl-16">
         <span
           aria-hidden="true"
           className="absolute top-4 left-0 flex w-10 justify-end font-hand text-3xl leading-none whitespace-nowrap text-error-ink sm:top-5 sm:w-11"

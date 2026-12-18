@@ -1,18 +1,8 @@
 'use client';
 
-import {
-  ChevronDown,
-  Crown,
-  LogOut,
-  MessageCircle,
-  Moon,
-  Sun,
-  UserRound,
-  Users,
-} from 'lucide-react';
+import { ChevronDown, Crown, LogOut, MessageCircle, UserRound, Users } from 'lucide-react';
 import { Link, useRouter } from '@/i18n/navigation';
 import { useTranslations } from 'next-intl';
-import { useTheme } from 'next-themes';
 import { DropdownMenu } from 'radix-ui';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -22,7 +12,6 @@ import { Badge } from '@/components/ui/badge';
 import { apiFetch, ApiRequestError } from '@/lib/client/api';
 import { AUTHOR_TELEGRAM_URL } from '@/lib/shared/constants';
 import type { SessionUser } from '@/lib/shared/auth';
-import { inkThemeSwap } from '@/lib/client/ink-theme';
 import { cn } from '@/lib/utils';
 
 const itemClass = cn(
@@ -32,7 +21,6 @@ const itemClass = cn(
 
 export function AccountMenu({ user }: { user: SessionUser }) {
   const router = useRouter();
-  const { resolvedTheme, setTheme } = useTheme();
   const [signingOut, setSigningOut] = useState(false);
   const t = useTranslations('common');
   const fullName = [user.firstName, user.lastName].filter(Boolean).join(' ');
@@ -106,20 +94,6 @@ export function AccountMenu({ user }: { user: SessionUser }) {
               </Link>
             </DropdownMenu.Item>
           </WebOnly>
-          <DropdownMenu.Item
-            className={itemClass}
-            onSelect={(event) => {
-              const next = resolvedTheme === 'dark' ? 'light' : 'dark';
-              const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
-              // The ink spreads from the item that was picked.
-              inkThemeSwap({ x: rect.left + 24, y: rect.top + rect.height / 2 }, next, () =>
-                setTheme(next),
-              );
-            }}
-          >
-            {resolvedTheme === 'dark' ? <Sun /> : <Moon />}
-            {resolvedTheme === 'dark' ? t('lightTheme') : t('darkTheme')}
-          </DropdownMenu.Item>
           <DropdownMenu.Item asChild className={itemClass}>
             <a href={AUTHOR_TELEGRAM_URL} target="_blank" rel="noopener noreferrer">
               <MessageCircle />

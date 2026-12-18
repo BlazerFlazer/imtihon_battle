@@ -1,7 +1,6 @@
 'use client';
 
 import { usePathname, useRouter } from '@/i18n/navigation';
-import { useTheme } from 'next-themes';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { type Haptics, HapticsProvider, silentHaptics } from '@/lib/haptics/context';
 import { TMA_FLAG_KEY } from '@/lib/tma/flag';
@@ -11,7 +10,8 @@ import type * as SdkModule from '@telegram-apps/sdk-react';
 const TAB_ROOTS = ['/dashboard', '/practice', '/battle', '/leaderboard', '/profile'];
 
 /** Paper by day, the navy "night desk" by night: Telegram's own bars take the same colour. */
-const PAPER = { light: '#f6f1e7', dark: '#141a2e' } as const;
+// Telegram's own theme picks the white screens or the high-contrast forest ones.
+const PAPER = { light: '#ffffff', dark: '#04321e' } as const;
 
 type Sdk = typeof SdkModule;
 
@@ -24,7 +24,6 @@ export function TelegramBridge({ children }: { children: ReactNode }) {
   const [sdk, setSdk] = useState<Sdk | null>(null);
   const pathname = usePathname();
   const router = useRouter();
-  const { setTheme } = useTheme();
   const routerRef = useRef(router);
   routerRef.current = router;
 
@@ -42,7 +41,7 @@ export function TelegramBridge({ children }: { children: ReactNode }) {
           module.themeParams.bindCssVars();
           // Follow Telegram's theme, also when the user switches it with the app open.
           const applyTheme = (dark: boolean) => {
-            setTheme(dark ? 'dark' : 'light');
+            document.documentElement.classList.toggle('dark', dark);
             const paper = dark ? PAPER.dark : PAPER.light;
             if (module.miniApp.setHeaderColor.isAvailable()) module.miniApp.setHeaderColor(paper);
             if (module.miniApp.setBackgroundColor.isAvailable())
@@ -70,7 +69,7 @@ export function TelegramBridge({ children }: { children: ReactNode }) {
       cancelled = true;
       stopTheme?.();
     };
-  }, [setTheme]);
+  }, []);
 
   // Native back button on inner pages.
   useEffect(() => {

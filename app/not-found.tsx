@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 export default function NotFound() {
   const t = useTranslations('common');
   return (
-    <main className="flex min-h-dvh flex-col bg-grid px-4 py-6">
+    <main className="bg-grid flex min-h-dvh flex-col px-4 py-6">
       <Link
         href="/"
         className="w-fit rounded-field focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ring focus-visible:outline-solid"

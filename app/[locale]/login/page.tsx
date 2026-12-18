@@ -65,7 +65,7 @@ export default async function LoginPage({
     <div className="flex min-h-dvh flex-col">
       <SiteHeader showLogin={false} />
       <ClientMessages namespaces={['login']}>
-        <main className="flex flex-1 flex-col items-center bg-grid px-4 py-10 sm:py-16">
+        <main className="bg-grid flex flex-1 flex-col items-center px-4 py-10 sm:py-16">
           {/* An exam admission ticket, taped to the grid paper. */}
           <Card variant="sticker" tape className="w-full max-w-md p-0">
             <div className="border-b-2 border-dashed border-border px-6 pt-9 pb-6 sm:px-8">

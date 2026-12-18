@@ -14,7 +14,7 @@ interface AvatarProps {
   name: string;
   src?: string | null;
   size?: keyof typeof sizeClasses;
-  /** Gold ring for PRO members. */
+  /** A lime ring for PRO members. */
   pro?: boolean;
   className?: string;
 }
@@ -44,7 +44,7 @@ export function Avatar({ name, src, size = 'md', pro = false, className }: Avata
     <AvatarPrimitive.Root
       className={cn(
         'relative inline-flex shrink-0 overflow-hidden rounded-full select-none',
-        pro && 'bg-gradient-pro p-[2.5px]',
+        pro && 'bg-primary p-[2px]',
         sizeClasses[size],
         className,
       )}

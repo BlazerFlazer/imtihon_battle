@@ -9,15 +9,7 @@
     "profile": "Профиль",
     "friends": "Друзья",
     "pro": "PRO-подписка",
-    "lightTheme": "Светлая тема",
-    "darkTheme": "Тёмная тема",
     "feedback": "Написать отзыв",
-    "theme": {
-      "group": "Цветовая тема",
-      "light": "Светлая",
-      "dark": "Тёмная",
-      "system": "Как в системе"
-    },
     "language": {
       "label": "Язык: {current}"
     },

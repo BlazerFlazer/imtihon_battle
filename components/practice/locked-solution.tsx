@@ -12,7 +12,7 @@ import { WebOnly } from '@/lib/tma/mini-app';
 export function LockedSolution() {
   const t = useTranslations('common.lockedSolution');
   return (
-    <div className="relative overflow-hidden rounded-card border-2 border-dashed border-border-strong/40 bg-card bg-lines p-5">
+    <div className="bg-lines relative overflow-hidden rounded-card border-2 border-dashed border-border-strong/40 bg-card p-5">
       <div aria-hidden="true" className="flex flex-col gap-3 blur-[5px] select-none">
         {[92, 78, 85, 60, 88, 70, 82, 45].map((width, index) => (
           <div

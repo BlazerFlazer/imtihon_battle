@@ -1,14 +1,17 @@
 import type { ElementType, HTMLAttributes } from 'react';
 import { cn } from '@/lib/utils';
 
+/*
+ * Only for things that really are separate objects (a question, a player in the lobby). Lists,
+ * sections and tables use rules instead (`rule`, `divide-y`, the Table component).
+ */
 interface CardProps extends HTMLAttributes<HTMLElement> {
   /** Element to render, `div` by default (`section`, `article`, `li`…). */
   as?: ElementType;
-  /** sheet: paper resting on paper · outlined: a printed box in ink · sticker: ink box with a hard shadow. */
+  /** sheet: a 1px hairline · outlined / sticker: a 2px outline in the text colour. */
   variant?: 'sheet' | 'outlined' | 'sticker';
-  /** Slightly turned, like a sheet stuck on the desk. */
+  /** Former options, ignored: nothing is tilted or taped any more. */
   tilt?: 'left' | 'right';
-  /** A strip of tape across the top edge. */
   tape?: boolean;
 }
 
@@ -16,8 +19,8 @@ export function Card({
   as: Tag = 'div',
   className,
   variant = 'sheet',
-  tilt,
-  tape,
+  tilt: _tilt,
+  tape: _tape,
   children,
   ...props
 }: CardProps) {
@@ -25,44 +28,31 @@ export function Card({
     <Tag
       className={cn(
         'relative rounded-card bg-card text-card-foreground',
-        variant === 'sheet' && 'border border-border shadow-md',
-        variant === 'outlined' && 'border-2 border-border-strong',
-        variant === 'sticker' && 'border-2 border-edge shadow-(--elev-sticker)',
-        tilt === 'left' && 'md:-rotate-1',
-        tilt === 'right' && 'md:rotate-1',
+        variant === 'sheet' ? 'border border-border' : 'border-2 border-border-strong',
         className,
       )}
       {...props}
     >
-      {tape ? <Tape /> : null}
       {children}
     </Tag>
   );
 }
 
-/** Translucent masking tape; place inside a relatively positioned box. */
-export function Tape({ className }: { className?: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        'pointer-events-none absolute -top-3 left-1/2 z-10 h-6 w-24 -translate-x-1/2 -rotate-2 bg-marker/55 fill-grain [--fill:linear-gradient(rgb(255_228_92/0.55),rgb(255_228_92/0.55))] [clip-path:polygon(2%_0,98%_6%,100%_100%,0_94%)]',
-        className,
-      )}
-    />
-  );
+/** Former decoration; renders nothing. Remove call sites as screens are redrawn. */
+export function Tape(_props: { className?: string }) {
+  return null;
 }
 
 export function CardHeader({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('flex flex-col gap-1.5 p-6 pb-0', className)} {...props} />;
+  return <div className={cn('flex flex-col gap-2 p-6 pb-0', className)} {...props} />;
 }
 
 export function CardTitle({ className, ...props }: HTMLAttributes<HTMLHeadingElement>) {
-  return <h3 className={cn('text-lg font-bold', className)} {...props} />;
+  return <h3 className={cn('text-lg', className)} {...props} />;
 }
 
 export function CardDescription({ className, ...props }: HTMLAttributes<HTMLParagraphElement>) {
-  return <p className={cn('text-sm text-muted-foreground', className)} {...props} />;
+  return <p className={cn('text-sm text-ink-soft', className)} {...props} />;
 }
 
 export function CardContent({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
@@ -70,5 +60,5 @@ export function CardContent({ className, ...props }: HTMLAttributes<HTMLDivEleme
 }
 
 export function CardFooter({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('flex items-center gap-3 p-6 pt-0', className)} {...props} />;
+  return <div className={cn('flex items-center gap-4 p-6 pt-0', className)} {...props} />;
 }

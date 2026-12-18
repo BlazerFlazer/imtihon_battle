@@ -46,7 +46,7 @@ export function BadgeIcon({
     >
       {owned ? (
         <>
-          <span className="absolute inset-0 -z-10 bg-halftone opacity-25" />
+          <span className="bg-halftone absolute inset-0 -z-10 opacity-25" />
           {/* Inner ring, like the rim of a rubber stamp. */}
           <span className="absolute inset-1 rounded-full border border-current opacity-40" />
         </>

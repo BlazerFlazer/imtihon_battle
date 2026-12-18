@@ -7,7 +7,7 @@ export function BrandMark({ className }: { className?: string }) {
     <span
       aria-hidden="true"
       className={cn(
-        'grid size-9 -rotate-3 place-items-center rounded-[8px] border-2 border-edge bg-gradient-primary text-primary-foreground shadow-[2px_2px_0_var(--edge)]',
+        'bg-gradient-primary grid size-9 -rotate-3 place-items-center rounded-[8px] border-2 border-edge text-primary-foreground shadow-[2px_2px_0_var(--edge)]',
         className,
       )}
     >

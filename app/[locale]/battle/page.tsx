@@ -41,7 +41,7 @@ export default async function BattleHomePage() {
   return (
     <AppShell>
       {/* Battles get the heat map: the one place on the site that runs hot. */}
-      <header className="relative animate-thermal overflow-hidden rounded-card border-2 border-edge bg-thermal p-5 shadow-(--elev-sticker) sm:p-7">
+      <header className="animate-thermal bg-thermal relative overflow-hidden rounded-card border-2 border-edge p-5 shadow-(--elev-sticker) sm:p-7">
         <h1 className="font-display text-[1.75rem] leading-[1.15] text-balance sm:text-[2.25rem]">
           {t('title')}
         </h1>

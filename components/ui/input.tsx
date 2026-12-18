@@ -1,15 +1,16 @@
 import { forwardRef, type InputHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { cn } from '@/lib/utils';
 
-// A line on a printed form: no box, just the line you write on; focus turns it into blue pen.
+// A plain box: 2px outline, 4px corners. Hover darkens the outline, focus adds the ring 2px out,
+// an error turns the outline fuchsia.
 const fieldClasses = [
-  'w-full rounded-t-field rounded-b-none border-0 border-b-2 border-input bg-transparent px-1 text-base text-foreground',
-  'placeholder:text-muted-foreground',
-  'transition-[border-color,background-color] duration-150 ease-out outline-none',
+  'w-full rounded-field border-2 border-input bg-background px-4 text-base text-foreground',
+  'placeholder:text-ink-soft',
+  'transition-[border-color] duration-150 ease-out outline-none',
   'hover:border-border-strong',
-  'focus-visible:border-ring focus-visible:bg-primary-soft/40',
-  'aria-invalid:border-error-ink aria-invalid:bg-error-soft/40',
-  'disabled:cursor-not-allowed disabled:opacity-50',
+  'focus-visible:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+  'aria-invalid:border-error-ink',
+  'disabled:cursor-not-allowed disabled:opacity-40',
 ];
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(
@@ -28,12 +29,7 @@ export const Textarea = forwardRef<
     <textarea
       ref={ref}
       rows={rows}
-      className={cn(
-        fieldClasses,
-        // Ruled lines under the text, like a notebook page.
-        'min-h-24 resize-y bg-[linear-gradient(transparent_calc(1.75rem-1px),var(--grid-major)_calc(1.75rem-1px))] bg-size-[100%_1.75rem] bg-local py-1 leading-7',
-        className,
-      )}
+      className={cn(fieldClasses, 'min-h-24 resize-y py-3 leading-6', className)}
       {...props}
     />
   );

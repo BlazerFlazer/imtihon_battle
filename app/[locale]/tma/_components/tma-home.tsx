@@ -84,7 +84,7 @@ export function TmaHome({ miniAppUrl }: { miniAppUrl: string | null }) {
 
   return (
     <div
-      className="relative overflow-hidden rounded-card border-2 border-edge bg-card bg-ruled p-6 shadow-(--elev-sticker)"
+      className="bg-ruled relative overflow-hidden rounded-card border-2 border-edge bg-card p-6 shadow-(--elev-sticker)"
       aria-busy="true"
       aria-label={t('loading')}
     >
@@ -119,7 +119,7 @@ function Sheet({
         aria-hidden="true"
         className="absolute -top-5 right-5 grid size-14 rotate-6 place-items-center rounded-full border-2 border-edge bg-paper-2"
       >
-        <span className="absolute inset-1 rounded-full bg-halftone text-primary/35" />
+        <span className="bg-halftone absolute inset-1 rounded-full text-primary/35" />
         <span className="relative">{stamp}</span>
       </span>
       <h1 className="max-w-[16ch] font-display text-[1.6rem] leading-tight">{title}</h1>

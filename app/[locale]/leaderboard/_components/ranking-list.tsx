@@ -27,7 +27,7 @@ function RankCell({ rank }: { rank: number }) {
       >
         <span
           aria-hidden="true"
-          className="absolute inset-0.5 rounded-full bg-halftone text-[#1c2340]/20"
+          className="bg-halftone absolute inset-0.5 rounded-full text-[#1c2340]/20"
         />
         <span aria-hidden="true" className="relative font-display text-sm">
           {rank}
@@ -105,7 +105,7 @@ export function RankingList({
 }) {
   return (
     <ol
-      className="flex flex-col overflow-hidden rounded-card border border-border bg-card bg-margin shadow-md"
+      className="bg-margin shadow-md flex flex-col overflow-hidden rounded-card border border-border bg-card"
       aria-label={label}
     >
       {entries.map((entry) => (

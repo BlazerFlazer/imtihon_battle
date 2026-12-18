@@ -1,108 +1,103 @@
 'use client';
 
-import { BarChart3, CalendarDays, Trophy } from 'lucide-react';
 import { useState } from 'react';
 import { Field } from '@/components/ui/field';
 import { Input, Textarea } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Section } from './section';
+import { OnBoth, Section, Specimen } from './section';
+
+function Fields() {
+  const [code, setCode] = useState('');
+  const [attempt, setAttempt] = useState(0);
+  const wrong = code.length === 6 && code !== '482913';
+
+  return (
+    <div className="flex max-w-md flex-col gap-6">
+      <Field label="Xona kodi" hint="6 ta raqam. Kodni battle yaratgan odamdan oling.">
+        <Input inputMode="numeric" placeholder="000 000" className="data" />
+      </Field>
+      <Field
+        label="Kod: введите не 482913, чтобы увидеть ошибку"
+        error={wrong ? 'Bunday xona yoʻq. Kodni tekshiring.' : undefined}
+        shakeKey={attempt}
+      >
+        <Input
+          value={code}
+          inputMode="numeric"
+          className="data"
+          onChange={(event) => {
+            const next = event.target.value.replace(/\D/g, '').slice(0, 6);
+            setCode(next);
+            if (next.length === 6) setAttempt((value) => value + 1);
+          }}
+        />
+      </Field>
+      <Field label="Фокус (статичная копия)">
+        <Input
+          defaultValue="Aziz"
+          className="border-border-strong outline-2 outline-offset-2 outline-ring outline-solid"
+        />
+      </Field>
+      <Field label="Недоступно">
+        <Input disabled defaultValue="Telegram ID: avtomatik" />
+      </Field>
+      <Field label="Savoldagi xato" hint="Qisqa yozing: qaysi javob notoʻgʻri va nima uchun.">
+        <Textarea />
+      </Field>
+    </div>
+  );
+}
 
 export function FormsSection() {
-  const [dailyQuestion, setDailyQuestion] = useState(true);
-  const [streakReminder, setStreakReminder] = useState(false);
-  const [code, setCode] = useState('48A1');
-  const codeError = /^\d{0,6}$/.test(code) ? undefined : 'Kod faqat 6 ta raqamdan iborat boʻladi';
+  const [reminders, setReminders] = useState(true);
 
   return (
     <Section
       id="forms"
-      title="Поля, переключатели, вкладки"
-      description="Поля — строки бланка: только линия, на которой пишут; в фокусе она становится синей ручкой. Многострочное поле разлиновано. Ошибка связана с полем через aria-describedby. Вкладки — разделители в папке."
+      title="Поля и вкладки"
+      description="Поле: рамка 2 px, углы 4 px. Подпись сверху, подсказка или ошибка снизу. Ошибка трясёт поле и красит рамку в фуксию. Форма спрашивает минимум: вход только через Telegram."
     >
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="flex flex-col gap-5 rounded-card border border-border bg-card p-6">
-          <Field label="Battle kodi" hint="Oʻqituvchingiz bergan 6 xonali kod">
-            <Input inputMode="numeric" placeholder="123456" autoComplete="off" />
-          </Field>
-          <Field label="Battle kodi" error={codeError}>
-            <Input
-              inputMode="numeric"
-              value={code}
-              onChange={(event) => setCode(event.target.value)}
-              autoComplete="off"
-            />
-          </Field>
-          <Field label="Savoldagi xato" hint="Nima notoʻgʻri ekanini qisqacha yozing">
-            <Textarea placeholder="Masalan: javob B emas, C boʻlishi kerak" />
-          </Field>
-          <Field label="Oʻchirilgan maydon">
-            <Input disabled value="Tahrirlab boʻlmaydi" readOnly />
-          </Field>
-        </div>
+      <Specimen label="Поля на белом и на лесном экране">
+        <OnBoth>
+          <Fields />
+        </OnBoth>
+      </Specimen>
 
-        <div className="flex flex-col gap-6">
-          <div className="flex flex-col divide-y divide-border rounded-card border border-border bg-card">
-            <div className="flex items-center justify-between gap-4 p-5">
-              <div>
-                <Label htmlFor="daily-question">Kun savoli</Label>
-                <p className="text-sm text-muted-foreground">Har kuni ertalab botda bitta savol</p>
-              </div>
-              <Switch
-                id="daily-question"
-                checked={dailyQuestion}
-                onCheckedChange={setDailyQuestion}
-              />
-            </div>
-            <div className="flex items-center justify-between gap-4 p-5">
-              <div>
-                <Label htmlFor="streak-reminder">Seriya eslatmasi</Label>
-                <p className="text-sm text-muted-foreground">
-                  Kechqurun, agar bugun mashq qilmagan boʻlsangiz
-                </p>
-              </div>
-              <Switch
-                id="streak-reminder"
-                checked={streakReminder}
-                onCheckedChange={setStreakReminder}
-              />
-            </div>
-            <div className="flex items-center justify-between gap-4 p-5">
-              <div>
-                <Label htmlFor="disabled-switch">Oʻchirilgan</Label>
-                <p className="text-sm text-muted-foreground">Holat: disabled</p>
-              </div>
-              <Switch id="disabled-switch" disabled />
-            </div>
+      <Specimen label="Переключатель: прямоугольник, ручка пружинит и сжимается при нажатии">
+        <div className="flex flex-wrap items-center gap-8">
+          <div className="flex items-center gap-4">
+            <Switch id="kit-reminders" checked={reminders} onCheckedChange={setReminders} />
+            <Label htmlFor="kit-reminders">Kunlik eslatma</Label>
           </div>
-
-          <div className="rounded-card border border-border bg-card p-6">
-            <Tabs defaultValue="week">
-              <TabsList aria-label="Reyting davri" className="w-full sm:w-auto">
-                <TabsTrigger value="week">
-                  <CalendarDays /> Hafta
-                </TabsTrigger>
-                <TabsTrigger value="all">
-                  <Trophy /> Umumiy
-                </TabsTrigger>
-                <TabsTrigger value="friends">
-                  <BarChart3 /> Doʻstlar
-                </TabsTrigger>
-              </TabsList>
-              <TabsContent value="week" className="text-sm text-muted-foreground">
-                Haftalik reyting har dushanba 00:00 da yangilanadi.
-              </TabsContent>
-              <TabsContent value="all" className="text-sm text-muted-foreground">
-                Umumiy reyting butun vaqt davomida toʻplangan XP boʻyicha.
-              </TabsContent>
-              <TabsContent value="friends" className="text-sm text-muted-foreground">
-                Faqat siz qoʻshgan doʻstlar.
-              </TabsContent>
-            </Tabs>
+          <div className="flex items-center gap-4">
+            <Switch id="kit-off" disabled />
+            <Label htmlFor="kit-off" className="text-ink-soft">
+              Недоступен
+            </Label>
           </div>
         </div>
-      </div>
+      </Specimen>
+
+      <Specimen label="Вкладки: слова на линии, активная стоит на полосе 3 px">
+        <Tabs defaultValue="tests">
+          <TabsList>
+            <TabsTrigger value="tests">Testlar</TabsTrigger>
+            <TabsTrigger value="battles">Battlelar</TabsTrigger>
+            <TabsTrigger value="badges">Nishonlar</TabsTrigger>
+          </TabsList>
+          <TabsContent value="tests" className="text-ink-soft">
+            Testlar tarixi shu yerda.
+          </TabsContent>
+          <TabsContent value="battles" className="text-ink-soft">
+            Battlelar tarixi shu yerda.
+          </TabsContent>
+          <TabsContent value="badges" className="text-ink-soft">
+            Nishonlar shu yerda.
+          </TabsContent>
+        </Tabs>
+      </Specimen>
     </Section>
   );
 }

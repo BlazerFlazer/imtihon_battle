@@ -64,7 +64,7 @@ export function BattleScreen({ initial, realtime, userId, locale, share, qr }: B
   return (
     <div className="dark min-h-dvh bg-background text-foreground">
       {/* The heat-map strip that marks every battle screen. */}
-      <span aria-hidden="true" className="block h-2 animate-thermal bg-thermal" />
+      <span aria-hidden="true" className="animate-thermal bg-thermal block h-2" />
       <div className="flex min-h-[calc(100dvh-0.5rem)] flex-col gap-6 p-6 lg:p-10">
         <header className="flex items-center gap-4 border-b-2 border-dashed border-border pb-4">
           <span className="font-display text-xl">Imtihon Battle</span>
@@ -234,7 +234,7 @@ function ScreenCountdown({ snapshot, now }: { snapshot: BattleSnapshot; now: num
       <p className="font-hand text-[3rem] leading-none text-primary-ink">
         {t('questionOf', { n: question.index + 1, total: question.total })}
       </p>
-      <span className="grid size-64 -rotate-3 place-items-center rounded-[24px] border-4 border-edge bg-thermal font-display text-[9rem] leading-none tabular-nums shadow-[8px_10px_0_var(--edge)]">
+      <span className="bg-thermal grid size-64 -rotate-3 place-items-center rounded-[24px] border-4 border-edge font-display text-[9rem] leading-none tabular-nums shadow-[8px_10px_0_var(--edge)]">
         {left}
       </span>
     </div>

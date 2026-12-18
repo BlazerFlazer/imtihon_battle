@@ -22,7 +22,7 @@ export function JoinByCode() {
     <section
       id="join"
       // A ticket stub: perforated edge on top, the code written into a boxed field.
-      className="relative rounded-card border-2 border-dashed border-border-strong/50 bg-card bg-grid p-5"
+      className="bg-grid relative rounded-card border-2 border-dashed border-border-strong/50 bg-card p-5"
       aria-labelledby="join-heading"
     >
       <h2 id="join-heading" className="text-lg">

@@ -28,7 +28,7 @@ export function RankBadge({ rank, large }: { rank: number; large?: boolean }) {
       )}
     >
       {medal[rank - 1] ? (
-        <span aria-hidden="true" className="absolute inset-0 bg-halftone text-[#1c2340]/15" />
+        <span aria-hidden="true" className="bg-halftone absolute inset-0 text-[#1c2340]/15" />
       ) : null}
       <span className="relative">{rank}</span>
     </span>

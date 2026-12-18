@@ -150,7 +150,7 @@ export function Podium({
                 show3D && live.ready && 'opacity-0',
               )}
             >
-              <span className="absolute inset-0 bg-halftone text-[#1c2340]/15" />
+              <span className="bg-halftone absolute inset-0 text-[#1c2340]/15" />
               <span className="relative">{entry.rank}</span>
             </motion.div>
           </div>

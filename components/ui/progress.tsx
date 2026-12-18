@@ -12,10 +12,10 @@ interface ProgressProps extends ComponentProps<typeof ProgressPrimitive.Root> {
 }
 
 const toneClasses: Record<NonNullable<ProgressProps['tone']>, string> = {
-  primary: '[--fill:linear-gradient(var(--primary),var(--primary))]',
-  success: '[--fill:linear-gradient(var(--success),var(--success))]',
-  warning: '[--fill:linear-gradient(var(--warning),var(--warning))]',
-  pro: '[--fill:var(--iridescent)]',
+  primary: 'bg-primary',
+  success: 'bg-success',
+  warning: 'bg-warning',
+  pro: 'bg-primary',
 };
 
 export function Progress({
@@ -32,17 +32,16 @@ export function Progress({
     <ProgressPrimitive.Root
       value={value}
       max={max}
-      // A ruler: ink outline, a tick every tenth, the filled part in pen with grain.
+      // A flat bar in a 1px frame of the text colour, so lime still reads on white.
       className={cn(
-        'relative h-3 w-full overflow-hidden rounded-[3px] border-[1.5px] border-ink/70 bg-paper-2',
-        "after:pointer-events-none after:absolute after:inset-0 after:z-10 after:bg-[repeating-linear-gradient(90deg,transparent_0_calc(10%-1px),color-mix(in_oklab,var(--ink)_40%,transparent)_calc(10%-1px)_10%)] after:bg-size-[100%_45%] after:bg-no-repeat after:content-['']",
+        'relative h-3 w-full overflow-hidden rounded-xs border border-border-strong bg-background',
         className,
       )}
       {...props}
     >
       <ProgressPrimitive.Indicator
         className={cn(
-          'relative h-full fill-grain transition-[width] duration-500 ease-out-soft',
+          'h-full transition-[width] duration-500 ease-out-soft',
           toneClasses[tone],
           indicatorClassName,
         )}

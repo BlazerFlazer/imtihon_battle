@@ -3,7 +3,6 @@ import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { Brand } from '@/components/brand';
 import { LanguageSwitcher } from '@/components/language-switcher';
-import { ThemeToggle } from '@/components/theme-toggle';
 import { Button } from '@/components/ui/button';
 import { getCurrentUser } from '@/lib/auth/session';
 import { toSessionUser } from '@/lib/auth/users';
@@ -23,7 +22,6 @@ export async function SiteHeader({ showLogin = true }: { showLogin?: boolean }) 
           <Brand />
         </Link>
         <div className="flex items-center gap-1 sm:gap-2">
-          <ThemeToggle className="hidden sm:inline-flex" />
           <LanguageSwitcher signedIn={Boolean(user)} />
           {user ? (
             <AccountMenu user={toSessionUser(user)} />

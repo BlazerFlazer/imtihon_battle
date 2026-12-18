@@ -3,17 +3,17 @@
 import { useTranslations } from 'next-intl';
 import { motion, useAnimationControls, useReducedMotion } from 'framer-motion';
 import { useEffect, useRef, type ReactNode } from 'react';
-import { InkCheck, InkCircle, InkStrike } from '@/components/ink/marks';
+import { Check, X } from '@/components/icons';
 import { useHaptics } from '@/lib/haptics/context';
 import type { ANSWER_LETTERS } from '@/lib/shared/constants';
 import { cn } from '@/lib/utils';
 
 /**
- * idle      — not chosen yet
- * selected  — chosen, waiting for the server verdict
- * correct   — the right answer (chosen, or revealed after a mistake)
- * wrong     — chosen and wrong
- * dimmed    — another option after the round is decided
+ * idle      not chosen yet
+ * selected  chosen, waiting for the server verdict
+ * correct   the right answer (chosen, or revealed after a mistake)
+ * wrong     chosen and wrong
+ * dimmed    another option after the round is decided
  */
 export type AnswerState = 'idle' | 'selected' | 'correct' | 'wrong' | 'dimmed';
 
@@ -27,24 +27,24 @@ interface AnswerOptionProps {
 }
 
 /*
- * Options look like lines on an exam answer sheet: a printed bubble with the letter, the answer,
- * and a ruled line underneath. The chosen bubble gets a hand-drawn pen loop; the verdict arrives
- * as a green tick or a red strike-through (with a small shake).
+ * A full-width row: the letter in a square, then the answer. The choice shows at once (before
+ * the server answers); the verdict then fills the row: deep green on white or lime on dark
+ * for the right answer, fuchsia for a wrong one. Keys 1–4 / A–D pick (see the test runner).
  */
 const rowClasses: Record<AnswerState, string> = {
-  idle: 'border-b-ink/25 not-disabled:hover:bg-paper-2/80',
-  selected: 'border-b-ring bg-primary-soft/70',
-  correct: 'border-b-ok bg-success-soft',
-  wrong: 'border-b-check bg-error-soft',
-  dimmed: 'border-b-ink/15 opacity-55',
+  idle: 'border-input bg-background not-disabled:hover:border-border-strong',
+  selected: 'border-border-strong bg-foreground text-background',
+  correct: 'border-success bg-success text-success-foreground',
+  wrong: 'border-error bg-error-soft text-foreground',
+  dimmed: 'border-border bg-background opacity-40',
 };
 
-const bubbleClasses: Record<AnswerState, string> = {
-  idle: 'border-ink/70 text-ink group-hover/answer:border-ring group-hover/answer:text-primary-ink',
-  selected: 'border-ring text-primary-ink',
-  correct: 'border-success-ink text-success-ink',
-  wrong: 'border-error-ink text-error-ink',
-  dimmed: 'border-ink/40 text-ink-soft',
+const letterClasses: Record<AnswerState, string> = {
+  idle: 'bg-surface-2 text-foreground',
+  selected: 'bg-background text-foreground',
+  correct: 'bg-success-foreground text-success',
+  wrong: 'bg-error text-error-foreground',
+  dimmed: 'bg-surface-2 text-ink-soft',
 };
 
 export function AnswerOption({
@@ -71,11 +71,11 @@ export function AnswerOption({
     if (state === 'wrong') {
       haptics.notify('error');
       if (!reduceMotion)
-        void controls.start({ x: [0, -10, 9, -6, 4, 0], transition: { duration: 0.42 } });
+        void controls.start({ x: [0, -10, 8, -5, 3, 0], transition: { duration: 0.36 } });
     } else if (state === 'correct') {
       haptics.notify('success');
       if (!reduceMotion)
-        void controls.start({ scale: [1, 1.035, 1], transition: { duration: 0.36 } });
+        void controls.start({ scale: [1, 1.02, 1], transition: { duration: 0.24 } });
     }
   }, [state, controls, haptics, reduceMotion]);
 
@@ -92,47 +92,35 @@ export function AnswerOption({
         onSelect?.();
       }}
       className={cn(
-        'group/answer relative flex min-h-16 w-full cursor-pointer items-center gap-4 rounded-t-field border-b-2 border-dashed px-3 py-3 text-left',
-        'transition-[background-color,border-color,opacity] duration-150 ease-out',
-        'not-disabled:active:bg-paper-2',
-        'outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+        'group/answer relative flex min-h-16 w-full cursor-pointer items-center gap-4 rounded-button border-2 px-4 py-2 text-left',
+        'transition-[background-color,border-color,color,opacity] duration-100 ease-out',
+        'not-disabled:active:scale-[0.99]',
+        'outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
         'disabled:cursor-default',
         rowClasses[state],
         className,
       )}
     >
-      <span aria-hidden="true" className="relative grid size-11 shrink-0 place-items-center">
-        <span
-          className={cn(
-            'grid size-9 place-items-center rounded-full border-[1.5px] font-display text-sm font-bold transition-colors duration-150',
-            bubbleClasses[state],
-          )}
-        >
-          {letter}
-        </span>
-        {state === 'selected' || state === 'correct' || state === 'wrong' ? (
-          <InkCircle
-            key={state}
-            className={cn(
-              'absolute -inset-1.5 size-14',
-              state === 'selected' && 'text-primary-ink',
-              state === 'correct' && 'text-ok',
-              state === 'wrong' && 'text-check',
-            )}
-          />
-        ) : null}
+      <span
+        aria-hidden="true"
+        className={cn(
+          'grid size-10 shrink-0 place-items-center rounded-xs data text-base font-semibold transition-colors duration-100',
+          letterClasses[state],
+        )}
+      >
+        {letter}
       </span>
-      <span className="flex-1 text-base font-semibold text-foreground">
+      <span
+        className={cn(
+          'flex-1 text-base font-semibold',
+          state === 'wrong' && 'line-through decoration-error decoration-2',
+        )}
+      >
         <span className="sr-only">{letter}. </span>
-        {/* The strike covers only the answer text, not the empty rest of the row. */}
-        <span className="relative">
-          {children}
-          {state === 'wrong' ? (
-            <InkStrike className="absolute -inset-x-1.5 top-1/2 h-2.5 -translate-y-1/2 text-check" />
-          ) : null}
-        </span>
+        {children}
       </span>
-      {state === 'correct' ? <InkCheck className="size-9 shrink-0 text-ok" /> : null}
+      {state === 'correct' ? <Check className="size-6 shrink-0" /> : null}
+      {state === 'wrong' ? <X className="size-6 shrink-0 text-error-ink" /> : null}
       {state === 'correct' || state === 'wrong' ? (
         <span className="sr-only">
           {state === 'correct' ? t('correctAnswer') : t('wrongAnswer')}

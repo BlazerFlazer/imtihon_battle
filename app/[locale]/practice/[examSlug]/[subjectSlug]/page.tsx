@@ -80,7 +80,7 @@ export default async function SubjectPage({ params }: { params: Promise<Params> 
 
         {/* The table of contents of an exercise book: one ruled sheet, topic numbers in the margin. */}
         <ClientMessages namespaces={['practice']}>
-          <ol className="mt-8 rounded-card border border-border bg-card bg-margin shadow-md">
+          <ol className="bg-margin shadow-md mt-8 rounded-card border border-border bg-card">
             {subject.topics.map((topic, index) => {
               const stat = progress.get(topic.id);
               const locked = topic.isPremium && !isPro;

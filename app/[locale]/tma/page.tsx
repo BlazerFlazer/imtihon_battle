@@ -13,7 +13,7 @@ export default function TmaPage() {
 
   return (
     // Graph paper under a single sheet: the entry screen is the first thing the Mini App shows.
-    <main className="min-h-dvh bg-grid px-4 pt-[max(env(safe-area-inset-top),1.5rem)] pb-[max(env(safe-area-inset-bottom),1.5rem)]">
+    <main className="bg-grid min-h-dvh px-4 pt-[max(env(safe-area-inset-top),1.5rem)] pb-[max(env(safe-area-inset-bottom),1.5rem)]">
       <div className="mx-auto flex w-full max-w-lg flex-col gap-8">
         <Brand />
         <ClientMessages namespaces={['tma']}>

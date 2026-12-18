@@ -9,15 +9,7 @@
     "profile": "Profile",
     "friends": "Friends",
     "pro": "PRO plan",
-    "lightTheme": "Light theme",
-    "darkTheme": "Dark theme",
     "feedback": "Send feedback",
-    "theme": {
-      "group": "Colour theme",
-      "light": "Light",
-      "dark": "Dark",
-      "system": "System"
-    },
     "language": {
       "label": "Language: {current}"
     },

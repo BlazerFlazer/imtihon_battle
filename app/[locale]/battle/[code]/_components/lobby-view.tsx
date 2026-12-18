@@ -72,7 +72,7 @@ export function LobbyView({
           <p className="mt-2 font-display text-[3rem] leading-none tracking-wide tabular-nums min-[400px]:text-[3.5rem] sm:text-[4rem]">
             <ScrambleText
               text={formatBattleCode(snapshot.code)}
-              className="mark-marker font-mono"
+              className="font-mono mark-marker"
             />
           </p>
           <p className="mt-4 text-base font-semibold">

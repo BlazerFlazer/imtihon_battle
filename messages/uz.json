@@ -9,15 +9,7 @@
     "profile": "Profil",
     "friends": "Doʻstlar",
     "pro": "PRO obuna",
-    "lightTheme": "Yorugʻ mavzu",
-    "darkTheme": "Tungi mavzu",
     "feedback": "Fikr bildirish",
-    "theme": {
-      "group": "Rang mavzusi",
-      "light": "Yorugʻ",
-      "dark": "Tungi",
-      "system": "Tizim"
-    },
     "language": {
       "label": "Til: {current}"
     },

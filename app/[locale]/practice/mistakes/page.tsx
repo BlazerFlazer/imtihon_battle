@@ -88,7 +88,7 @@ export default async function MistakesPage() {
         ) : (
           <>
             {isPro ? (
-              <section className="mt-8 flex flex-col gap-4 rounded-card border-2 border-edge bg-card bg-grid p-5 shadow-(--elev-sticker) sm:flex-row sm:items-center sm:justify-between">
+              <section className="bg-grid mt-8 flex flex-col gap-4 rounded-card border-2 border-edge bg-card p-5 shadow-(--elev-sticker) sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <h2 className="text-lg">{t('readyTitle')}</h2>
                   <p className="text-sm text-ink-soft">
@@ -125,7 +125,7 @@ export default async function MistakesPage() {
 
             <h2 className="mt-8 text-lg">{t('weakTitle')}</h2>
             {/* Weakest first, numbered in red in the margin of one ruled sheet. */}
-            <ol className="mt-3 rounded-card border border-border bg-card bg-margin shadow-md">
+            <ol className="bg-margin shadow-md mt-3 rounded-card border border-border bg-card">
               {topics.map((topic, index) => {
                 const tone = accuracyTone(topic.correct, topic.total);
                 return (

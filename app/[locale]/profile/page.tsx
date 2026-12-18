@@ -62,7 +62,7 @@ function Section({
   return (
     <section
       className={cn(
-        'min-w-0 rounded-card border border-border bg-card p-5 shadow-md sm:p-6',
+        'shadow-md min-w-0 rounded-card border border-border bg-card p-5 sm:p-6',
         className,
       )}
     >
@@ -115,7 +115,7 @@ export default async function ProfilePage() {
       <section className="relative overflow-hidden rounded-card border-2 border-edge bg-card shadow-(--elev-sticker)">
         <p
           aria-hidden="true"
-          className="border-b-2 border-dashed border-border bg-paper-2 bg-dots px-5 py-2 font-hand text-lg leading-none text-ink-soft sm:px-6"
+          className="bg-dots border-b-2 border-dashed border-border bg-paper-2 px-5 py-2 font-hand text-lg leading-none text-ink-soft sm:px-6"
         >
           {t('recordBook')}
         </p>
@@ -326,7 +326,7 @@ export default async function ProfilePage() {
                     {owned ? (
                       <span
                         aria-hidden="true"
-                        className="absolute inset-1 rounded-full bg-halftone text-primary/25"
+                        className="bg-halftone absolute inset-1 rounded-full text-primary/25"
                       />
                     ) : null}
                     <span className="relative">

@@ -30,7 +30,7 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
   return (
     <div className="flex min-h-dvh flex-col">
       <SiteHeader />
-      <main className="flex flex-1 flex-col items-center justify-center bg-grid px-4 py-10">
+      <main className="bg-grid flex flex-1 flex-col items-center justify-center px-4 py-10">
         {/* An invitation card pinned to the desk. */}
         <Card
           variant="sticker"

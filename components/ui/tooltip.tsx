@@ -19,7 +19,7 @@ export function TooltipContent({
       <TooltipPrimitive.Content
         sideOffset={sideOffset}
         className={cn(
-          'z-50 max-w-64 rounded-field bg-foreground px-3 py-2 text-sm font-medium text-background shadow-lg',
+          'z-50 max-w-64 rounded-sm bg-foreground px-4 py-2 text-sm font-medium text-background',
           'data-[state=delayed-open]:animate-pop-in',
           className,
         )}
