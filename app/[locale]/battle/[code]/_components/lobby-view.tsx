@@ -1,7 +1,7 @@
 'use client';
 
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Copy, Crown, LogOut, MonitorPlay, Play, Send, Smartphone } from 'lucide-react';
+import { Crown, LogOut, MonitorPlay, Play, Send, Smartphone } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { useState } from 'react';
@@ -17,6 +17,11 @@ import { BATTLE_MAX_PLAYERS, BATTLE_QUESTION_TIME_MS, type Locale } from '@/lib/
 import { localize } from '@/lib/shared/localized';
 import { cn } from '@/lib/utils';
 import { QrCode } from '../../_components/qr-code';
+import { AvatarStack } from '@/components/motion/avatar-stack';
+import { CopyButton } from '@/components/motion/copy-button';
+import { AnimatedNumber } from '@/components/ui/animated-number';
+import { blur, duration, exit, spring } from '@/lib/motion';
+import { ScrambleText } from '@/components/motion/scramble-text';
 import { copyText } from './copy';
 
 interface LobbyViewProps {
@@ -65,7 +70,10 @@ export function LobbyView({
         <div className="min-w-0">
           <p className="font-hand text-xl leading-none text-primary-ink">{t('code')}</p>
           <p className="mt-2 font-display text-[3rem] leading-none tracking-wide tabular-nums min-[400px]:text-[3.5rem] sm:text-[4rem]">
-            <span className="mark-marker">{formatBattleCode(snapshot.code)}</span>
+            <ScrambleText
+              text={formatBattleCode(snapshot.code)}
+              className="mark-marker font-mono"
+            />
           </p>
           <p className="mt-4 text-base font-semibold">
             {localize(snapshot.subjectTitle, locale)} · {topic}
@@ -77,14 +85,15 @@ export function LobbyView({
             })}
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
-            <Button
+            <CopyButton
               size="sm"
               variant="secondary"
-              leftIcon={<Copy />}
-              onClick={() => void copyText(share.web, t('copied'), te('COPY_FAILED'))}
-            >
-              {t('copyLink')}
-            </Button>
+              text={share.web}
+              label={t('copyLink')}
+              copiedLabel={tc('copiedShort')}
+              toastText={t('copied')}
+              failedText={te('COPY_FAILED')}
+            />
             <Button size="sm" variant="secondary" leftIcon={<Send />} asChild>
               <a href={telegramShare} target="_blank" rel="noopener noreferrer">
                 {t('sendTelegram')}
@@ -114,19 +123,35 @@ export function LobbyView({
 
       <section aria-labelledby="players-heading" className="flex-1">
         <div className="flex items-baseline justify-between gap-3">
-          <h2 id="players-heading" className="text-lg">
-            {t('players')}
-          </h2>
+          <div className="flex items-center gap-3">
+            <h2 id="players-heading" className="text-lg">
+              {t('players')}
+            </h2>
+            {/* Who is in, at a glance: a stack that fans out on hover. */}
+            {snapshot.players.length > 1 ? (
+              <AvatarStack
+                people={snapshot.players.map((player) => ({
+                  id: player.userId,
+                  name: player.name,
+                  photoUrl: player.photoUrl,
+                }))}
+                max={5}
+                label={t('players')}
+                className="hidden sm:block"
+              />
+            ) : null}
+          </div>
           <span
             className="font-hand text-xl leading-none text-primary-ink tabular-nums"
             aria-live="polite"
           >
-            {snapshot.players.length} / {BATTLE_MAX_PLAYERS}
+            <AnimatedNumber value={snapshot.players.length} fromZero={false} /> /{' '}
+            {BATTLE_MAX_PLAYERS}
           </span>
         </div>
         {snapshot.players.length === 0 ? (
           <p className="mt-3 rounded-card border-2 border-dashed border-border-strong/40 p-6 text-center font-hand text-xl leading-snug text-primary-ink">
-            {t('empty')}
+            <span className="text-shimmer">{t('empty')}</span>
           </p>
         ) : (
           <ul className="mt-3 grid grid-cols-3 gap-2 min-[480px]:grid-cols-4 sm:grid-cols-5">
@@ -137,10 +162,20 @@ export function LobbyView({
                   <motion.li
                     key={player.userId}
                     layout={reduceMotion ? false : 'position'}
-                    initial={reduceMotion ? false : { opacity: 0, scale: 0.6 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}
-                    transition={{ type: 'spring', stiffness: 420, damping: 26 }}
+                    // A new player's tag flies in from the right and lands with a small bounce;
+                    // one who leaves drops away quicker than they came.
+                    initial={
+                      reduceMotion
+                        ? { opacity: 0 }
+                        : { opacity: 0, x: 48, rotate: 8, scale: 0.8, filter: blur.soft }
+                    }
+                    animate={{ opacity: 1, x: 0, rotate: 0, scale: 1, filter: blur.none }}
+                    exit={
+                      reduceMotion
+                        ? { opacity: 0 }
+                        : { opacity: 0, scale: 0.7, y: 12, transition: exit(duration.slow) }
+                    }
+                    transition={reduceMotion ? { duration: duration.base } : spring.bouncy}
                     // Name tags stuck on the wall, each at its own slight angle.
                     className="flex min-w-0 flex-col items-center gap-1.5 rounded-[6px] border-2 border-edge bg-card px-1 pt-2.5 pb-2 shadow-[2px_2px_0_var(--edge)] odd:-rotate-1 even:rotate-1"
                   >
@@ -215,7 +250,7 @@ export function LobbyView({
               className="size-2.5 animate-pulse rounded-full bg-check motion-reduce:animate-none"
               aria-hidden="true"
             />
-            {t('waiting', { name: snapshot.hostName })}
+            <span className="text-shimmer">{t('waiting', { name: snapshot.hostName })}</span>
           </p>
           <Button
             variant="ghost"

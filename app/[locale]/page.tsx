@@ -10,6 +10,7 @@ import { InkCheck, InkCircle, InkArrow, InkUnderline } from '@/components/ink/ma
 import { SiteHeader } from '@/components/site-header';
 import { Scene3D } from '@/components/three/scene-3d';
 import { AnimatedNumber } from '@/components/ui/animated-number';
+import { RevealText, revealSpan } from '@/components/motion/reveal-text';
 import { Button } from '@/components/ui/button';
 import { Tape } from '@/components/ui/card';
 import { getCurrentUser } from '@/lib/auth/session';
@@ -83,11 +84,16 @@ export default async function HomePage() {
           <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-4 px-4 pt-10 pb-12 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:gap-8 lg:py-20">
             <div>
               <h1 className="font-display text-[2rem] leading-[1.1] sm:text-[2.75rem] lg:text-[3.4rem]">
-                {t.rich('heroTitle', {
-                  mark: (chunks) => <span className="mark-marker">{chunks}</span>,
-                })}
+                <RevealText text={t.raw('heroTitle') as string} />
               </h1>
-              <p className="mt-5 max-w-xl text-lg text-ink-soft">{t('heroText')}</p>
+              <p className="mt-5 max-w-xl text-lg text-ink-soft">
+                {/* The second line trails the heading by ~120 ms. */}
+                <RevealText
+                  text={t('heroText')}
+                  delay={120 + revealSpan(t.raw('heroTitle') as string) / 2}
+                  step={18}
+                />
+              </p>
               <div className="mt-8 flex flex-col gap-4 sm:flex-row">
                 <Button asChild size="lg" leftIcon={<LogIn />}>
                   <Link href="/login">{t('startFree')}</Link>
@@ -223,7 +229,7 @@ export default async function HomePage() {
               <MarginNote arrow="down" className="absolute -top-14 left-4 md:-left-4">
                 {t('noBuyingRank')}
               </MarginNote>
-              <div className="relative isolate overflow-hidden rounded-card border-2 border-edge bg-gradient-pro shadow-(--elev-sticker) md:rotate-1">
+              <div className="edge-glow relative isolate overflow-hidden rounded-card border-2 border-edge bg-gradient-pro shadow-(--elev-sticker) md:rotate-1">
                 <div className="pointer-events-none absolute -top-6 -right-8 -z-10 w-60 sm:w-72">
                   <Scene3D kind="crystal" />
                 </div>

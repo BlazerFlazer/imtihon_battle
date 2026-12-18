@@ -5,7 +5,7 @@ import { APP_TIMEZONE, type Locale } from './constants';
  * without Uzbek locale data fall back to "5,485" while the server prints "5 485", which broke
  * hydration; ru-RU data is everywhere, so both locales format through it.
  */
-const numberLocale: Record<Locale, string> = { uz: 'ru-RU', ru: 'ru-RU', en: 'en-US' };
+export const numberLocale: Record<Locale, string> = { uz: 'ru-RU', ru: 'ru-RU', en: 'en-US' };
 
 const currencyLabel: Record<Locale, string> = { uz: 'soʻm', ru: 'сум', en: 'UZS' };
 

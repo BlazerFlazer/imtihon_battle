@@ -1,6 +1,7 @@
 'use client';
 
-import { Copy, Send, Share2 } from 'lucide-react';
+import { Send, Share2 } from 'lucide-react';
+import { CopyButton } from '@/components/motion/copy-button';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -46,15 +47,16 @@ export function InviteCard({ links }: { links: InviteLinks }) {
         <code className="min-w-0 flex-1 truncate font-mono text-sm font-semibold text-primary-ink">
           {link}
         </code>
-        <Button
+        <CopyButton
           size="sm"
           variant="secondary"
-          leftIcon={<Copy />}
-          onClick={() => void copyLink()}
+          text={link}
+          label={t('copy')}
+          copiedLabel={tc('copiedShort')}
+          toastText={tc('linkCopied')}
+          failedText={t('copyFailed')}
           aria-label={tc('copyLink')}
-        >
-          {t('copy')}
-        </Button>
+        />
       </div>
       <div className="mt-3 flex flex-col gap-2 sm:flex-row">
         <Button leftIcon={<Send />} asChild className="sm:flex-1">

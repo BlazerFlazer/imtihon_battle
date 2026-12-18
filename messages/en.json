@@ -102,6 +102,8 @@
     "streakDays": "{count}-day streak",
     "copyLink": "Copy link",
     "linkCopied": "Link copied",
+    "copiedShort": "Copied",
+    "clear": "Clear",
     "sendTelegram": "Send on Telegram",
     "cancel": "Cancel",
     "addFailed": "Couldn’t add.",
@@ -352,6 +354,7 @@
     "rightAnswer": "Correct answer: {letter}",
     "keysHint": "Pick an option: <kbd>1–4</kbd> or <kbd>A–D</kbd>",
     "check": "Check",
+    "checking": "Checking…",
     "timerLeft": "Time left: {seconds} s",
     "results": {
       "great": "Excellent result!",
@@ -744,6 +747,8 @@
       "pick": "Choose a receipt photo",
       "formats": "JPG, PNG or WEBP · up to {mb} MB",
       "submit": "Send receipt",
+      "sending": "Sending…",
+      "sentShort": "Sent",
       "eta": "It’s usually checked within a few hours. The result comes through the Telegram bot."
     },
     "status": {

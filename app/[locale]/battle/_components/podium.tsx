@@ -66,7 +66,9 @@ export function Podium({
 
   useEffect(() => {
     if (!celebrate || reduceMotion || top.length === 0) return;
-    const timer = setTimeout(() => void fireConfetti(), 900);
+    // Out of the winner's stand, once it has risen.
+    const winner = standNodes.current[columns.findIndex((column) => column.place === 1)];
+    const timer = setTimeout(() => void fireConfetti(winner), 900);
     return () => clearTimeout(timer);
     // Once per mount: a finished battle does not change.
     // eslint-disable-next-line react-hooks/exhaustive-deps

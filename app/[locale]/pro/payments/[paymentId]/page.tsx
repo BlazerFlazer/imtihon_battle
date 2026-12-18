@@ -1,4 +1,4 @@
-import { CircleCheck, CircleX, Clock, Crown, LayoutDashboard, RotateCcw, Send } from 'lucide-react';
+import { CircleX, Clock, Crown, LayoutDashboard, RotateCcw, Send } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
@@ -13,6 +13,7 @@ import { getUserPayment } from '@/lib/payments/service';
 import { formatDateTime, formatDay, formatUzs } from '@/lib/shared/format';
 import { rejectReasonCodeOf } from '@/lib/shared/payments';
 import { cn } from '@/lib/utils';
+import { ApprovedMark } from './_components/approved-mark';
 import { StatusPoller } from './_components/status-poller';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -110,7 +111,7 @@ export default async function PaymentStatusPage({
             </>
           ) : status === 'APPROVED' ? (
             <>
-              <CircleCheck className="size-10 text-success-ink" aria-hidden="true" />
+              <ApprovedMark paymentId={payment.id} label={tc('paymentStatus.APPROVED')} />
               <h2 className="mt-3 text-xl">{t('approvedTitle')}</h2>
               <p className="mt-1 text-pretty text-ink-soft">
                 {isProActive(user) && user.proUntil

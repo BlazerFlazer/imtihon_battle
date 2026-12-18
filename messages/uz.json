@@ -102,6 +102,8 @@
     "streakDays": "{count} kunlik seriya",
     "copyLink": "Havolani nusxalash",
     "linkCopied": "Havola nusxalandi",
+    "copiedShort": "Nusxa olindi",
+    "clear": "Tozalash",
     "sendTelegram": "Telegramda yuborish",
     "cancel": "Bekor qilish",
     "addFailed": "Qoʻshib boʻlmadi.",
@@ -352,6 +354,7 @@
     "rightAnswer": "Toʻgʻri javob: {letter}",
     "keysHint": "Variantni tanlang: <kbd>1–4</kbd> yoki <kbd>A–D</kbd>",
     "check": "Tekshirish",
+    "checking": "Tekshirilmoqda…",
     "timerLeft": "Qolgan vaqt: {seconds} soniya",
     "results": {
       "great": "Ajoyib natija!",
@@ -744,6 +747,8 @@
       "pick": "Chek rasmini tanlang",
       "formats": "JPG, PNG yoki WEBP · {mb} MB gacha",
       "submit": "Chekni yuborish",
+      "sending": "Yuborilmoqda…",
+      "sentShort": "Yuborildi",
       "eta": "Odatda bir necha soat ichida tekshiriladi. Natija Telegram bot orqali keladi."
     },
     "status": {

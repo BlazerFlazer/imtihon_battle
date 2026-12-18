@@ -17,8 +17,9 @@ export function AppShell({ children, className }: { children: ReactNode; classNa
           </div>
         </aside>
         <main
+          // Each page develops out of a light blur, so a skeleton gives way softly.
           className={cn(
-            'w-full min-w-0 flex-1 px-4 pt-8 pb-12 sm:px-6 sm:pt-10 lg:pb-16 lg:pl-4',
+            'animate-unblur w-full min-w-0 flex-1 px-4 pt-8 pb-12 sm:px-6 sm:pt-10 lg:pb-16 lg:pl-4',
             className,
           )}
         >

@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import { House, Share2, Swords } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
@@ -13,6 +14,9 @@ import { battleXp } from '@/lib/shared/progression';
 import { Leaderboard } from '../../_components/leaderboard';
 import { Podium } from '../../_components/podium';
 import { AddOpponents } from './add-opponents';
+import { RevealText } from '@/components/motion/reveal-text';
+import { ScrambleText } from '@/components/motion/scramble-text';
+import { useHaptics } from '@/lib/haptics/context';
 import { copyText } from './copy';
 
 export function ResultsView({
@@ -33,6 +37,12 @@ export function ResultsView({
   const me = entries.find((entry) => entry.userId === meId);
   const subject = localize(snapshot.subjectTitle, locale);
   const xp = me ? battleXp(me.score, me.rank, entries.length) : null;
+  const haptics = useHaptics();
+  const won = me?.rank === 1;
+  useEffect(() => {
+    // The winner feels it in the Mini App as the podium rises.
+    if (won) haptics.notify('success');
+  }, [won, haptics]);
 
   const shareResult = async () => {
     const text = me
@@ -58,7 +68,7 @@ export function ResultsView({
     <div className="flex flex-col gap-6">
       <header>
         <h1 className="font-display text-[1.75rem] leading-tight text-balance sm:text-[2.25rem]">
-          {t('title')}
+          <RevealText text={t('title')} />
         </h1>
         <p className="mt-1 text-ink-soft">
           {t('meta', {
@@ -75,7 +85,8 @@ export function ResultsView({
         // The marked result slip: the place is written large by the examiner, circled in red.
         <section className="relative overflow-hidden rounded-card border-2 border-edge bg-card bg-ruled p-5 text-center shadow-(--elev-sticker)">
           <p className="relative mx-auto w-fit px-5 py-1 font-display text-[2.5rem] leading-tight tabular-nums">
-            {t('place', { rank: me.rank })}
+            {/* The place decodes itself once the podium has risen. */}
+            <ScrambleText text={t('place', { rank: me.rank })} delayMs={700} durationMs={520} />
             <InkCircle stretch animate className="absolute inset-0 size-full text-check" />
           </p>
           <p className="mt-2 font-semibold">

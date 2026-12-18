@@ -1,85 +1,65 @@
 'use client';
 
+import NumberFlow from '@number-flow/react';
 import { useLocale } from 'next-intl';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Locale } from '@/lib/shared/constants';
-import { formatNumber } from '@/lib/shared/format';
+import { numberLocale } from '@/lib/shared/format';
 import { cn } from '@/lib/utils';
 
 interface AnimatedNumberProps {
   value: number;
-  /** Format for display; defaults to the page language's digit grouping. */
-  format?: (value: number) => string;
-  durationMs?: number;
+  /** Text glued to the number, e.g. "+" or " XP". Kept inside so it moves with the digits. */
+  prefix?: string;
+  suffix?: string;
+  /** Count up from zero the first time it scrolls into view (landing counters, results). */
+  fromZero?: boolean;
   className?: string;
 }
 
-/** Fast start, soft landing — close to cubic-bezier(0.22, 1, 0.36, 1). */
-const easeOut = (t: number) => 1 - (1 - t) ** 4;
-
 /**
- * Counts from the previous value to the new one — for XP, points and stats.
- * Starts once it is on screen. Frames are written straight into the DOM: re-rendering React on
- * every frame is costly on phones. Plain requestAnimationFrame, so pages that only need a counter
- * (the landing) don't load an animation library.
+ * An odometer: only the digits that change roll, up when the number grows and down when it
+ * shrinks. Grouping follows the page language. Reduced motion → the number just changes.
  */
 export function AnimatedNumber({
   value,
-  format: customFormat,
-  durationMs = 900,
+  prefix,
+  suffix,
+  fromZero = true,
   className,
 }: AnimatedNumberProps) {
   const locale = useLocale() as Locale;
-  const localeFormat = useCallback((value: number) => formatNumber(value, locale), [locale]);
-  const format = customFormat ?? localeFormat;
   const ref = useRef<HTMLSpanElement>(null);
-  const digits = useRef<HTMLSpanElement>(null);
-  const shown = useRef(0);
-  const [inView, setInView] = useState(false);
+  const [shown, setShown] = useState(!fromZero);
 
   useEffect(() => {
+    if (shown) return;
     const element = ref.current;
     if (!element) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry?.isIntersecting) return;
-        setInView(true);
+        setShown(true);
         observer.disconnect();
       },
       { rootMargin: '-40px' },
     );
     observer.observe(element);
     return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!inView) return;
-    const paint = (current: number) => {
-      shown.current = current;
-      if (digits.current) digits.current.textContent = format(Math.round(current));
-    };
-    const from = shown.current;
-    if (from === value || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      paint(value);
-      return;
-    }
-    let frame = 0;
-    const start = performance.now();
-    const step = (now: number) => {
-      const progress = Math.min(1, (now - start) / durationMs);
-      paint(from + (value - from) * easeOut(progress));
-      if (progress < 1) frame = requestAnimationFrame(step);
-    };
-    frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
-  }, [inView, value, durationMs, format]);
+  }, [shown]);
 
   return (
-    <span ref={ref} className={cn('tabular-nums', className)}>
-      <span ref={digits} aria-hidden="true">
-        {format(0)}
-      </span>
-      <span className="sr-only">{format(value)}</span>
+    <span ref={ref} className={cn('inline-block tabular-nums', className)}>
+      <NumberFlow
+        value={shown ? value : 0}
+        locales={numberLocale[locale]}
+        format={{ maximumFractionDigits: 0 }}
+        prefix={prefix}
+        suffix={suffix}
+        spinTiming={{ duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }}
+        opacityTiming={{ duration: 260, easing: 'ease-out' }}
+        transformTiming={{ duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }}
+      />
     </span>
   );
 }

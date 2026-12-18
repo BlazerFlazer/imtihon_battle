@@ -56,7 +56,7 @@ export function LanguageSwitcher({
         <DropdownMenu.Content
           align="end"
           sideOffset={8}
-          className="z-50 w-48 origin-(--radix-dropdown-menu-content-transform-origin) rounded-card border-2 border-edge bg-card p-1.5 text-card-foreground shadow-(--elev-sticker) data-[state=open]:animate-pop-in"
+          className="menu-grow z-50 w-48 origin-(--radix-dropdown-menu-content-transform-origin) rounded-card border-2 border-edge bg-card p-1.5 text-card-foreground shadow-(--elev-sticker)"
         >
           <DropdownMenu.RadioGroup
             value={locale}

@@ -22,6 +22,7 @@ import { Badge } from '@/components/ui/badge';
 import { apiFetch, ApiRequestError } from '@/lib/client/api';
 import { AUTHOR_TELEGRAM_URL } from '@/lib/shared/constants';
 import type { SessionUser } from '@/lib/shared/auth';
+import { inkThemeSwap } from '@/lib/client/ink-theme';
 import { cn } from '@/lib/utils';
 
 const itemClass = cn(
@@ -68,7 +69,7 @@ export function AccountMenu({ user }: { user: SessionUser }) {
         <DropdownMenu.Content
           align="end"
           sideOffset={8}
-          className="z-50 w-64 origin-(--radix-dropdown-menu-content-transform-origin) rounded-card border border-border bg-card p-2 text-card-foreground shadow-(--elev-lg) data-[state=open]:animate-pop-in"
+          className="menu-grow z-50 w-64 origin-(--radix-dropdown-menu-content-transform-origin) rounded-card border border-border bg-card p-2 text-card-foreground shadow-(--elev-lg)"
         >
           <div className="flex items-center gap-3 px-3 py-2.5">
             <Avatar name={fullName} src={user.photoUrl} size="md" pro={user.isPro} />
@@ -107,7 +108,14 @@ export function AccountMenu({ user }: { user: SessionUser }) {
           </WebOnly>
           <DropdownMenu.Item
             className={itemClass}
-            onSelect={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
+            onSelect={(event) => {
+              const next = resolvedTheme === 'dark' ? 'light' : 'dark';
+              const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+              // The ink spreads from the item that was picked.
+              inkThemeSwap({ x: rect.left + 24, y: rect.top + rect.height / 2 }, next, () =>
+                setTheme(next),
+              );
+            }}
           >
             {resolvedTheme === 'dark' ? <Sun /> : <Moon />}
             {resolvedTheme === 'dark' ? t('lightTheme') : t('darkTheme')}

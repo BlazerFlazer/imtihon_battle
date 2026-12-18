@@ -11,6 +11,7 @@ import { InkCheck, InkCircle } from '@/components/ink/marks';
 import { MathText } from '@/components/math-text';
 import { ScoreSheet } from '@/components/paper/score-sheet';
 import { AnimatedNumber } from '@/components/ui/animated-number';
+import { RevealText } from '@/components/motion/reveal-text';
 import { Button } from '@/components/ui/button';
 import { ApiRequestError } from '@/lib/client/api';
 import { useApiFetch } from '@/lib/client/api-context';
@@ -105,7 +106,7 @@ export function ResultsView({
               id="results-title"
               className="mt-1 font-hand text-[2.1rem] leading-none font-semibold tracking-normal text-error-ink"
             >
-              {title}
+              <RevealText text={title} step={60} />
             </h1>
           </div>
           {/* The score sheet below states the same result for screen readers. */}

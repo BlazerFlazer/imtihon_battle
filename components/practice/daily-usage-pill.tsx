@@ -1,5 +1,6 @@
 import { Infinity as InfinityIcon, Zap } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { AnimatedNumber } from '@/components/ui/animated-number';
 import type { DailyUsageInfo } from '@/lib/shared/practice';
 import { cn } from '@/lib/utils';
 
@@ -46,8 +47,9 @@ export function DailyUsagePill({
     >
       <Zap className="size-4" aria-hidden="true" />
       <span className="font-semibold">{t('left')}</span>
+      {/* Rolls down one digit at a time as questions are used up. */}
       <span className="tabular-nums">
-        {remaining} / {usage.limit}
+        <AnimatedNumber value={remaining} fromZero={false} /> / {usage.limit}
       </span>
     </span>
   );

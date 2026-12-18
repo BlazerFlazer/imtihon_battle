@@ -1,9 +1,11 @@
 'use client';
 
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { CheckDraw } from '@/components/motion/check-draw';
+import { SwapText } from '@/components/motion/swap-text';
+import { blur, duration, exit, spring } from '@/lib/motion';
 import { Clock, SkipForward, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { InkCheck } from '@/components/ink/marks';
 import { MathText } from '@/components/math-text';
 import { AnswerOption, type AnswerState } from '@/components/ui/answer-option';
 import { Button } from '@/components/ui/button';
@@ -41,10 +43,15 @@ export function CountdownSplash({ snapshot, now }: { snapshot: BattleSnapshot; n
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span
           key={left}
-          initial={reduceMotion ? false : { scale: 1.6, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          exit={reduceMotion ? { opacity: 0 } : { scale: 0.6, opacity: 0 }}
-          transition={{ duration: 0.3 }}
+          // Each number is stamped down out of a blur; the old one sinks away faster.
+          initial={reduceMotion ? { opacity: 0 } : { scale: 1.6, opacity: 0, filter: blur.strong }}
+          animate={{ scale: 1, opacity: 1, filter: blur.none }}
+          exit={
+            reduceMotion
+              ? { opacity: 0 }
+              : { scale: 0.6, opacity: 0, filter: blur.soft, transition: exit(duration.slow) }
+          }
+          transition={reduceMotion ? { duration: duration.base } : spring.bouncy}
           // A big stamp on the heat map.
           className="grid size-32 -rotate-3 place-items-center rounded-[14px] border-2 border-edge bg-thermal font-display text-[4rem] leading-none text-[#1c2340] tabular-nums shadow-[4px_5px_0_var(--edge)] dark:text-foreground"
         >
@@ -172,7 +179,7 @@ export function RoundView({
 
       {!revealed && snapshot.isPlayer ? (
         <p className="text-center font-hand text-xl leading-snug text-primary-ink" role="status">
-          {snapshot.myAnswer ? t('accepted') : t('faster')}
+          <SwapText>{snapshot.myAnswer ? t('accepted') : t('faster')}</SwapText>
         </p>
       ) : null}
 
@@ -227,8 +234,9 @@ function MyResult({ points, correct }: { points: number | null; correct: boolean
         : 'border-dashed border-border-strong/50 text-ink-soft';
   return (
     <motion.p
-      initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 12, filter: blur.soft }}
+      animate={{ opacity: 1, y: 0, filter: blur.none }}
+      transition={reduceMotion ? { duration: duration.base } : spring.smooth}
       className={cn(
         // The verdict, written in the margin by the examiner's pen.
         'flex items-center justify-center gap-2 rounded-card border-2 px-4 py-2.5 font-hand text-[1.75rem] leading-none',
@@ -238,7 +246,7 @@ function MyResult({ points, correct }: { points: number | null; correct: boolean
     >
       {correct === true ? (
         <>
-          <InkCheck className="size-7" animate />
+          <CheckDraw size="sm" className="size-7" />
           {t('correct', { points: formatNumber(points ?? 0, locale) })}
         </>
       ) : correct === false ? (

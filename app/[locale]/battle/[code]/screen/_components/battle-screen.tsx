@@ -204,7 +204,7 @@ function ScreenLobby({
           </AnimatePresence>
           {snapshot.players.length === 0 ? (
             <li className="font-hand text-[2rem] leading-none text-primary-ink">
-              {t('screen.waiting')}
+              <span className="text-shimmer">{t('screen.waiting')}</span>
             </li>
           ) : null}
         </ul>

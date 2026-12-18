@@ -1,11 +1,13 @@
 'use client';
 
-import { Check, Copy, ImageUp, RefreshCw, Send } from 'lucide-react';
+import { Check, Copy, ImageUp, Loader2, RefreshCw, Send } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
 import { useEffect, useId, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { InkCheck } from '@/components/ink/marks';
+import { IconSwap } from '@/components/motion/icon-swap';
+import { SwapText } from '@/components/motion/swap-text';
 import { Button } from '@/components/ui/button';
 import { ApiRequestError } from '@/lib/client/api';
 import { useApiFetch } from '@/lib/client/api-context';
@@ -82,6 +84,7 @@ export function CheckoutFlow({ card, initialPlan }: { card: CardDisplay; initial
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
   const plan = getProPlan(planId);
   const t = useTranslations('pro.checkout');
   const tc = useTranslations('common');
@@ -162,6 +165,7 @@ export function CheckoutFlow({ card, initialPlan }: { card: CardDisplay; initial
     form.set('receipt', file);
     try {
       const payment = await apiFetch<PaymentView>('/api/payments', { method: 'POST', body: form });
+      setSent(true);
       toast.success(t('sent'));
       router.push(`/pro/payments/${payment.id}`);
     } catch (error) {
@@ -229,11 +233,15 @@ export function CheckoutFlow({ card, initialPlan }: { card: CardDisplay; initial
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           <Button
             variant={copied ? 'secondary' : 'primary'}
-            leftIcon={copied ? <Check /> : <Copy />}
+            leftIcon={
+              <IconSwap swapKey={copied ? 'done' : 'copy'}>
+                {copied ? <Check /> : <Copy />}
+              </IconSwap>
+            }
             loading={copying}
             onClick={() => void copyCardNumber()}
           >
-            {copied ? t('numberCopied') : t('copyNumber')}
+            <SwapText>{copied ? t('numberCopied') : t('copyNumber')}</SwapText>
           </Button>
           <Button variant="secondary" leftIcon={<Copy />} onClick={() => void copyAmount()}>
             {t('amount', { amount: formatUzs(plan.priceUzs, locale) })}
@@ -301,12 +309,20 @@ export function CheckoutFlow({ card, initialPlan }: { card: CardDisplay; initial
           size="lg"
           fullWidth
           className="mt-4"
-          leftIcon={<Send />}
-          loading={sending}
+          variant={sent ? 'success' : 'primary'}
+          leftIcon={
+            <IconSwap swapKey={sent ? 'sent' : sending ? 'sending' : 'send'}>
+              {sent ? <Check /> : sending ? <Loader2 className="animate-spin" /> : <Send />}
+            </IconSwap>
+          }
+          aria-busy={sending || undefined}
           disabled={!file}
-          onClick={() => void submit()}
+          onClick={() => {
+            if (!sending) void submit();
+          }}
         >
-          {t('submit')}
+          {/* Send receipt → Sending… → Sent, without the button jumping in width. */}
+          <SwapText>{sent ? t('sentShort') : sending ? t('sending') : t('submit')}</SwapText>
         </Button>
         <p className="mt-2 text-center text-sm text-ink-soft">{t('eta')}</p>
       </Step>

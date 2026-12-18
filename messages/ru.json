@@ -102,6 +102,8 @@
     "streakDays": "Серия: {count, plural, one {# день} few {# дня} many {# дней} other {# дня}}",
     "copyLink": "Скопировать ссылку",
     "linkCopied": "Ссылка скопирована",
+    "copiedShort": "Скопировано",
+    "clear": "Очистить",
     "sendTelegram": "Отправить в Telegram",
     "cancel": "Отмена",
     "addFailed": "Не удалось добавить.",
@@ -352,6 +354,7 @@
     "rightAnswer": "Правильный ответ: {letter}",
     "keysHint": "Выберите вариант: <kbd>1–4</kbd> или <kbd>A–D</kbd>",
     "check": "Проверить",
+    "checking": "Проверяем…",
     "timerLeft": "Осталось времени: {seconds} с",
     "results": {
       "great": "Отличный результат!",
@@ -744,6 +747,8 @@
       "pick": "Выберите фото чека",
       "formats": "JPG, PNG или WEBP · до {mb} МБ",
       "submit": "Отправить чек",
+      "sending": "Отправляем…",
+      "sentShort": "Отправлено",
       "eta": "Обычно проверка занимает несколько часов. Результат придёт через Telegram-бота."
     },
     "status": {

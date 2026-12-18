@@ -47,17 +47,20 @@ export function BadgeCelebration() {
     return () => window.removeEventListener(BADGE_CHECK_EVENT, onCheck);
   }, [check]);
 
+  const badgeRef = useRef<HTMLDivElement>(null);
   const current = queue[0];
   const currentCode = current?.code;
 
   useEffect(() => {
     if (!currentCode) return;
-    void burstConfetti();
+    // Out of the badge, once the dialog has opened around it.
+    const timer = setTimeout(() => void burstConfetti(badgeRef.current), 220);
     // Seen as soon as it is on screen: closing the tab must not replay it forever.
     void apiFetch('/api/me/badges', {
       method: 'POST',
       body: JSON.stringify({ codes: [currentCode] }),
     }).catch(() => undefined);
+    return () => clearTimeout(timer);
   }, [currentCode, apiFetch]);
 
   const next = () => setQueue((items) => items.slice(1));
@@ -66,7 +69,7 @@ export function BadgeCelebration() {
     <Dialog open={current !== undefined} onOpenChange={(open) => (!open ? next() : undefined)}>
       {current ? (
         <DialogContent className="text-center">
-          <div className="flex justify-center pt-2">
+          <div ref={badgeRef} className="flex justify-center pt-2">
             <BadgeIcon code={current.code} size="lg" className="animate-pop-in" />
           </div>
           <p className="mt-5 text-sm font-bold text-primary-ink">{t('new')}</p>

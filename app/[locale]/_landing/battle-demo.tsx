@@ -109,7 +109,9 @@ export function BattleDemo({ autoStart = false }: { autoStart?: boolean }) {
             </div>
           </div>
           <div>
-            <p className="font-bold">{finished ? t('result') : t('waiting')}</p>
+            <p className="font-bold">
+              {finished ? t('result') : <span className="text-shimmer">{t('waiting')}</span>}
+            </p>
             <ol className="mt-3 flex flex-col gap-2">
               {(finished ? board : board.filter((row) => !row.me)).map((row, index) => (
                 <motion.li

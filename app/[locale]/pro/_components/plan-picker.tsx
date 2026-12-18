@@ -1,9 +1,9 @@
 'use client';
 
-import { Check } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { useState } from 'react';
+import { CheckDraw } from '@/components/motion/check-draw';
 import { Button } from '@/components/ui/button';
 import { DEFAULT_PRO_PLAN_ID, PRO_PLANS, type ProPlanId } from '@/lib/shared/constants';
 import { formatUzs } from '@/lib/shared/format';
@@ -60,7 +60,7 @@ export function PlanPicker({ isPro, pendingId }: { isPro: boolean; pendingId: st
                       active ? 'border-edge bg-pen text-white' : 'border-border-strong/50',
                     )}
                   >
-                    {active ? <Check className="size-3.5" strokeWidth={3} /> : null}
+                    {active ? <CheckDraw size="sm" circle={false} className="size-4" /> : null}
                   </span>
                 </span>
                 <span className="font-display text-2xl whitespace-nowrap text-primary-ink tabular-nums sm:text-xl lg:text-2xl">

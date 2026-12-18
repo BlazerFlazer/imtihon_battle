@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { redirectTo } from '@/lib/i18n/server';
+import { TiltCard } from '@/components/motion/tilt-card';
 import { AppShell } from '@/components/app-shell';
 import { ClientMessages } from '@/components/client-messages';
 import { InkCheck } from '@/components/ink/marks';
@@ -106,24 +107,26 @@ export default async function ProPage() {
     <AppShell>
       <div className="max-w-3xl">
         {/* The holographic PRO sheet: iridescent grain under a pane of fluted glass. */}
-        <section className="relative overflow-hidden rounded-card border-2 border-edge bg-gradient-pro p-3 shadow-(--elev-sticker)">
-          <div className="relative rounded-[6px] border border-white/60 bg-fluted p-5 text-pro-foreground sm:p-7">
-            <span
-              aria-hidden="true"
-              className="absolute top-4 right-4 grid size-14 rotate-12 place-items-center rounded-full border-2 border-[#1c2340] bg-white/40 sm:size-16"
-            >
-              <Crown className="size-7 sm:size-8" />
-            </span>
-            <h1 className="max-w-[15ch] pr-14 font-display text-[1.75rem] leading-[1.15] text-balance sm:max-w-none sm:text-[2.25rem]">
-              {isPro ? t('titlePro') : t('titleFree')}
-            </h1>
-            <p className="mt-3 max-w-lg text-base font-semibold text-pretty">
-              {isPro && user.proUntil
-                ? t('textPro', { date: formatDay(user.proUntil, locale) })
-                : t('textFree')}
-            </p>
-          </div>
-        </section>
+        <TiltCard>
+          <section className="edge-glow relative overflow-hidden rounded-card border-2 border-edge bg-gradient-pro p-3 shadow-(--elev-sticker)">
+            <div className="relative rounded-[6px] border border-white/60 bg-fluted p-5 text-pro-foreground sm:p-7">
+              <span
+                aria-hidden="true"
+                className="absolute top-4 right-4 grid size-14 rotate-12 place-items-center rounded-full border-2 border-[#1c2340] bg-white/40 sm:size-16"
+              >
+                <Crown className="size-7 sm:size-8" />
+              </span>
+              <h1 className="max-w-[15ch] pr-14 font-display text-[1.75rem] leading-[1.15] text-balance sm:max-w-none sm:text-[2.25rem]">
+                {isPro ? t('titlePro') : t('titleFree')}
+              </h1>
+              <p className="mt-3 max-w-lg text-base font-semibold text-pretty">
+                {isPro && user.proUntil
+                  ? t('textPro', { date: formatDay(user.proUntil, locale) })
+                  : t('textFree')}
+              </p>
+            </div>
+          </section>
+        </TiltCard>
 
         {pending ? (
           <Link

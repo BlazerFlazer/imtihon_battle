@@ -29,6 +29,7 @@
     "icons": "tsx --tsconfig scripts/tsconfig.json scripts/make-icons.tsx"
   },
   "dependencies": {
+    "@number-flow/react": "^0.6.2",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "@react-three/drei": "^10.7.9",

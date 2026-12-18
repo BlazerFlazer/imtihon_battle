@@ -1,5 +1,4 @@
 import {
-  ArrowRight,
   Flame,
   LogIn,
   PlayCircle,
@@ -16,6 +15,9 @@ import { Link } from '@/i18n/navigation';
 import { redirectTo } from '@/lib/i18n/server';
 import { percent } from '@/components/practice/accuracy';
 import { SubjectIcon } from '@/components/practice/subject-icon';
+import { AnimatedNumber } from '@/components/ui/animated-number';
+import { MoreArrow } from '@/components/motion/more-arrow';
+import { RevealText } from '@/components/motion/reveal-text';
 import { AppShell } from '@/components/app-shell';
 import { PageHeader } from '@/components/paper/page-header';
 import { Panel, ruledRow } from '@/components/paper/panel';
@@ -30,7 +32,6 @@ import { getResumableAttempt } from '@/lib/profile/dashboard';
 import { getMyPlaces } from '@/lib/progress/leaderboard';
 import { PRO_HREF } from '@/lib/routes';
 import { WebOnly } from '@/lib/tma/mini-app';
-import { formatNumber } from '@/lib/shared/format';
 import { localize } from '@/lib/shared/localized';
 import { currentStreak, levelProgress, streakAtRisk } from '@/lib/shared/progression';
 import { cn } from '@/lib/utils';
@@ -68,11 +69,8 @@ export default async function DashboardPage() {
   return (
     <AppShell>
       <PageHeader
-        title={t.rich('hello', {
-          name: user.firstName,
-          mark: (chunks) => <span className="mark-marker">{chunks}</span>,
-        })}
-        note={greeting}
+        title={<RevealText text={t.raw('hello') as string} values={{ name: user.firstName }} />}
+        note={<RevealText text={greeting} delay={120} step={30} />}
       />
 
       <ScoreSheet
@@ -82,7 +80,7 @@ export default async function DashboardPage() {
           {
             icon: <Sparkles aria-hidden="true" />,
             label: tc('levelN', { level: level.level }),
-            value: `${formatNumber(user.xp, locale)} XP`,
+            value: <AnimatedNumber value={user.xp} suffix=" XP" />,
             footer: (
               <>
                 <Progress
@@ -171,7 +169,7 @@ export default async function DashboardPage() {
               aria-label={t('testProgress')}
             />
           </div>
-          <Button asChild rightIcon={<ArrowRight />}>
+          <Button asChild rightIcon={<MoreArrow />}>
             <Link href={`/practice/test/${resumable.id}`}>{tc('continue')}</Link>
           </Button>
         </section>
@@ -200,8 +198,9 @@ export default async function DashboardPage() {
           title={t('weakTitle')}
           tilt="left"
           action={
-            <Link href={'/practice/mistakes'} className="link-ink">
+            <Link href={'/practice/mistakes'} className="inline-flex items-center gap-1 link-ink">
               {tc('all')}
+              <MoreArrow />
             </Link>
           }
         >
@@ -244,8 +243,9 @@ export default async function DashboardPage() {
           tilt="right"
           className="bg-grid"
           action={
-            <Link href="/practice" className="link-ink">
+            <Link href="/practice" className="inline-flex items-center gap-1 link-ink">
               {t('catalog')}
+              <MoreArrow />
             </Link>
           }
         >
