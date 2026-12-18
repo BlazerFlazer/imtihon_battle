@@ -1033,7 +1033,7 @@
     "welcome": "{brand} — DTM va IELTSga doʻstlar bilan birga tayyorlaning.\n\n• Mavzular boʻyicha testlar va xatolar ustida ishlash\n• Jonli battlelar: 6 xonali kod bilan xonaga kiring\n• Haftalik reyting, seriya va nishonlar\n\nBuyruqlar: /battle — battle yaratish, /stats — statistikam, /pro — PRO holati, /settings — eslatmalar, /feedback — muallifga yozish.",
     "roomWaiting": "Battle xonasi {code} sizni kutmoqda!",
     "login": {
-      "code": "🔐 Saytga kirish kodi: <b>{code}</b>\n\n{minutes} daqiqa amal qiladi. Kodni hech kimga bermang va faqat {site} saytiga kiriting.",
+      "code": "🔐 Saytga kirish kodi: {code}\n\n{minutes} daqiqa amal qiladi. Kodni hech kimga bermang va faqat {site} saytiga kiriting.",
       "expired": "Bu kirish havolasi eskirgan. Saytda «Kodni botdan olish» tugmasini yana bosing.",
       "banned": "Hisobingiz bloklangan. Savollar boʻlsa, @policecoding ga yozing."
     },

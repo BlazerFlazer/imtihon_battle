@@ -32,7 +32,8 @@ export async function handleLoginStart(ctx: Context, requestId: string): Promise
   const site = publicAppUrl()?.replace(/^https?:\/\//, '') ?? 'imtihon-battle.vercel.app';
   await ctx.reply(
     t('bot.login.code', {
-      code: formatLoginCode(code),
+      // Bold through the value: tags inside the message itself would be read as ICU rich text.
+      code: `<b>${formatLoginCode(code)}</b>`,
       minutes: LOGIN_CODE_TTL_SECONDS / 60,
       site,
     }),

@@ -1033,7 +1033,7 @@
     "welcome": "{brand} — prepare for DTM and IELTS together with friends.\n\n• Topic tests and fixing your mistakes\n• Live battles: join a room with a 6-digit code\n• Weekly leaderboard, streaks and badges\n\nCommands: /battle — create a battle, /stats — my stats, /pro — PRO status, /settings — reminders, /feedback — message the author.",
     "roomWaiting": "Battle room {code} is waiting for you!",
     "login": {
-      "code": "🔐 Your sign-in code for the website: <b>{code}</b>\n\nValid for {minutes} minutes. Never share it, and enter it only on {site}.",
+      "code": "🔐 Your sign-in code for the website: {code}\n\nValid for {minutes} minutes. Never share it, and enter it only on {site}.",
       "expired": "This sign-in link has expired. Press “Get a code in the bot” on the website again.",
       "banned": "Your account is blocked. If you have questions, write to @policecoding."
     },
