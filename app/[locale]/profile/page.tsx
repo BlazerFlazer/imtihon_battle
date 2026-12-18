@@ -24,6 +24,7 @@ import { formatDay, formatNumber, tashkentDateKey } from '@/lib/shared/format';
 import { localize } from '@/lib/shared/localized';
 import { cn } from '@/lib/utils';
 import { ActivityHeatmap } from './_components/activity-heatmap';
+import { DeleteAccount } from './_components/delete-account';
 import { HistoryTabs } from './_components/history-tabs';
 import { SubjectAccuracyChart } from './_components/subject-accuracy-chart';
 
@@ -284,6 +285,13 @@ export default async function ProfilePage() {
           </a>
         </Button>
       </section>
+
+      {/* Inside Telegram the next launch signs in again and would start a new account at once. */}
+      <WebOnly>
+        <ClientMessages namespaces={['profile']}>
+          <DeleteAccount />
+        </ClientMessages>
+      </WebOnly>
     </AppShell>
   );
 }

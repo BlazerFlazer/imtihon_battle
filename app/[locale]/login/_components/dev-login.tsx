@@ -41,7 +41,7 @@ export function DevLogin({ users, next }: { users: DevLoginUser[]; next: string 
 
   if (users.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-ink-soft">
         {t.rich('devNoUsers', {
           code: (chunks) => <code className="font-mono">{chunks}</code>,
         })}
@@ -58,15 +58,15 @@ export function DevLogin({ users, next }: { users: DevLoginUser[]; next: string 
             disabled={pending !== null}
             onClick={() => void signIn(user.telegramId)}
             className={cn(
-              'flex w-full cursor-pointer items-center gap-3 rounded-field border border-border bg-card px-3 py-2.5 text-left transition-colors duration-150',
-              'hover:border-border-strong hover:bg-muted focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-solid',
+              'flex w-full cursor-pointer items-center gap-3 rounded-xs border border-border bg-background px-3 py-2.5 text-left transition-colors duration-100',
+              'hover:border-border-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
               'disabled:cursor-not-allowed disabled:opacity-60',
             )}
           >
             <Avatar name={user.name} src={user.photoUrl} size="sm" pro={user.isPro} />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-bold">{user.name}</span>
-              <span className="block text-xs text-muted-foreground">
+              <span className="block text-xs text-ink-soft">
                 {pending === user.telegramId ? t('signingIn') : tc('level', { level: user.level })}
               </span>
             </span>

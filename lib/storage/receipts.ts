@@ -1,5 +1,5 @@
 import 'server-only';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { ApiError } from '@/lib/api/errors';
 import { storageEnv, type StorageEnv } from '@/lib/env.server';
@@ -13,6 +13,8 @@ export interface StoredReceipt {
 interface ReceiptStore {
   put(key: string, bytes: Uint8Array, contentType: ReceiptMimeType): Promise<void>;
   get(key: string): Promise<StoredReceipt | null>;
+  /** Deletes the given receipts; keys that are already gone are fine. */
+  remove(keys: string[]): Promise<void>;
 }
 
 /** <userId>/<paymentId>-<random>.<ext> — checked before touching storage, so a key can never escape. */
@@ -56,6 +58,19 @@ function supabaseStore(env: StorageEnv): ReceiptStore {
       if (!response.ok) throw new Error(`Receipt download failed: ${response.status}`);
       return { bytes: new Uint8Array(await response.arrayBuffer()), contentType };
     },
+    async remove(keys) {
+      keys.forEach(assertKey);
+      if (keys.length === 0) return;
+      const response = await fetch(
+        `${env.url}/storage/v1/object/${encodeURIComponent(env.receiptsBucket)}`,
+        {
+          method: 'DELETE',
+          headers: { ...auth, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prefixes: keys }),
+        },
+      );
+      if (!response.ok) throw new Error(`Receipt removal failed: ${response.status}`);
+    },
   };
 }
 
@@ -76,6 +91,10 @@ function diskStore(root: string): ReceiptStore {
         if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
         throw error;
       }
+    },
+    async remove(keys) {
+      keys.forEach(assertKey);
+      await Promise.all(keys.map((key) => rm(path.join(root, key), { force: true })));
     },
   };
 }

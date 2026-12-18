@@ -56,8 +56,20 @@ export function SiteFooter() {
           </a>
         </div>
       </div>
-      <div className="mx-auto max-w-7xl border-t border-border px-4 py-4 sm:px-6">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-border px-4 py-4 sm:px-6">
         <p className="data text-xs text-ink-soft">© {new Date().getFullYear()} Imtihon Battle</p>
+        <ul className="flex flex-wrap gap-x-6 text-sm">
+          <li>
+            <Link href={'/privacy'} className={linkClass}>
+              {t('footer.privacy')}
+            </Link>
+          </li>
+          <li>
+            <Link href={'/terms'} className={linkClass}>
+              {t('footer.terms')}
+            </Link>
+          </li>
+        </ul>
       </div>
     </footer>
   );

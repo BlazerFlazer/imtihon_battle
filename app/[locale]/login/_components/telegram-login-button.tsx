@@ -91,7 +91,7 @@ export function TelegramLoginButton({ botUsername, next }: { botUsername: string
         className={ready && !submitting ? 'opacity-100' : 'pointer-events-none opacity-0'}
       />
       {submitting ? (
-        <p role="status" className="absolute text-sm font-semibold text-muted-foreground">
+        <p role="status" className="absolute text-sm font-semibold text-ink-soft">
           {t('checking')}
         </p>
       ) : null}

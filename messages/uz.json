@@ -35,21 +35,21 @@
       "tagline": "DTM va IELTSga tayyorgarlik: mavzuli testlar, xatolar tahlili va battlelar.",
       "sections": "Sayt boʻlimlari",
       "contactTitle": "Muallif bilan bogʻlanish",
-      "contactText": "Taklif, savol yoki xato boʻlsa, toʻgʻridan-toʻgʻri yozing."
+      "contactText": "Taklif, savol yoki xato boʻlsa, toʻgʻridan-toʻgʻri yozing.",
+      "privacy": "Maxfiylik",
+      "terms": "Foydalanish shartlari"
     },
     "toHome": "Bosh sahifaga",
     "retry": "Qayta urinish",
     "notFound": {
-      "note": "Bu sahifa imtihondan qochib ketdi",
       "title": "Bunday sahifa yoʻq",
       "text": "Havola eskirgan yoki manzilda xato bor. Bosh sahifadan davom eting."
     },
     "error": {
-      "note": "siyoh toʻkilib ketdi…",
       "title": "Nimadir xato ketdi",
-      "text": "Sahifani ochib boʻlmadi. Qayta urinib koʻring — odatda bu yordam beradi.",
+      "text": "Sahifani ochib boʻlmadi. Qayta urinib koʻring, odatda bu yordam beradi.",
       "report": "Takrorlansa, yozing:",
-      "code": "xato kodi"
+      "code": "Xato kodi"
     },
     "days": "{count} kun",
     "levelN": "{level}-daraja",
@@ -298,24 +298,24 @@
   },
   "login": {
     "metaTitle": "Kirish",
-    "title": "Imtihon Battleʼga <mark>kirish</mark>",
-    "note": "Telegram orqali bir bosishda — parol kerak emas",
+    "title": "Imtihon Battleʼga kirish",
+    "note": "Telegram orqali bir bosishda, parolsiz.",
     "notConfigured": "Telegram orqali kirish hali sozlanmagan: <code>NEXT_PUBLIC_TELEGRAM_BOT_USERNAME</code> koʻrsatilmagan.",
     "or": "yoki",
     "openApp": "Telegram ilovasida ochish",
-    "payNote": "PRO faqat saytda sotiladi. Shu yerda Telegram orqali kiring — keyin toʻlov sahifasiga qaytasiz.",
-    "widgetHint": "Raqamni kiritgandan soʻng tasdiqlash SMS emas, Telegram ilovasiga «Telegram» chatida xabar boʻlib keladi — «Confirm» tugmasini bosing.",
+    "payNote": "PRO faqat saytda sotiladi. Shu yerda Telegram orqali kiring, keyin toʻlov sahifasiga qaytasiz.",
+    "widgetHint": "Raqamni kiritgandan soʻng tasdiqlash SMS emas, Telegram ilovasidagi «Telegram» chatiga xabar boʻlib keladi. Oʻsha yerda «Confirm» tugmasini bosing.",
     "code": {
       "get": "Kodni botdan olish",
       "getHint": "Telegram tasdiqlovi kelmasa: bot 6 xonali kod yuboradi.",
-      "step1": "1. Botni oching — {bot} kod yuboradi",
+      "step1": "1. Botni oching: {bot} kod yuboradi",
       "openBot": "Botni ochish",
       "step2": "2. Botdagi kodni kiriting",
       "codeHint": "Kod 5 daqiqa amal qiladi va faqat shu brauzerda ishlaydi.",
       "signIn": "Kirish",
       "again": "Yangi kod olish"
     },
-    "privacy": "Biz faqat Telegram ismingiz, foydalanuvchi nomingiz va rasmingizni olamiz. Telefon raqamingiz koʻrinmaydi.",
+    "privacy": "Telegramdan faqat ID, ism, username va rasmingizni olamiz, telefon raqamingiz koʻrinmaydi. Kirish orqali siz <terms>foydalanish shartlari</terms> va <privacy>maxfiylik siyosati</privacy>ga rozilik bildirasiz.",
     "devTitle": "Lokal kirish (faqat development)",
     "devText": "Telegram vidjeti localhostʼda ishlamaydi. Sinov uchun seed foydalanuvchisi sifatida kiring.",
     "signingIn": "Kirilmoqda…",
@@ -723,6 +723,18 @@
       "subject": "Fan",
       "accuracy": "Aniqlik",
       "correct": "Toʻgʻri javoblar"
+    },
+    "deleteAccount": {
+      "title": "Akkauntni oʻchirish",
+      "text": "Profil, natijalar, battlelar, doʻstlar, nishonlar, toʻlovlar va chek rasmlari oʻchiriladi. Ularni qaytarib boʻlmaydi. Batafsil: <link>maxfiylik siyosati</link>.",
+      "button": "Akkauntni oʻchirish",
+      "confirmTitle": "Akkaunt butunlay oʻchirilsinmi?",
+      "confirmText": "Barcha natijalar va PROning qolgan muddati yoʻqoladi. Buni bekor qilib boʻlmaydi.",
+      "word": "oʻchirish",
+      "typeLabel": "Tasdiqlash uchun «{word}» soʻzini yozing",
+      "cancel": "Bekor qilish",
+      "confirm": "Butunlay oʻchirish",
+      "failed": "Akkauntni oʻchirib boʻlmadi. Qayta urinib koʻring."
     }
   },
   "pro": {
@@ -1159,5 +1171,87 @@
     "inviteTitle": "{name} sizni doʻst sifatida taklif qilmoqda",
     "inviteText": "Haftalik reytingda kim oldinda boʻlishini birga koʻring.",
     "badgesN": "{count} ta nishon"
+  },
+  "legal": {
+    "updated": "Yangilangan: {date}",
+    "contents": "Boʻlimlar",
+    "privacy": {
+      "metaTitle": "Maxfiylik siyosati",
+      "title": "Maxfiylik siyosati",
+      "intro": "Bu yerda Imtihon Battle qanday maʼlumotlarni olishi, ular nima uchun kerakligi va ularni akkaunt bilan birga qanday oʻchirish mumkinligi oddiy tilda yozilgan. Bu imtihon-battle.vercel.app sayti, @imtihonbattle_bot Telegram boti va Mini App uchun amal qiladi.",
+      "sections": {
+        "who": {
+          "title": "Maʼlumotlar uchun kim javob beradi",
+          "body": "Imtihon Battleʼni bitta muallif yaratadi. Maʼlumotlar boʻyicha har qanday savol bilan Telegramda yozing: @policecoding."
+        },
+        "data": {
+          "title": "Qanday maʼlumotlarni olamiz",
+          "body": "- Kirishda Telegramdan: ID, ism, familiya va username (agar koʻrsatilgan boʻlsa), profil rasmi havolasi va til. Telegram telefon raqamingizni bizga bermaydi.\n- Oʻqish: savollarga javoblar, testlar, mavzular boʻyicha statistika, XP, daraja, kunlik seriyalar va nishonlar.\n- Battlelar va doʻstlar: xonalar, battledagi javoblar, egallangan oʻrinlar, doʻstlar roʻyxati va taklif kodingiz.\n- PRO toʻlovi: tarif, summa, chek rasmi va u boʻyicha qaror. Karta raqamingizni soʻramaymiz.\n- Savollar ustidan shikoyatlar: sabab va izoh, agar yozgan boʻlsangiz.\n- Texnik maʼlumotlar: urinishlarni cheklash uchun IP-manzil va oxirgi tashrif vaqti."
+        },
+        "why": {
+          "title": "Ular nima uchun kerak",
+          "body": "- Parolsiz kirishingiz va natijalaringizni saytda ham, Telegramda ham koʻrishingiz uchun.\n- Reytingni hisoblash, battlelar oʻtkazish va doʻstlarni koʻrsatish uchun.\n- Chekni tekshirib, PROni yoqish uchun.\n- Shikoyatlaringiz boʻyicha savollarni tuzatish uchun.\n- Xizmatni suiisteʼmoldan himoya qilish uchun.\n- Agar yoqqan boʻlsangiz, bot eslatmalar yuborishi uchun.\n\nSaytda reklama yoʻq, maʼlumotlarni sotmaymiz."
+        },
+        "shared": {
+          "title": "Maʼlumotlaringizni kim koʻradi",
+          "body": "- Boshqa ishtirokchilar ismingiz va familiyangizning birinchi harfini, rasmingiz, darajangiz, XP, PRO belgisi va umumiy battlelar natijalarini koʻradi.\n- Administrator akkaunt maʼlumotlari, cheklar va shikoyatlarni koʻradi. Chek tekshirish uchun administratorga Telegramda keladi.\n- Maʼlumotlar loyiha ishlaydigan xizmatlarda saqlanadi: Vercel (sayt va server), Supabase (maʼlumotlar bazasi va cheklar ombori) va Telegram (kirish va bot)."
+        },
+        "cookies": {
+          "title": "Cookie va brauzer xotirasi",
+          "body": "Faqat sayt ishlashi uchun zarur cookie fayllardan foydalanamiz: akkauntga kirish, Mini App belgisi, bir martalik kirish kodi va tanlangan til. Brauzer xotirasida qaysi animatsiyalarni koʻrganingiz haqidagi belgilar saqlanadi. Reklama va analitika cookie fayllari yoʻq."
+        },
+        "keep": {
+          "title": "Maʼlumotlarni qancha saqlaymiz",
+          "body": "Akkaunt mavjud ekan. Botdan kelgan kirish kodi 5 daqiqa amal qiladi. Urinishlarni cheklash hisoblagichlari avtomatik oʻchiriladi."
+        },
+        "delete": {
+          "title": "Akkauntni qanday oʻchirish mumkin",
+          "body": "Saytda profilni oching va «Akkauntni oʻchirish» tugmasini bosing. Profil, natijalar, siz yaratgan battlelar, doʻstlar, nishonlar, shikoyatlar, toʻlovlar va chek rasmlari darhol va butunlay oʻchiriladi. PROning qolgan muddati ham yoʻqoladi.\n\nAgar chek hali tekshirilayotgan boʻlsa, akkauntni u boʻyicha qaror chiqqandan keyin oʻchirish mumkin. Bot bilan yozishmalar Telegramda qoladi, ularni Telegramning oʻzida oʻchirish mumkin. Telegram orqali qayta kirsangiz, yangi boʻsh akkaunt ochiladi.\n\nOʻzingiz oʻchira olmayapsizmi? @policecoding ga yozing."
+        },
+        "changes": {
+          "title": "Oʻzgarishlar",
+          "body": "Siyosat oʻzgarsa, sahifa tepasidagi sanani yangilaymiz. Muhim oʻzgarishlar haqida saytda xabar beramiz."
+        }
+      }
+    },
+    "terms": {
+      "metaTitle": "Foydalanish shartlari",
+      "title": "Foydalanish shartlari",
+      "intro": "Imtihon Battleʼdan foydalanib, siz ushbu shartlarga rozilik bildirasiz. Ular qisqa, toʻliq oʻqib chiqing.",
+      "sections": {
+        "service": {
+          "title": "Imtihon Battle nima",
+          "body": "DTM va IELTSga tayyorlanish uchun oʻquv platformasi: mavzuli testlar, xatolar tahlili, reyting va doʻstlar bilan battlelar. Bepul kuniga {limit} ta savol yechish mumkin. PRO cheklovni olib tashlaydi va barcha mavzular, bosqichma-bosqich yechimlar hamda xatolar ustida ishlashni ochadi.\n\nImtihon Battle DTM va IELTS tashkilotchilari bilan bogʻliq emas. Savollar mashq uchun tuzilgan, imtihonda maʼlum ball olishni vaʼda qilmaymiz."
+        },
+        "account": {
+          "title": "Akkaunt",
+          "body": "Kirish faqat Telegram orqali. Bir kishi, bitta akkaunt. Akkauntingizda sodir boʻladigan narsalar uchun siz javobgarsiz, shuning uchun Telegramingizga kirishni boshqalarga bermang."
+        },
+        "rules": {
+          "title": "Qoidalar",
+          "body": "Taqiqlanadi:\n- skriptlar, botlar va boshqa dasturlar yordamida javob berish;\n- javoblarni terib topish yoki xizmatdagi zaifliklarni qidirish;\n- reyting uchun bir nechta akkaunt ochish;\n- battlelarda boshqalarga xalaqit berish;\n- ismlarda va shikoyatlarda haqoratli soʻzlar ishlatish.\n\nQoidabuzarlik uchun akkaunt bloklanishi mumkin."
+        },
+        "rating": {
+          "title": "Reyting",
+          "body": "Reytingdagi oʻrin faqat javoblar bilan qoʻlga kiritiladi. PRO ustunlik bermaydi: mashqdan olinadigan kunlik XP hamma uchun bir xil cheklangan, battlelar esa bir xil qoidalar boʻyicha hisoblanadi."
+        },
+        "pro": {
+          "title": "PRO va toʻlov",
+          "body": "PRO faqat saytda sotib olinadi. Toʻlov Uzcard yoki Humo kartasiga oʻtkazma orqali: tarif summasini oʻtkazasiz va chek rasmini yuklaysiz. Administrator chekni qoʻlda, odatda bir necha soat ichida tekshiradi.\n\nPRO muddati tasdiqlangan kundan boshlab hisoblanadi. Oldindan uzaytirsangiz, yangi muddat joriy muddatga qoʻshiladi. Chek rad etilsa, sababi toʻlov sahifasida koʻrinadi va chekni qayta yuborish mumkin. Toʻlov boʻyicha savollar bilan @policecoding ga yozing."
+        },
+        "content": {
+          "title": "Savollar va ulardagi xatolar",
+          "body": "Savollarni tekshiramiz, lekin xatolar boʻlishi mumkin. Javob notoʻgʻri tuyulsa, savol ostidan shikoyat yuboring: savolni tuzatamiz yoki javob beramiz."
+        },
+        "availability": {
+          "title": "Mavjudlik",
+          "body": "Xizmat qanday boʻlsa, shundayligicha taqdim etiladi. Yangilanishlar yoki u ishlaydigan xizmatlardagi nosozliklar tufayli baʼzan ishlamasligi mumkin."
+        },
+        "changes": {
+          "title": "Oʻzgarishlar va aloqa",
+          "body": "Shartlar oʻzgarsa, sahifa tepasidagi sanani yangilaymiz. Savol va takliflar: @policecoding."
+        }
+      }
+    }
   }
 }

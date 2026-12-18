@@ -1,7 +1,6 @@
 'use client';
 
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { KeyRound, Send } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -87,29 +86,27 @@ export function BotCodeLogin({ next, botUsername }: { next: string; botUsername:
           variant="secondary"
           size="lg"
           fullWidth
-          leftIcon={<KeyRound />}
           loading={starting}
           onClick={() => void start()}
         >
           {t('get')}
         </Button>
-        <p className="text-center text-sm text-pretty text-ink-soft">{t('getHint')}</p>
+        <p className="text-sm text-pretty text-ink-soft">{t('getHint')}</p>
       </div>
     );
   }
 
   return (
     <motion.div
-      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8, filter: 'blur(4px)' }}
-      animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
       transition={reduce ? { duration: 0.2 } : spring.smooth}
-      className="flex flex-col gap-4 rounded-card border-2 border-dashed border-border-strong/50 p-4"
+      className="flex flex-col gap-4 border-l-2 border-foreground pl-4"
     >
       <div className="flex flex-col gap-2">
-        <p className="text-sm font-bold">{t('step1', { bot: `@${botUsername}` })}</p>
+        <p className="text-sm font-semibold">{t('step1', { bot: `@${botUsername}` })}</p>
         <Button asChild size="lg" fullWidth>
           <a href={link} target="_blank" rel="noopener noreferrer">
-            <Send />
             {t('openBot')}
           </a>
         </Button>
@@ -135,7 +132,7 @@ export function BotCodeLogin({ next, botUsername }: { next: string; botUsername:
             inputMode="numeric"
             autoComplete="one-time-code"
             placeholder="000 000"
-            className="text-center font-display text-2xl tracking-[0.3em] tabular-nums"
+            className="text-center data text-2xl tracking-[0.3em]"
           />
         </Field>
         <AnimatePresence mode="popLayout" initial={false}>

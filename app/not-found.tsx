@@ -1,37 +1,30 @@
-import { House } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { Brand } from '@/components/brand';
-import { RunawaySheet } from '@/components/ink/illustrations';
 import { Button } from '@/components/ui/button';
 
+/** A forest screen with the code set huge in lime: the one loud thing, then a way back. */
 export default function NotFound() {
   const t = useTranslations('common');
   return (
-    <main className="bg-grid flex min-h-dvh flex-col px-4 py-6">
-      <Link
-        href="/"
-        className="w-fit rounded-field focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ring focus-visible:outline-solid"
-      >
-        <Brand />
-      </Link>
-      <div className="mx-auto my-auto grid w-full max-w-3xl items-center gap-6 py-10 sm:grid-cols-[1fr_15rem] sm:gap-10">
-        <div className="order-2 sm:order-1">
-          <p className="font-hand text-[1.75rem] leading-tight text-error-ink">
-            {t('notFound.note')}
-          </p>
-          <h1 className="mt-2 font-display text-[1.75rem] leading-tight sm:text-[2.25rem]">
-            {t('notFound.title')}
-          </h1>
-          <p className="mt-3 max-w-prose text-base text-ink-soft">{t('notFound.text')}</p>
-          <Button asChild className="mt-6">
-            <Link href="/">
-              <House />
-              {t('toHome')}
-            </Link>
-          </Button>
-        </div>
-        <RunawaySheet className="order-1 mx-auto w-52 sm:order-2 sm:w-full" />
+    <main className="dark flex min-h-dvh flex-col bg-background px-4 py-6 text-foreground sm:px-6 lg:px-12">
+      <div className="mx-auto w-full max-w-7xl">
+        <Link
+          href="/"
+          className="inline-block rounded-xs focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring focus-visible:outline-solid"
+        >
+          <Brand />
+        </Link>
+      </div>
+      <div className="mx-auto my-auto w-full max-w-7xl py-12">
+        <p aria-hidden="true" className="title text-[9rem] leading-none text-lime sm:text-7xl">
+          404
+        </p>
+        <h1 className="mt-6 title text-[2.5rem] text-balance sm:text-4xl">{t('notFound.title')}</h1>
+        <p className="mt-4 max-w-prose text-lg text-ink-soft">{t('notFound.text')}</p>
+        <Button asChild className="mt-8">
+          <Link href="/">{t('toHome')}</Link>
+        </Button>
       </div>
     </main>
   );

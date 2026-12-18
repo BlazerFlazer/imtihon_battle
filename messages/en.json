@@ -35,21 +35,21 @@
       "tagline": "DTM and IELTS preparation: topic tests, mistake review and battles.",
       "sections": "Site sections",
       "contactTitle": "Contact the author",
-      "contactText": "Write directly: ideas, questions, mistakes you found."
+      "contactText": "Write directly: ideas, questions, mistakes you found.",
+      "privacy": "Privacy",
+      "terms": "Terms of use"
     },
     "toHome": "Go home",
     "retry": "Try again",
     "notFound": {
-      "note": "This page ran away from the exam",
       "title": "There is no such page",
       "text": "The link is out of date or the address has a typo. Carry on from the home page."
     },
     "error": {
-      "note": "the ink got spilled…",
       "title": "Something went wrong",
       "text": "The page could not be opened. Try again; that usually helps.",
       "report": "If it happens again, write to",
-      "code": "error code"
+      "code": "Error code"
     },
     "days": "{count, plural, one {# day} other {# days}}",
     "levelN": "Level {level}",
@@ -298,8 +298,8 @@
   },
   "login": {
     "metaTitle": "Sign in",
-    "title": "<mark>Sign in</mark> to Imtihon Battle",
-    "note": "One tap with Telegram, no password needed",
+    "title": "Sign in to Imtihon Battle",
+    "note": "One tap with Telegram, no password.",
     "notConfigured": "Telegram sign-in is not set up yet: <code>NEXT_PUBLIC_TELEGRAM_BOT_USERNAME</code> is missing.",
     "or": "or",
     "openApp": "Open in the Telegram app",
@@ -315,7 +315,7 @@
       "signIn": "Sign in",
       "again": "Get a new code"
     },
-    "privacy": "We only receive your Telegram name, username and photo. Your phone number stays hidden.",
+    "privacy": "From Telegram we only receive your ID, name, username and photo; your phone number stays hidden. By signing in you accept the <terms>terms of use</terms> and the <privacy>privacy policy</privacy>.",
     "devTitle": "Local sign-in (development only)",
     "devText": "The Telegram widget doesn’t work on localhost. Sign in as a seed user to test.",
     "signingIn": "Signing in…",
@@ -723,6 +723,18 @@
       "subject": "Subject",
       "accuracy": "Accuracy",
       "correct": "Correct answers"
+    },
+    "deleteAccount": {
+      "title": "Delete account",
+      "text": "Your profile, progress, battles, friends, badges, payments and receipt photos are deleted. They cannot be restored. Details in the <link>privacy policy</link>.",
+      "button": "Delete account",
+      "confirmTitle": "Delete your account for good?",
+      "confirmText": "All progress and any remaining PRO time will be lost. This cannot be undone.",
+      "word": "delete",
+      "typeLabel": "To confirm, type the word “{word}”",
+      "cancel": "Cancel",
+      "confirm": "Delete for good",
+      "failed": "Could not delete the account. Try again."
     }
   },
   "pro": {
@@ -1159,5 +1171,87 @@
     "inviteTitle": "{name} invites you to be friends",
     "inviteText": "Find out together who’s ahead on the weekly leaderboard.",
     "badgesN": "{count, plural, one {# badge} other {# badges}}"
+  },
+  "legal": {
+    "updated": "Updated {date}",
+    "contents": "Contents",
+    "privacy": {
+      "metaTitle": "Privacy policy",
+      "title": "Privacy policy",
+      "intro": "This page explains in plain words what data Imtihon Battle receives, why it needs it and how to delete it together with your account. It covers the website imtihon-battle.vercel.app, the Telegram bot @imtihonbattle_bot and the Mini App.",
+      "sections": {
+        "who": {
+          "title": "Who is responsible",
+          "body": "Imtihon Battle is made by one author. Send any question about your data on Telegram: @policecoding."
+        },
+        "data": {
+          "title": "What data we receive",
+          "body": "- From Telegram when you sign in: your ID, first and last name and username if you have them, a link to your profile photo and your language. Telegram does not give us your phone number.\n- Studying: your answers, tests, topic statistics, XP, level, day streaks and badges.\n- Battles and friends: rooms, battle answers, places, your friend list and your invite code.\n- PRO payments: the plan, the amount, the receipt photo and the decision on it. We never ask for your card number.\n- Question reports: the reason and your comment if you wrote one.\n- Technical data: your IP address to limit repeated attempts, and the time of your last visit."
+        },
+        "why": {
+          "title": "Why we need it",
+          "body": "- So you can sign in without a password and see your progress on the website and in Telegram.\n- To count the ranking, run battles and show your friends.\n- To check a receipt and turn PRO on.\n- To fix questions you report.\n- To protect the service from abuse.\n- So the bot can send reminders if you turned them on.\n\nThere are no ads on the site, and we do not sell data."
+        },
+        "shared": {
+          "title": "Who sees your data",
+          "body": "- Other players see your first name with the first letter of your last name, your photo, level, XP, PRO mark and the results of battles you played together.\n- The administrator sees account details, receipts and reports. A receipt is sent to the administrator on Telegram for review.\n- The data is stored with the services the project runs on: Vercel (website and server), Supabase (database and receipt storage) and Telegram (sign-in and bot)."
+        },
+        "cookies": {
+          "title": "Cookies and browser storage",
+          "body": "We only use the cookies the site cannot work without: your sign-in, the Mini App mark, the one-time sign-in code and your language. Browser storage keeps notes of which animations you have already seen. There are no advertising or analytics cookies."
+        },
+        "keep": {
+          "title": "How long we keep data",
+          "body": "For as long as your account exists. A sign-in code from the bot works for 5 minutes. Counters that limit repeated attempts are deleted automatically."
+        },
+        "delete": {
+          "title": "How to delete your account",
+          "body": "Open your profile on the website and press “Delete account”. Your profile, progress, battles you created, friends, badges, reports, payments and receipt photos are deleted at once and for good. Any remaining PRO time is lost.\n\nIf a receipt is still being reviewed, you can delete the account once it has been decided. Your chat with the bot stays in Telegram, and you can delete it there. Signing in with Telegram again creates a new, empty account.\n\nCannot delete it yourself? Write to @policecoding."
+        },
+        "changes": {
+          "title": "Changes",
+          "body": "If this policy changes, we update the date at the top of the page. We announce important changes on the site."
+        }
+      }
+    },
+    "terms": {
+      "metaTitle": "Terms of use",
+      "title": "Terms of use",
+      "intro": "By using Imtihon Battle you agree to these terms. They are short, so please read them in full.",
+      "sections": {
+        "service": {
+          "title": "What Imtihon Battle is",
+          "body": "A study platform for DTM and IELTS preparation: topic tests, mistake review, a ranking and battles with friends. You can answer {limit} questions a day for free. PRO removes the limit and opens every topic, step-by-step solutions and mistake practice.\n\nImtihon Battle is not affiliated with the organisers of DTM or IELTS. The questions are written for practice, and we do not promise any exam score."
+        },
+        "account": {
+          "title": "Your account",
+          "body": "You sign in with Telegram only. One person, one account. You are responsible for what happens in your account, so do not share access to your Telegram."
+        },
+        "rules": {
+          "title": "Rules",
+          "body": "It is not allowed to:\n- answer with scripts, bots or other programs;\n- guess answers by brute force or look for vulnerabilities in the service;\n- create several accounts for the ranking;\n- disrupt other players in battles;\n- use offensive names or offensive text in reports.\n\nAccounts that break these rules can be blocked."
+        },
+        "rating": {
+          "title": "Ranking",
+          "body": "A place in the ranking is earned with answers only. PRO gives no advantage: daily practice XP is capped the same way for everyone, and battles count by the same rules."
+        },
+        "pro": {
+          "title": "PRO and payment",
+          "body": "PRO is sold on the website only. You pay by transfer to an Uzcard or Humo card: send the plan amount and upload a photo of the receipt. The administrator checks it by hand, usually within a few hours.\n\nPRO time starts on the day of approval. If you renew early, the new time is added to what you have. If a receipt is rejected, the reason is shown on the payment page and you can send it again. Questions about payment: @policecoding."
+        },
+        "content": {
+          "title": "Questions and their mistakes",
+          "body": "We check the questions, but mistakes can happen. If an answer looks wrong, send a report from under the question: we will fix it or reply."
+        },
+        "availability": {
+          "title": "Availability",
+          "body": "The service is provided as it is. Sometimes it may be unavailable because of updates or outages at the services it runs on."
+        },
+        "changes": {
+          "title": "Changes and contact",
+          "body": "If these terms change, we update the date at the top of the page. Questions and ideas: @policecoding."
+        }
+      }
+    }
   }
 }
