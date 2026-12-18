@@ -124,6 +124,7 @@ model User {
   reports          QuestionReport[]
   friends          Friendship[]     @relation("FriendshipUser")
   friendOf         Friendship[]     @relation("FriendshipFriend")
+  loginRequests    LoginRequest[]
 
   @@index([rankedXp(sort: Desc)])
   @@index([createdAt])
@@ -495,4 +496,22 @@ model RateLimitHit {
 
   @@id([key, windowStart])
   @@index([windowStart])
+}
+
+/// Website sign-in with a one-time code from the bot. The browser that asked keeps `id` and a
+/// secret nonce in a cookie (only the nonce's hash is stored); the bot fills in the user and a
+/// 6-digit code (only its HMAC is stored). Five wrong codes or the deadline and it is dead.
+model LoginRequest {
+  id        String    @id
+  nonceHash String
+  userId    String?
+  user      User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash  String?
+  attempts  Int       @default(0)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([expiresAt])
+  @@index([userId])
 }

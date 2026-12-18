@@ -13,6 +13,7 @@ import { isProActive } from '@/lib/auth/users';
 import { isDevLoginEnabled } from '@/lib/env.server';
 import { safeNextPath } from '@/lib/shared/auth';
 import { DevLogin, type DevLoginUser } from './_components/dev-login';
+import { BotCodeLogin } from './_components/bot-code-login';
 import { TelegramLoginButton } from './_components/telegram-login-button';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -81,7 +82,11 @@ export default async function LoginPage({
 
             <div className="flex flex-col gap-5 px-6 py-7 sm:px-8">
               {botUsername ? (
-                <TelegramLoginButton botUsername={botUsername} next={nextPath} />
+                <div className="flex flex-col gap-2">
+                  <TelegramLoginButton botUsername={botUsername} next={nextPath} />
+                  {/* People wait for an SMS that never comes: say where the confirmation goes. */}
+                  <p className="text-center text-sm text-pretty text-ink-soft">{t('widgetHint')}</p>
+                </div>
               ) : (
                 <p
                   role="alert"
@@ -99,14 +104,20 @@ export default async function LoginPage({
                 </p>
               ) : null}
 
-              {miniAppUrl && !forPayment ? (
+              {botUsername ? (
                 <>
                   <div className="flex items-center gap-3 font-hand text-lg text-ink-soft">
                     <span className="h-0 flex-1 border-t border-dashed border-border-strong/40" />
                     {t('or')}
                     <span className="h-0 flex-1 border-t border-dashed border-border-strong/40" />
                   </div>
-                  <Button asChild variant="secondary" size="lg" fullWidth>
+                  <BotCodeLogin botUsername={botUsername} next={nextPath} />
+                </>
+              ) : null}
+
+              {miniAppUrl && !forPayment ? (
+                <>
+                  <Button asChild variant="ghost" size="lg" fullWidth>
                     <a href={miniAppUrl} target="_blank" rel="noopener noreferrer">
                       <Send />
                       {t('openApp')}

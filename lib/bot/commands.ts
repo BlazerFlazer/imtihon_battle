@@ -37,7 +37,7 @@ function keyboard(...rows: (InlineKeyboardButton | null)[][]) {
   return inline_keyboard.length > 0 ? { reply_markup: { inline_keyboard } } : {};
 }
 
-async function accountFor(from: TelegramUser): Promise<User> {
+export async function accountFor(from: TelegramUser): Promise<User> {
   return upsertTelegramUser({
     telegramId: BigInt(from.id),
     firstName: from.first_name,

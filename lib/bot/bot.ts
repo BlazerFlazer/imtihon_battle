@@ -1,9 +1,11 @@
 import 'server-only';
 import { Bot } from 'grammy';
 import { serverEnv, telegramApiRoot } from '@/lib/env.server';
+import { loginRequestIdFromStart } from '@/lib/auth/login-code';
 import { FRIEND_START_PARAM_PREFIX } from '@/lib/friends/service';
 import { handleStart, registerCommands } from './commands';
 import { handleFriendInvite } from './friend-handlers';
+import { handleLoginStart } from './login-handlers';
 import { registerPaymentHandlers } from './payment-handlers';
 
 let bot: Bot | null = null;
@@ -23,6 +25,11 @@ export function getBot(): Bot {
   safe.command('start', async (ctx) => {
     if (!ctx.from) return;
     const payload = typeof ctx.match === 'string' ? ctx.match.trim() : '';
+    const loginRequestId = loginRequestIdFromStart(payload);
+    if (loginRequestId) {
+      await handleLoginStart(ctx, loginRequestId);
+      return;
+    }
     if (payload.startsWith(FRIEND_START_PARAM_PREFIX)) {
       await handleFriendInvite(ctx.from, payload.slice(FRIEND_START_PARAM_PREFIX.length), (text) =>
         ctx.reply(text),
