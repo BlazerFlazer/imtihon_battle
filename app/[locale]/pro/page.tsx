@@ -1,12 +1,11 @@
-import { ChevronRight, Clock, Crown, Minus } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { redirectTo } from '@/lib/i18n/server';
-import { TiltCard } from '@/components/motion/tilt-card';
 import { AppShell } from '@/components/app-shell';
 import { ClientMessages } from '@/components/client-messages';
-import { InkCheck } from '@/components/ink/marks';
+import { ArrowRight, Check, Clock, Minus, Plus } from '@/components/icons';
+import { PageHeader } from '@/components/paper/page-header';
 import { getCurrentUser } from '@/lib/auth/session';
 import { isProActive } from '@/lib/auth/users';
 import { listPayments } from '@/lib/payments/service';
@@ -31,9 +30,9 @@ const faq = [
 ] as const;
 
 const statusClass: Record<PaymentStatus, string> = {
-  PENDING: 'border-warning-ink/70 text-warning-ink',
-  APPROVED: 'border-success-ink/70 text-success-ink',
-  REJECTED: 'border-error-ink/70 text-error-ink',
+  PENDING: 'border-border-strong text-foreground',
+  APPROVED: 'border-success bg-success text-success-foreground',
+  REJECTED: 'border-error-ink text-error-ink',
 };
 
 async function CellValue({ value, pro }: { value: Cell; pro?: boolean }) {
@@ -41,16 +40,12 @@ async function CellValue({ value, pro }: { value: Cell; pro?: boolean }) {
   if (value === true)
     return (
       <span className="inline-flex">
-        <InkCheck
-          animate={false}
-          className={pro ? 'size-6 text-primary-ink' : 'size-6 text-success-ink'}
-        />
+        <Check className={cn('size-5', pro ? 'text-foreground' : 'text-success')} />
         <span className="sr-only">{t('yes')}</span>
       </span>
     );
-  if (value === false)
-    return <Minus className="mx-auto size-5 text-ink-soft" aria-label={t('no')} />;
-  return <span className="font-bold">{value}</span>;
+  if (value === false) return <Minus className="size-5 text-ink-soft" aria-label={t('no')} />;
+  return <span className="font-semibold">{value}</span>;
 }
 
 /**
@@ -62,19 +57,14 @@ async function MiniAppStatus({ isPro, proUntil }: { isPro: boolean; proUntil: Da
   const t = await getTranslations('pro');
   return (
     <AppShell>
-      <section className="bg-gradient-pro max-w-3xl overflow-hidden rounded-card border-2 border-edge p-3 shadow-(--elev-sticker)">
-        <div className="bg-fluted relative rounded-[6px] border border-white/60 p-5 text-pro-foreground sm:p-7">
-          <Crown className="absolute top-5 right-5 size-7" aria-hidden="true" />
-          <h1 className="pr-10 font-display text-[1.75rem] leading-[1.15] text-balance">
-            {isPro ? t('titlePro') : t('miniApp.freeTitle')}
-          </h1>
-          <p className="mt-3 text-base font-semibold text-pretty">
-            {isPro && proUntil
-              ? t('miniApp.activeText', { date: formatDay(proUntil, locale) })
-              : t('miniApp.freeText', { count: FREE_DAILY_QUESTION_LIMIT })}
-          </p>
-        </div>
-      </section>
+      <PageHeader
+        title={isPro ? t('titlePro') : t('miniApp.freeTitle')}
+        description={
+          isPro && proUntil
+            ? t('miniApp.activeText', { date: formatDay(proUntil, locale) })
+            : t('miniApp.freeText', { count: FREE_DAILY_QUESTION_LIMIT })
+        }
+      />
     </AppShell>
   );
 }
@@ -106,46 +96,36 @@ export default async function ProPage() {
   return (
     <AppShell>
       <div className="max-w-3xl">
-        {/* The holographic PRO sheet: iridescent grain under a pane of fluted glass. */}
-        <TiltCard>
-          <section className="edge-glow bg-gradient-pro relative overflow-hidden rounded-card border-2 border-edge p-3 shadow-(--elev-sticker)">
-            <div className="bg-fluted relative rounded-[6px] border border-white/60 p-5 text-pro-foreground sm:p-7">
-              <span
-                aria-hidden="true"
-                className="absolute top-4 right-4 grid size-14 rotate-12 place-items-center rounded-full border-2 border-[#1c2340] bg-white/40 sm:size-16"
-              >
-                <Crown className="size-7 sm:size-8" />
-              </span>
-              <h1 className="max-w-[15ch] pr-14 font-display text-[1.75rem] leading-[1.15] text-balance sm:max-w-none sm:text-[2.25rem]">
-                {isPro ? t('titlePro') : t('titleFree')}
-              </h1>
-              <p className="mt-3 max-w-lg text-base font-semibold text-pretty">
-                {isPro && user.proUntil
-                  ? t('textPro', { date: formatDay(user.proUntil, locale) })
-                  : t('textFree')}
-              </p>
-            </div>
-          </section>
-        </TiltCard>
+        <PageHeader
+          title={isPro ? t('titlePro') : t('titleFree')}
+          description={
+            isPro && user.proUntil
+              ? t('textPro', { date: formatDay(user.proUntil, locale) })
+              : t('textFree')
+          }
+        />
 
         {pending ? (
           <Link
             href={`/pro/payments/${pending.id}`}
-            className="mt-5 flex items-center gap-3 rounded-card border-2 border-edge bg-warning-soft p-4 shadow-(--elev-sticker) transition-[translate,box-shadow] hover:-translate-y-0.5 hover:shadow-[4px_6px_0_var(--edge)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+            className="group mt-8 flex items-center gap-4 rounded-sm border-2 border-border-strong p-4 transition-colors duration-100 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
           >
-            <Clock className="size-6 shrink-0 text-warning-ink" aria-hidden="true" />
+            <Clock className="size-6 shrink-0" />
             <span className="min-w-0 flex-1">
-              <span className="block font-bold">{t('pending')}</span>
+              <span className="block font-semibold">{t('pending')}</span>
               <span className="block text-sm text-ink-soft">
-                {tc('proMonths', { count: pending.months })} · {formatUzs(pending.amount, locale)}
+                {tc('proMonths', { count: pending.months })}, {formatUzs(pending.amount, locale)}
               </span>
             </span>
-            <ChevronRight className="size-5 text-ink-soft" aria-hidden="true" />
+            <ArrowRight className="size-5 transition-transform duration-150 group-hover:translate-x-1" />
           </Link>
         ) : null}
 
-        <section className="mt-8" aria-labelledby="plans-title">
-          <h2 id="plans-title" className="mb-6 text-lg">
+        <section
+          className="mt-12 border-t-2 border-border-strong pt-4"
+          aria-labelledby="plans-title"
+        >
+          <h2 id="plans-title" className="mb-4 title text-2xl">
             {t('choosePlan')}
           </h2>
           <ClientMessages namespaces={['pro']}>
@@ -153,64 +133,65 @@ export default async function ProPage() {
           </ClientMessages>
         </section>
 
-        <section className="mt-10" aria-labelledby="compare-title">
-          <h2 id="compare-title" className="text-lg">
+        <section
+          className="mt-12 border-t-2 border-border-strong pt-4"
+          aria-labelledby="compare-title"
+        >
+          <h2 id="compare-title" className="title text-2xl">
             {t('compare')}
           </h2>
-          <div className="mt-4 overflow-hidden rounded-card border-2 border-border-strong bg-card shadow-(--elev-sticker)">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b-2 border-border-strong bg-paper-2">
-                  <th scope="col" className="px-4 py-3 text-left font-bold">
-                    {t('feature')}
+          <table className="mt-4 w-full">
+            <thead>
+              <tr className="border-b border-border-strong text-sm">
+                <th scope="col" className="py-3 pr-4 text-left font-semibold text-ink-soft">
+                  {t('feature')}
+                </th>
+                <th scope="col" className="w-24 px-2 py-3 text-left font-semibold sm:w-40">
+                  {t('free')}
+                </th>
+                <th scope="col" className="w-24 px-2 py-3 text-left sm:w-40">
+                  <span className="rounded-xs border-2 border-foreground bg-lime px-2 py-0.5 font-semibold text-forest">
+                    PRO
+                  </span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {comparison.map((row) => (
+                <tr key={row.feature} className="border-b border-border">
+                  <th scope="row" className="py-3 pr-4 text-left font-normal">
+                    {row.feature}
                   </th>
-                  <th scope="col" className="w-24 px-2 py-3 text-center font-bold sm:w-32">
-                    {t('free')}
-                  </th>
-                  <th scope="col" className="w-24 px-2 py-3 text-center sm:w-32">
-                    <span className="inline-block -rotate-2 rounded-[4px] border-2 border-edge fill-grain px-2 py-0.5 font-extrabold text-pro-foreground [--fill:var(--iridescent)]">
-                      PRO
-                    </span>
-                  </th>
+                  <td className="px-2 py-3 text-sm">
+                    <CellValue value={row.free} />
+                  </td>
+                  <td className="px-2 py-3 text-sm">
+                    <CellValue value={row.pro} pro />
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {comparison.map((row) => (
-                  <tr
-                    key={row.feature}
-                    className="border-b border-dashed border-border last:border-0"
-                  >
-                    <th scope="row" className="px-4 py-3 text-left font-semibold">
-                      {row.feature}
-                    </th>
-                    <td className="px-2 py-3 text-center">
-                      <CellValue value={row.free} />
-                    </td>
-                    <td className="px-2 py-3 text-center">
-                      <CellValue value={row.pro} pro />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </table>
         </section>
 
         {payments.length > 0 ? (
-          <section className="mt-10" aria-labelledby="payments-title">
-            <h2 id="payments-title" className="text-lg">
+          <section
+            className="mt-12 border-t-2 border-border-strong pt-4"
+            aria-labelledby="payments-title"
+          >
+            <h2 id="payments-title" className="title text-2xl">
               {t('payments')}
             </h2>
-            <ul className="shadow-md mt-4 overflow-hidden rounded-card border border-border bg-card">
+            <ul className="mt-4 border-t border-border">
               {payments.map((payment) => (
-                <li key={payment.id} className="border-b border-dashed border-border last:border-0">
+                <li key={payment.id} className="border-b border-border">
                   <Link
                     href={`/pro/payments/${payment.id}`}
-                    className="flex min-h-14 items-center gap-3 px-4 py-3 transition-colors hover:bg-marker/25 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring focus-visible:outline-solid"
+                    className="flex min-h-16 items-center gap-4 py-3 transition-colors duration-100 hover:bg-surface-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
                   >
                     <span className="min-w-0 flex-1">
-                      <span className="block font-bold">
-                        {tc('proMonths', { count: payment.months })} ·{' '}
+                      <span className="block font-semibold">
+                        {tc('proMonths', { count: payment.months })},{' '}
                         {formatUzs(payment.amount, locale)}
                       </span>
                       <span className="block text-sm text-ink-soft">
@@ -219,8 +200,7 @@ export default async function ProPage() {
                     </span>
                     <span
                       className={cn(
-                        // A rubber stamp on the receipt.
-                        'shrink-0 -rotate-3 rounded-[4px] border-2 px-2 py-0.5 text-xs font-extrabold',
+                        'shrink-0 rounded-xs border-2 px-2 py-0.5 text-sm font-semibold',
                         statusClass[payment.status],
                       )}
                     >
@@ -233,26 +213,18 @@ export default async function ProPage() {
           </section>
         ) : null}
 
-        <section className="mt-10" aria-labelledby="faq-title">
-          <h2 id="faq-title" className="text-lg">
+        <section className="mt-12 border-t-2 border-border-strong pt-4" aria-labelledby="faq-title">
+          <h2 id="faq-title" className="title text-2xl">
             {t('questions')}
           </h2>
-          <div className="shadow-md mt-4 flex flex-col rounded-card border border-border bg-card">
+          <div className="mt-4 flex flex-col border-t border-border">
             {faq.map(([q, a]) => (
-              <details
-                key={q}
-                className="group border-b border-dashed border-border px-4 py-3 last:border-b-0 open:pb-4"
-              >
-                <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-3 font-bold [&::-webkit-details-marker]:hidden">
+              <details key={q} className="group border-b border-border py-3 open:pb-4">
+                <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-4 rounded-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid [&::-webkit-details-marker]:hidden">
                   {t(`faq.${q}`)}
-                  <span
-                    aria-hidden="true"
-                    className="font-hand text-2xl leading-none text-primary-ink transition-transform group-open:rotate-45"
-                  >
-                    +
-                  </span>
+                  <Plus className="size-5 shrink-0 transition-transform duration-150 group-open:rotate-45" />
                 </summary>
-                <p className="mt-2 text-sm text-pretty text-ink-soft">{t(`faq.${a}`)}</p>
+                <p className="mt-2 max-w-prose text-pretty text-ink-soft">{t(`faq.${a}`)}</p>
               </details>
             ))}
           </div>

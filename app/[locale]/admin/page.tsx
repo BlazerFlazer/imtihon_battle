@@ -1,13 +1,3 @@
-import {
-  Activity,
-  CalendarCheck,
-  CircleDot,
-  Crown,
-  FileCheck2,
-  Swords,
-  Users,
-  type LucideIcon,
-} from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { ScoreSheet, type ScoreItem } from '@/components/paper/score-sheet';
@@ -26,10 +16,9 @@ export const dynamic = 'force-dynamic';
 const ONLINE_WINDOW_MS = 5 * 60_000;
 const CHART_DAYS = 30;
 
-/** One cell of the score box: an icon, a handwritten label and the number in pen. */
-function stat(Icon: LucideIcon, label: string, value: number, locale: Locale): ScoreItem {
+/** One cell of the scoreboard: a label and the number in mono. */
+function stat(label: string, value: number, locale: Locale): ScoreItem {
   return {
-    icon: <Icon aria-hidden="true" />,
     label,
     value: formatNumber(value, locale),
   };
@@ -79,25 +68,25 @@ export default async function AdminDashboard() {
 
   return (
     <>
-      <h1 className="text-2xl sm:text-[1.75rem]">{t('metaTitle')}</h1>
+      <h1 className="title text-[2.5rem] text-balance sm:text-4xl">{t('metaTitle')}</h1>
       <ScoreSheet
-        className="mt-6 shadow-none"
+        className="mt-8"
         label={t('kpis')}
         dense
         items={[
-          stat(Users, t('total'), total, locale),
-          stat(CalendarCheck, t('today'), activeToday, locale),
-          stat(Activity, t('week'), activeWeek, locale),
-          stat(CircleDot, t('online'), online, locale),
-          stat(FileCheck2, t('answered'), practiceAnswers + battleAnswers, locale),
-          stat(Swords, t('battles'), battles, locale),
-          stat(Crown, t('pro'), pro, locale),
-          stat(Users, t('signups', { days: CHART_DAYS }), lastMonth, locale),
+          stat(t('total'), total, locale),
+          stat(t('today'), activeToday, locale),
+          stat(t('week'), activeWeek, locale),
+          stat(t('online'), online, locale),
+          stat(t('answered'), practiceAnswers + battleAnswers, locale),
+          stat(t('battles'), battles, locale),
+          stat(t('pro'), pro, locale),
+          stat(t('signups', { days: CHART_DAYS }), lastMonth, locale),
         ]}
       />
-      <section className="mt-6 rounded-card border-2 border-border-strong bg-card p-5">
-        <h2 className="text-lg">{t('chartTitle')}</h2>
-        <p className="text-sm text-muted-foreground">{t('chartNote', { days: CHART_DAYS })}</p>
+      <section className="mt-12 border-t-2 border-border-strong pt-4">
+        <h2 className="title text-2xl">{t('chartTitle')}</h2>
+        <p className="mt-1 text-ink-soft">{t('chartNote', { days: CHART_DAYS })}</p>
         <div className="mt-4">
           <RegistrationsChart rows={rows} />
         </div>

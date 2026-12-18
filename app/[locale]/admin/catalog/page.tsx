@@ -51,8 +51,8 @@ export default async function AdminCatalogPage() {
   }));
   return (
     <>
-      <h1 className="text-2xl sm:text-[1.75rem]">{t('metaTitle')}</h1>
-      <p className="mt-1 text-muted-foreground">{t('subtitle')}</p>
+      <h1 className="title text-[2.5rem] text-balance sm:text-4xl">{t('metaTitle')}</h1>
+      <p className="mt-1 text-ink-soft">{t('subtitle')}</p>
       <CatalogEditor exams={rows} />
     </>
   );

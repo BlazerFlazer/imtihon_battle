@@ -1,11 +1,9 @@
 'use client';
 
-import { Send, Share2 } from 'lucide-react';
 import { CopyButton } from '@/components/motion/copy-button';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import type { InviteLinks } from '@/lib/shared/ranking';
 
 async function copy(text: string, done: string, failed: string) {
@@ -39,14 +37,11 @@ export function InviteCard({ links }: { links: InviteLinks }) {
   };
 
   return (
-    // An invitation card pinned to the page; the link is filled into a form field.
-    <Card as="section" variant="sticker" tape tilt="left" className="bg-grid p-5 sm:p-6">
-      <h2 className="text-xl">{t('inviteTitle')}</h2>
+    <section className="border-t-2 border-border-strong pt-4">
+      <h2 className="title text-2xl">{t('inviteTitle')}</h2>
       <p className="mt-1 max-w-prose text-ink-soft">{t('inviteHint')}</p>
-      <div className="mt-4 flex min-h-12 items-center gap-2 rounded-field border-2 border-dashed border-border-strong/50 bg-card py-1.5 pr-1.5 pl-4">
-        <code className="min-w-0 flex-1 truncate font-mono text-sm font-semibold text-primary-ink">
-          {link}
-        </code>
+      <div className="mt-4 flex min-h-12 max-w-2xl items-center gap-2 rounded-xs border-2 border-input py-1 pr-1 pl-4">
+        <code className="min-w-0 flex-1 truncate data text-sm font-semibold">{link}</code>
         <CopyButton
           size="sm"
           variant="secondary"
@@ -58,21 +53,16 @@ export function InviteCard({ links }: { links: InviteLinks }) {
           aria-label={tc('copyLink')}
         />
       </div>
-      <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-        <Button leftIcon={<Send />} asChild className="sm:flex-1">
+      <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+        <Button asChild>
           <a href={telegramShare} target="_blank" rel="noopener noreferrer">
             {tc('sendTelegram')}
           </a>
         </Button>
-        <Button
-          variant="secondary"
-          leftIcon={<Share2 />}
-          className="sm:flex-1"
-          onClick={() => void share()}
-        >
+        <Button variant="secondary" onClick={() => void share()}>
           {t('otherApp')}
         </Button>
       </div>
-    </Card>
+    </section>
   );
 }

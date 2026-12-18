@@ -10,7 +10,7 @@ import { AdminNav } from './_components/admin-nav';
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('admin');
   return {
-    title: { default: t('title'), template: `%s · ${t('title')}` },
+    title: { default: t('title'), template: `%s, ${t('title')}` },
     robots: { index: false, follow: false },
   };
 }
@@ -25,11 +25,9 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   return (
     <div className="flex min-h-dvh flex-col">
       <SiteHeader />
-      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-6 lg:flex-row lg:py-8">
+      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 px-4 py-6 sm:px-6 lg:flex-row lg:px-12 lg:py-12">
         <aside className="lg:w-56 lg:shrink-0">
-          <p className="mb-3 hidden font-hand text-xl leading-none text-primary-ink lg:block">
-            {t('panel')}
-          </p>
+          <p className="mb-4 hidden title text-2xl lg:block">{t('panel')}</p>
           <div className="lg:sticky lg:top-20">
             <ClientMessages namespaces={['admin']}>
               <AdminNav counts={{ payments, reports }} />

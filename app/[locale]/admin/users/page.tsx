@@ -57,20 +57,20 @@ export default async function AdminUsersPage({
 
   return (
     <>
-      <h1 className="text-2xl sm:text-[1.75rem]">{t('users.metaTitle')}</h1>
-      <p className="mt-1 text-muted-foreground">{t('total', { count: total })}</p>
+      <h1 className="title text-[2.5rem] text-balance sm:text-4xl">{t('users.metaTitle')}</h1>
+      <p className="mt-1 text-ink-soft">{t('total', { count: total })}</p>
       <form className="mt-4 flex flex-col gap-2 sm:flex-row" action="/admin/users">
         <input
           name="q"
           defaultValue={search}
           placeholder={t('users.placeholder')}
-          className="min-h-12 flex-1 rounded-field border border-input bg-card px-3 text-sm"
+          className="min-h-12 flex-1 rounded-xs border-2 border-input bg-background px-3 text-sm"
           aria-label={t('search')}
         />
         <select
           name="filter"
           defaultValue={filter}
-          className="min-h-12 rounded-field border border-input bg-card px-3 text-sm"
+          className="min-h-12 rounded-xs border-2 border-input bg-background px-3 text-sm"
           aria-label={t('users.filter')}
         >
           <option value="">{t('users.all')}</option>
@@ -82,7 +82,7 @@ export default async function AdminUsersPage({
         </Button>
       </form>
 
-      <ul className="mt-4 flex flex-col divide-y divide-dashed divide-border rounded-card border-2 border-border-strong bg-card">
+      <ul className="mt-4 flex flex-col divide-y divide-border border-y-2 border-border-strong">
         {users.map((user) => {
           const name = [user.firstName, user.lastName].filter(Boolean).join(' ');
           const pro = isProActive(user, now);
@@ -91,18 +91,20 @@ export default async function AdminUsersPage({
               <div className="flex min-w-0 flex-1 items-center gap-3">
                 <Avatar name={name} src={user.photoUrl} pro={pro} />
                 <div className="min-w-0">
-                  <p className="flex flex-wrap items-center gap-2 font-bold">
+                  <p className="flex flex-wrap items-center gap-2 font-semibold">
                     <span className="truncate">{name}</span>
                     {pro ? <Badge variant="pro">PRO</Badge> : null}
                     {user.isBanned ? <Badge variant="error">{t('users.banned')}</Badge> : null}
                   </p>
-                  <p className="text-xs text-muted-foreground">
-                    {user.username ? `@${user.username} · ` : ''}ID {user.telegramId.toString()} ·{' '}
-                    {t('users.levelN', { level: user.level })} · {formatNumber(user.xp, locale)} XP
-                    · {formatDay(user.createdAt, locale)}
-                    {pro && user.proUntil
-                      ? ` · ${t('users.proUntil', { date: formatDay(user.proUntil, locale) })}`
-                      : ''}
+                  <p className="flex flex-wrap gap-x-3 text-xs text-ink-soft">
+                    {user.username ? <span>@{user.username}</span> : null}
+                    <span className="data">ID {user.telegramId.toString()}</span>
+                    <span>{t('users.levelN', { level: user.level })}</span>
+                    <span className="data">{formatNumber(user.xp, locale)} XP</span>
+                    <span>{formatDay(user.createdAt, locale)}</span>
+                    {pro && user.proUntil ? (
+                      <span>{t('users.proUntil', { date: formatDay(user.proUntil, locale) })}</span>
+                    ) : null}
                   </p>
                 </div>
               </div>
@@ -116,11 +118,7 @@ export default async function AdminUsersPage({
             </li>
           );
         })}
-        {users.length === 0 ? (
-          <li className="p-6 text-center font-hand text-xl leading-snug text-primary-ink">
-            {t('users.nobody')}
-          </li>
-        ) : null}
+        {users.length === 0 ? <li className="py-6 text-ink-soft">{t('users.nobody')}</li> : null}
       </ul>
       {pages > 1 ? (
         <nav className="mt-4 flex items-center justify-center gap-2" aria-label={t('pages')}>

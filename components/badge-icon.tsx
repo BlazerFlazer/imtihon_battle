@@ -1,15 +1,15 @@
-import { Award, Flame, Medal, Star, Target, Trophy, Zap, type LucideIcon } from 'lucide-react';
+import type { ComponentType } from 'react';
+import { Fire, Lightning, Medal, Star, Target, Trophy, type IconProps } from '@/components/icons';
 import { cn } from '@/lib/utils';
 
-// Lucide instead of the emoji stored with the badge: emoji render inconsistently across devices.
-// Each badge is a round rubber stamp: ink ring, a halftone wash in the stamp colour, the icon.
-const icons: Record<string, { icon: LucideIcon; tone: string }> = {
-  FIRST_TEST: { icon: Target, tone: 'text-primary-ink bg-primary-soft' },
-  FIRST_WIN: { icon: Trophy, tone: 'text-ink bg-marker' },
-  STREAK_7: { icon: Flame, tone: 'text-error-ink bg-error-soft' },
-  STREAK_30: { icon: Zap, tone: 'text-ink bg-iridescent' },
-  CORRECT_100: { icon: Medal, tone: 'text-success-ink bg-success-soft' },
-  PERFECT_TEST: { icon: Star, tone: 'text-warning-ink bg-warning-soft' },
+// Icons instead of the emoji stored with the badge: emoji render differently on every device.
+const icons: Record<string, ComponentType<IconProps>> = {
+  FIRST_TEST: Target,
+  FIRST_WIN: Trophy,
+  STREAK_7: Fire,
+  STREAK_30: Lightning,
+  CORRECT_100: Medal,
+  PERFECT_TEST: Star,
 };
 
 const sizes = {
@@ -17,6 +17,7 @@ const sizes = {
   lg: { box: 'size-24', icon: 'size-12' },
 } as const;
 
+/** An earned badge is a lime square with an ink edge; one still to earn is a dashed outline. */
 export function BadgeIcon({
   code,
   owned = true,
@@ -28,30 +29,20 @@ export function BadgeIcon({
   size?: keyof typeof sizes;
   className?: string;
 }) {
-  const { icon: Icon, tone } = icons[code] ?? {
-    icon: Award,
-    tone: 'text-primary-ink bg-primary-soft',
-  };
+  const Icon = icons[code] ?? Medal;
   return (
     <span
       aria-hidden="true"
       className={cn(
-        'relative isolate grid shrink-0 place-items-center overflow-hidden rounded-full',
+        'grid shrink-0 place-items-center rounded-sm border-2',
         sizes[size].box,
         owned
-          ? cn('border-2 border-edge shadow-(--elev-sticker)', tone)
-          : 'border-2 border-dashed border-ink/35 bg-transparent text-ink-soft',
+          ? 'border-forest bg-lime text-forest'
+          : 'border-dashed border-border-strong/40 text-ink-soft',
         className,
       )}
     >
-      {owned ? (
-        <>
-          <span className="bg-halftone absolute inset-0 -z-10 opacity-25" />
-          {/* Inner ring, like the rim of a rubber stamp. */}
-          <span className="absolute inset-1 rounded-full border border-current opacity-40" />
-        </>
-      ) : null}
-      <Icon className={sizes[size].icon} strokeWidth={2} />
+      <Icon className={sizes[size].icon} />
     </span>
   );
 }

@@ -1,11 +1,9 @@
 'use client';
 
-import { BookOpen, Swords, Target } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -47,24 +45,23 @@ function useHistory<T>(type: HistoryType, initial: HistoryPage<T>) {
   return { items, hasMore: cursor !== null, loading, loadMore };
 }
 
-/** The grade's pen colour: green for a good result, red for a poor one. */
+/** Green for a good result, pink for a poor one, plain ink in between. */
 function scoreTone(ratio: number) {
-  if (ratio >= 0.7) return 'text-success-ink';
-  if (ratio >= 0.4) return 'text-warning-ink';
+  if (ratio >= 0.7) return 'text-success';
+  if (ratio >= 0.4) return 'text-foreground';
   return 'text-error-ink';
 }
 
-/** A journal: rows on one ruled sheet rather than a stack of cards. */
-const journalClass = 'flex flex-col rounded-card border border-border bg-card bg-margin';
-const rowClass = 'flex items-center gap-4 border-b border-dashed border-border py-3 pr-3 pl-0.5';
-/** The grade sits in the margin, written by hand. */
-const gradeClass =
-  'flex w-9 shrink-0 justify-end font-hand text-lg leading-none font-semibold whitespace-nowrap tabular-nums';
+/** Rows on one ruled list rather than a stack of cards. */
+const journalClass = 'flex flex-col border-t border-border';
+const rowClass = 'flex min-h-16 items-center gap-4 border-b border-border py-3 pr-2';
+/** The grade leads the row, in mono. */
+const gradeClass = 'data w-12 shrink-0 text-base font-semibold whitespace-nowrap';
 
 function LoadMore({ loading, onClick }: { loading: boolean; onClick: () => void }) {
   const t = useTranslations('profile.historyTabs');
   return (
-    <div className="mt-4 flex justify-center">
+    <div className="mt-4">
       <Button variant="secondary" loading={loading} onClick={onClick}>
         {t('more')}
       </Button>
@@ -79,9 +76,7 @@ function TestsList({ initial }: { initial: HistoryPage<TestHistoryItem> }) {
   if (items.length === 0) {
     return (
       <EmptyState
-        art={<BookOpen className="size-9 text-primary-ink" />}
         title={t('testsEmptyTitle')}
-        note={t('testsEmptyNote')}
         description={t('testsEmptyText')}
         action={
           <Button asChild>
@@ -97,12 +92,12 @@ function TestsList({ initial }: { initial: HistoryPage<TestHistoryItem> }) {
         {items.map((item) => {
           const mistakes = item.mode === 'MISTAKES';
           return (
-            <li key={item.id} className="last:[&>a]:border-b-0">
+            <li key={item.id}>
               <Link
                 href={`/practice/test/${item.id}`}
                 className={cn(
                   rowClass,
-                  'transition-colors hover:bg-marker/25 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring focus-visible:outline-solid',
+                  'transition-colors duration-100 hover:bg-surface-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
                 )}
               >
                 <span
@@ -114,22 +109,15 @@ function TestsList({ initial }: { initial: HistoryPage<TestHistoryItem> }) {
                   {item.correctCount}/{item.total}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-1.5 truncate font-bold">
-                    {mistakes ? (
-                      <>
-                        <Target className="size-4 shrink-0 text-primary-ink" aria-hidden="true" />
-                        {t('mistakes')}
-                      </>
-                    ) : (
-                      localize(item.topicTitle, locale)
-                    )}
+                  <span className="block truncate font-semibold">
+                    {mistakes ? t('mistakes') : localize(item.topicTitle, locale)}
                   </span>
                   <span className="block truncate text-sm text-ink-soft">
-                    {item.subjectTitle ? `${localize(item.subjectTitle, locale)} · ` : ''}
+                    {item.subjectTitle ? `${localize(item.subjectTitle, locale)}, ` : ''}
                     {formatDay(item.finishedAt, locale)}
                   </span>
                 </span>
-                <span className="text-sm font-bold whitespace-nowrap text-primary-ink tabular-nums">
+                <span className="data text-sm whitespace-nowrap text-ink-soft">
                   +{item.xpEarned} XP
                 </span>
               </Link>
@@ -147,36 +135,29 @@ function BattlesList({ initial }: { initial: HistoryPage<BattleHistoryItem> }) {
   const locale = useLocale();
   const { items, hasMore, loading, loadMore } = useHistory('battles', initial);
   if (items.length === 0) {
-    return (
-      <EmptyState
-        art={<Swords className="size-9 text-primary-ink" />}
-        title={t('battlesEmptyTitle')}
-        note={t('battlesEmptyNote')}
-        description={t('battlesEmptyText')}
-      />
-    );
+    return <EmptyState title={t('battlesEmptyTitle')} description={t('battlesEmptyText')} />;
   }
   return (
     <>
       <ul className={journalClass}>
         {items.map((item) => (
-          <li key={item.id} className={cn(rowClass, 'last:border-b-0')}>
+          <li key={item.id} className={rowClass}>
             <span
               className={cn(
                 gradeClass,
-                // A win is highlighted with the marker; podium places in blue pen.
+                // A win is a lime square with an ink edge; other places are plain numbers.
                 item.rank === 1
-                  ? 'rounded-[3px] bg-marker px-1 py-1 text-[#1c2340]'
+                  ? 'grid h-8 place-items-center rounded-xs border-2 border-foreground bg-lime text-forest'
                   : item.rank !== null && item.rank <= 3
-                    ? 'text-primary-ink'
+                    ? 'text-foreground'
                     : 'text-ink-soft',
               )}
               aria-label={item.rank ? t('place', { rank: item.rank }) : t('noPlace')}
             >
-              {item.rank ? `#${item.rank}` : '—'}
+              {item.rank ? `#${item.rank}` : ''}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate font-bold">
+              <span className="block truncate font-semibold">
                 {item.topicTitle
                   ? localize(item.topicTitle, locale)
                   : localize(item.subjectTitle, locale)}
@@ -190,9 +171,9 @@ function BattlesList({ initial }: { initial: HistoryPage<BattleHistoryItem> }) {
                 })}
               </span>
             </span>
-            <Badge variant="neutral" className="tabular-nums">
+            <span className="data text-sm whitespace-nowrap">
               {t('score', { score: item.score })}
-            </Badge>
+            </span>
           </li>
         ))}
       </ul>

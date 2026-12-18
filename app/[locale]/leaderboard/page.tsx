@@ -1,4 +1,3 @@
-import { CalendarClock, ShieldCheck, Swords, UserPlus, Users } from 'lucide-react';
 import type { Metadata, Route } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
@@ -6,6 +5,7 @@ import { redirectTo } from '@/lib/i18n/server';
 import { AppShell } from '@/components/app-shell';
 import { PageHeader } from '@/components/paper/page-header';
 import { Button } from '@/components/ui/button';
+import { Check } from '@/components/icons';
 import { EmptyState } from '@/components/ui/empty-state';
 import { getCurrentUser } from '@/lib/auth/session';
 import { getRanking } from '@/lib/progress/leaderboard';
@@ -76,21 +76,20 @@ export default async function LeaderboardPage({
     <AppShell>
       <PageHeader
         title={t('title')}
-        note={t('note')}
         description={
-          <span className="flex items-center gap-1.5">
-            <ShieldCheck className="size-4 shrink-0 text-success-ink" aria-hidden="true" />
+          <span className="flex items-center gap-2">
+            <Check className="size-4 shrink-0 text-success" />
             {t('fair')}
           </span>
         }
         actions={
-          <Button variant="secondary" size="sm" leftIcon={<UserPlus />} asChild>
+          <Button variant="secondary" size="sm" asChild>
             <Link href={'/friends'}>{t('invite')}</Link>
           </Button>
         }
       />
 
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <SegmentNav
           label={t('period')}
           items={LEADERBOARD_PERIODS.map((option) => ({
@@ -112,8 +111,7 @@ export default async function LeaderboardPage({
       </div>
 
       {period === 'week' ? (
-        <p className="mt-4 flex items-center gap-2 text-sm font-semibold text-ink-soft">
-          <CalendarClock className="size-4 shrink-0" aria-hidden="true" />
+        <p className="mt-4 text-sm text-ink-soft">
           {t('resets', { time: timeLeft(t, ranking.weekEndsAt, now) })}
         </p>
       ) : null}
@@ -121,16 +119,14 @@ export default async function LeaderboardPage({
       <div className="mt-4">
         {onlyMe ? (
           <EmptyState
-            art={<Users className="size-10" aria-hidden="true" />}
             title={t('friendsEmptyTitle')}
-            note={t('friendsEmptyNote')}
             description={t('friendsEmptyText')}
             action={
               <div className="flex flex-col gap-2 sm:flex-row">
-                <Button leftIcon={<UserPlus />} asChild>
+                <Button asChild>
                   <Link href={'/friends'}>{t('inviteLink')}</Link>
                 </Button>
-                <Button variant="secondary" leftIcon={<Swords />} asChild>
+                <Button variant="secondary" asChild>
                   <Link href={'/battle'}>{t('startBattle')}</Link>
                 </Button>
               </div>
@@ -138,9 +134,7 @@ export default async function LeaderboardPage({
           />
         ) : ranking.entries.length === 0 ? (
           <EmptyState
-            art={<CalendarClock className="size-10" aria-hidden="true" />}
             title={t('weekEmptyTitle')}
-            note={t('weekEmptyNote')}
             description={t('weekEmptyText')}
             action={
               <Button asChild>
@@ -162,7 +156,7 @@ export default async function LeaderboardPage({
             {scope === 'global' &&
             !ranking.me &&
             !ranking.entries.some((e) => e.userId === user.id) ? (
-              <p className="mt-4 rounded-card border-2 border-dashed border-border-strong/40 p-4 text-center font-hand text-lg leading-snug text-primary-ink">
+              <p className="border-b border-border py-4 font-semibold">
                 {period === 'week' ? t('notInWeek') : t('notInAll')}
               </p>
             ) : null}
@@ -170,7 +164,7 @@ export default async function LeaderboardPage({
         )}
       </div>
 
-      <p className="mt-6 text-xs text-ink-soft">
+      <p className="mt-8 max-w-prose text-sm text-ink-soft">
         {t('rules', {
           count: RANKED_PRACTICE_QUESTIONS_PER_DAY,
           players: BATTLE_RANKED_MIN_PLAYERS,
@@ -188,11 +182,7 @@ function SegmentNav({
   items: { key: string; label: string; href: Route; active: boolean }[];
 }) {
   return (
-    <nav
-      aria-label={label}
-      // Index dividers, like the tabs in /ui: the active one is a raised sheet on the baseline.
-      className="grid grid-cols-2 items-end gap-0.5 border-b-2 border-border-strong sm:inline-grid"
-    >
+    <nav aria-label={label} className="flex gap-6 border-b border-border">
       {items.map((item) => (
         <Link
           key={item.key}
@@ -200,11 +190,11 @@ function SegmentNav({
           scroll={false}
           aria-current={item.active ? 'page' : undefined}
           className={cn(
-            'relative -mb-0.5 grid min-h-11 place-items-center rounded-t-button border-2 border-b-0 px-5 text-sm font-bold whitespace-nowrap transition-colors',
-            'focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-ring focus-visible:outline-solid',
+            '-mb-px grid min-h-11 place-items-center border-b-2 font-semibold whitespace-nowrap transition-colors duration-100',
+            'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
             item.active
-              ? "border-border-strong bg-card text-foreground after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:bg-card after:content-['']"
-              : 'border-transparent text-ink-soft hover:bg-paper-2 hover:text-foreground',
+              ? 'border-foreground text-foreground'
+              : 'border-transparent text-ink-soft hover:text-foreground',
           )}
         >
           {item.label}

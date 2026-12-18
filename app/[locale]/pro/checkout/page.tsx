@@ -1,4 +1,4 @@
-import { ArrowLeft, CircleAlert } from 'lucide-react';
+import { ArrowLeft } from '@/components/icons';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { ClientMessages } from '@/components/client-messages';
@@ -49,15 +49,13 @@ export default async function CheckoutPage({
       <div className="max-w-2xl">
         <Link
           href="/pro"
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-field pr-2 text-sm font-bold text-ink-soft hover:text-foreground focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-solid"
+          className="inline-flex min-h-11 items-center gap-2 rounded-xs pr-2 text-sm font-semibold text-ink-soft hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
         >
-          <ArrowLeft className="size-4" aria-hidden="true" />
+          <ArrowLeft className="size-4" />
           {t('plans')}
         </Link>
-        <h1 className="mt-2 font-display text-[1.75rem] leading-[1.15] sm:text-[2.25rem]">
-          {t('metaTitle')}
-        </h1>
-        <p className="mt-2 text-base text-pretty text-ink-soft">
+        <h1 className="mt-4 title text-[2.5rem] text-balance sm:text-4xl">{t('metaTitle')}</h1>
+        <p className="mt-4 text-lg text-pretty text-ink-soft">
           {isPro && user.proUntil
             ? t('extendText', { date: formatDay(user.proUntil, locale) })
             : t('text')}
@@ -69,8 +67,7 @@ export default async function CheckoutPage({
           </ClientMessages>
         ) : (
           <EmptyState
-            className="mt-8 rounded-card border border-border bg-card"
-            art={<CircleAlert className="size-9 text-warning-ink" />}
+            className="mt-8 border-t-2 border-border-strong"
             title={t('unavailableTitle')}
             description={t('unavailableText')}
             action={

@@ -1,6 +1,6 @@
 'use client';
 
-import { Check } from 'lucide-react';
+import { Check } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 import { toast } from 'sonner';
@@ -37,7 +37,7 @@ export function ReviewButtons({
         aria-label={t('payments.rejectReason')}
         defaultValue=""
         disabled={pending}
-        className="min-h-10 rounded-field border border-input bg-card px-2 text-sm"
+        className="min-h-10 rounded-xs border-2 border-input bg-background px-2 text-sm"
         onChange={(event) => {
           const value = event.target.value;
           event.target.value = '';

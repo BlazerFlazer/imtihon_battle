@@ -20,12 +20,14 @@ function ChartTooltip({
   const t = useTranslations('admin.home');
   if (!active || !row) return null;
   return (
-    <div className="rounded-field border-2 border-edge bg-card px-3 py-2 text-sm shadow-(--elev-sticker)">
-      <p className="font-bold">{row.day}</p>
-      <p className="text-muted-foreground">
+    <div className="rounded-xs bg-foreground px-3 py-2 text-sm text-background">
+      <p className="font-semibold">{row.day}</p>
+      <p className="text-ink-soft">
         {t.rich('chartTip', {
           count: row.count,
-          b: (chunks) => <span className="font-bold text-foreground tabular-nums">{chunks}</span>,
+          b: (chunks) => (
+            <span className="font-semibold text-foreground tabular-nums">{chunks}</span>
+          ),
         })}
       </p>
     </div>

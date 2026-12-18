@@ -21,10 +21,10 @@ function ChartTooltip({
   const row = payload?.[0]?.payload;
   if (!active || !row) return null;
   return (
-    <div className="rounded-field border border-border bg-card px-3 py-2 text-sm shadow-(--elev-md)">
-      <p className="font-bold">{row.name}</p>
-      <p className="text-muted-foreground">
-        <span className="font-bold text-foreground tabular-nums">{row.percent}%</span> ·{' '}
+    <div className="rounded-xs bg-foreground px-3 py-2 text-sm text-background">
+      <p className="font-semibold">{row.name}</p>
+      <p>
+        <span className="data font-semibold">{row.percent}%</span>,{' '}
         {t('correctOf', { correct: row.correct, total: row.total })}
       </p>
     </div>

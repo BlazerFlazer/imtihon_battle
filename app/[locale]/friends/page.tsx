@@ -1,4 +1,3 @@
-import { Trophy } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
@@ -27,14 +26,14 @@ export default async function FriendsPage() {
     <AppShell>
       <PageHeader
         title={t('title')}
-        note={friends.length > 0 ? t('count', { count: friends.length }) : t('note')}
+        note={friends.length > 0 ? t('count', { count: friends.length }) : undefined}
         actions={
-          <Button variant="secondary" size="sm" leftIcon={<Trophy />} asChild>
+          <Button variant="secondary" size="sm" asChild>
             <Link href={'/leaderboard?period=week&scope=friends'}>{t('ranking')}</Link>
           </Button>
         }
       />
-      <div className="mt-6 flex flex-col gap-6">
+      <div className="mt-8 flex flex-col gap-12">
         <ClientMessages namespaces={['friends']}>
           <InviteCard links={links} />
           <FriendList initial={friends} />

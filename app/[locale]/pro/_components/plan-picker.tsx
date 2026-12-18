@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { useState } from 'react';
-import { CheckDraw } from '@/components/motion/check-draw';
+import { Check } from '@/components/icons';
 import { AnimatedNumber } from '@/components/ui/animated-number';
 import { Button } from '@/components/ui/button';
 import { DEFAULT_PRO_PLAN_ID, PRO_PLANS, type ProPlanId } from '@/lib/shared/constants';
@@ -22,7 +22,8 @@ export function PlanPicker({ isPro, pendingId }: { isPro: boolean; pendingId: st
     <div>
       <fieldset>
         <legend className="sr-only">{t('choosePlan')}</legend>
-        <div className="grid gap-3 sm:grid-cols-3">
+        {/* Durations of the same plan, as rows to pick from: not a row of tier cards. */}
+        <div className="flex flex-col border-t border-border">
           {PRO_PLANS.map((plan) => {
             const active = plan.id === selected;
             const savings = savingsPercent(plan);
@@ -30,12 +31,9 @@ export function PlanPicker({ isPro, pendingId }: { isPro: boolean; pendingId: st
               <label
                 key={plan.id}
                 className={cn(
-                  // Plans as tickets: the chosen one is lifted off the page with a hard shadow.
-                  'relative flex cursor-pointer flex-col gap-1 rounded-card border-2 bg-card p-5 transition-[border-color,box-shadow,translate] duration-150',
-                  active
-                    ? '-translate-y-1 border-edge shadow-[4px_6px_0_var(--edge)]'
-                    : 'border-dashed border-border-strong/40 hover:border-solid hover:border-edge',
-                  'has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring has-focus-visible:outline-solid',
+                  'grid cursor-pointer grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-b border-border px-2 py-4 transition-colors duration-100 sm:gap-x-4',
+                  active ? 'bg-surface-2' : 'hover:bg-surface-2',
+                  'has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-ring has-focus-visible:outline-solid',
                 )}
               >
                 <input
@@ -46,61 +44,56 @@ export function PlanPicker({ isPro, pendingId }: { isPro: boolean; pendingId: st
                   onChange={() => setSelected(plan.id)}
                   className="sr-only"
                 />
-                {plan.id === DEFAULT_PRO_PLAN_ID ? (
-                  <span className="absolute -top-3.5 left-4 -rotate-3 rounded-[3px] border-[1.5px] border-edge bg-marker px-2 py-0.5 text-xs font-extrabold text-[#1c2340]">
-                    {t('picker.popular')}
-                  </span>
-                ) : null}
-                <span className="flex items-center justify-between">
-                  <span className="font-display text-lg">
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'grid size-6 place-items-center rounded-full border-2',
+                    active ? 'border-foreground bg-foreground text-background' : 'border-input',
+                  )}
+                >
+                  {active ? <Check className="size-4" /> : null}
+                </span>
+                <span className="min-w-0">
+                  <span className="block title text-xl sm:text-2xl">
                     {tc('monthsN', { count: plan.months })}
                   </span>
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      'grid size-6 place-items-center rounded-full border-2',
-                      active ? 'border-edge bg-pen text-white' : 'border-border-strong/50',
-                    )}
-                  >
-                    {active ? <CheckDraw size="sm" circle={false} className="size-4" /> : null}
+                  <span className="flex flex-wrap gap-x-4 text-sm text-ink-soft">
+                    <span className="data">
+                      {t('picker.perMonth', { price: formatUzs(monthlyPriceUzs(plan), locale) })}
+                    </span>
+                    {savings > 0 ? (
+                      <span className="font-semibold text-success">
+                        {t('picker.save', { percent: savings })}
+                      </span>
+                    ) : null}
+                    {plan.id === DEFAULT_PRO_PLAN_ID ? <span>{t('picker.popular')}</span> : null}
                   </span>
                 </span>
-                <span className="font-display text-2xl whitespace-nowrap text-primary-ink tabular-nums sm:text-xl lg:text-2xl">
+                <span className="data text-base font-semibold whitespace-nowrap sm:text-xl">
                   {formatUzs(plan.priceUzs, locale)}
                 </span>
-                <span className="text-sm text-ink-soft tabular-nums">
-                  {t('picker.perMonth', { price: formatUzs(monthlyPriceUzs(plan), locale) })}
-                </span>
-                {savings > 0 ? (
-                  <span className="mt-1 self-start font-hand text-xl leading-none text-success-ink">
-                    {t('picker.save', { percent: savings })}
-                  </span>
-                ) : null}
               </label>
             );
           })}
         </div>
       </fieldset>
-      <Button asChild variant="pro" size="xl" fullWidth className="mt-5">
+      <Button asChild size="xl" className="mt-6 w-full sm:w-auto">
         {pendingId ? (
           <Link href={`/pro/payments/${pendingId}`}>{t('picker.status')}</Link>
         ) : (
           <Link href={`/pro/checkout?plan=${selected}`}>
             {isPro ? t('picker.extend') : t('picker.get')}
             {/* The total rolls to the newly picked plan's price. */}
-            <span aria-hidden="true" className="opacity-80">
-              ·
-            </span>
             <AnimatedNumber
               value={selectedPlan.priceUzs}
               suffix={` ${currencyLabel[locale]}`}
               fromZero={false}
-              className="tabular-nums"
+              className="ml-2 font-mono tabular-nums"
             />
           </Link>
         )}
       </Button>
-      <p className="mt-3 text-center text-sm text-ink-soft">
+      <p className="mt-3 text-sm text-ink-soft">
         {isPro ? t('picker.noteExtend') : t('picker.note')}
       </p>
     </div>

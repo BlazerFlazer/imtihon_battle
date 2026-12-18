@@ -68,16 +68,15 @@ export function BadgeCelebration() {
   return (
     <Dialog open={current !== undefined} onOpenChange={(open) => (!open ? next() : undefined)}>
       {current ? (
-        <DialogContent className="text-center">
-          <div ref={badgeRef} className="flex justify-center pt-2">
+        <DialogContent>
+          <div ref={badgeRef} className="pt-2">
             <BadgeIcon code={current.code} size="lg" className="animate-pop-in" />
           </div>
-          <p className="mt-5 text-sm font-bold text-primary-ink">{t('new')}</p>
-          <DialogTitle className="mt-1 text-2xl font-extrabold text-balance">
+          <DialogTitle className="mt-6 title text-4xl text-balance">
             {localize(current.title, locale)}
           </DialogTitle>
-          <DialogDescription className="mt-2 text-base text-muted-foreground">
-            {localize(current.description, locale)}
+          <DialogDescription className="mt-2 text-base text-ink-soft">
+            {t('new')}. {localize(current.description, locale)}
           </DialogDescription>
           <Button className="mt-6 w-full" size="lg" onClick={next}>
             {queue.length > 1 ? t('next') : t('great')}

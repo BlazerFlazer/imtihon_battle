@@ -1,6 +1,6 @@
 'use client';
 
-import { CheckCircle2, Download, FileUp, Upload, XCircle } from 'lucide-react';
+import { CheckCircle, DownloadSimple, UploadSimple, XCircle } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { useRef, useState, useTransition } from 'react';
 import { toast } from 'sonner';
@@ -89,13 +89,13 @@ export function ImportWizard({ topicPaths }: { topicPaths: { path: string; label
     <div className="mt-6 flex flex-col gap-6">
       <div className="flex flex-col gap-3 sm:flex-row">
         <Button
-          leftIcon={<FileUp />}
+          leftIcon={<UploadSimple />}
           onClick={() => inputRef.current?.click()}
           loading={pending && !checks}
         >
           {t('pick')}
         </Button>
-        <Button variant="secondary" leftIcon={<Download />} onClick={downloadTemplate}>
+        <Button variant="secondary" leftIcon={<DownloadSimple />} onClick={downloadTemplate}>
           {t('template')}
         </Button>
         <input
@@ -108,14 +108,14 @@ export function ImportWizard({ topicPaths }: { topicPaths: { path: string; label
         />
       </div>
 
-      <details className="rounded-card border border-border p-4 text-sm">
-        <summary className="cursor-pointer font-bold">{t('columns')}</summary>
-        <p className="mt-2 text-muted-foreground">{t('columnsText')}</p>
+      <details className="rounded-sm border border-border p-4 text-sm">
+        <summary className="cursor-pointer font-semibold">{t('columns')}</summary>
+        <p className="mt-2 text-ink-soft">{t('columnsText')}</p>
         <ul className="mt-2 grid grid-cols-1 gap-1 sm:grid-cols-2">
           {topicPaths.map((topic) => (
             <li key={topic.path}>
               <code className="font-semibold">{topic.path}</code>{' '}
-              <span className="text-muted-foreground">— {topic.label}</span>
+              <span className="text-ink-soft">{topic.label}</span>
             </li>
           ))}
         </ul>
@@ -124,20 +124,20 @@ export function ImportWizard({ topicPaths }: { topicPaths: { path: string; label
       {checks ? (
         <section aria-labelledby="preview-title">
           <div className="flex flex-wrap items-center gap-3">
-            <h2 id="preview-title" className="text-lg">
+            <h2 id="preview-title" className="title text-2xl">
               {t('rows', { file: fileName ?? '', count: checks.length })}
             </h2>
-            <span className="text-sm font-bold text-success-ink">
+            <span className="text-sm font-semibold text-success">
               {t('valid', { count: valid })}
             </span>
             {invalid > 0 ? (
-              <span className="text-sm font-bold text-error-ink">
+              <span className="text-sm font-semibold text-error-ink">
                 {t('invalid', { count: invalid })}
               </span>
             ) : null}
             <Button
               className="sm:ml-auto"
-              leftIcon={<Upload />}
+              leftIcon={<UploadSimple />}
               disabled={invalid > 0 || valid === 0}
               loading={pending}
               onClick={commit}
@@ -145,15 +145,15 @@ export function ImportWizard({ topicPaths }: { topicPaths: { path: string; label
               {t('commit', { count: valid })}
             </Button>
           </div>
-          <ul className="mt-3 flex flex-col divide-y divide-dashed divide-border rounded-card border-2 border-border-strong bg-card">
+          <ul className="mt-3 flex flex-col divide-y divide-border border-y-2 border-border-strong">
             {checks.map((check) => (
               <li key={check.line} className="flex gap-3 px-4 py-3 text-sm">
                 {check.ok ? (
-                  <CheckCircle2 className="size-5 shrink-0 text-success-ink" aria-label={t('ok')} />
+                  <CheckCircle className="size-5 shrink-0 text-success" aria-label={t('ok')} />
                 ) : (
                   <XCircle className="size-5 shrink-0 text-error-ink" aria-label={t('bad')} />
                 )}
-                <span className="w-14 shrink-0 font-bold text-muted-foreground tabular-nums">
+                <span className="w-14 shrink-0 font-semibold text-ink-soft tabular-nums">
                   {t('line', { line: check.line })}
                 </span>
                 {check.ok && check.preview ? (
@@ -161,9 +161,9 @@ export function ImportWizard({ topicPaths }: { topicPaths: { path: string; label
                     <span className="line-clamp-2 font-semibold">
                       <MathText text={check.preview.text} />
                     </span>
-                    <span className="text-muted-foreground">
-                      {check.preview.topic} · {t('answer', { letter: check.preview.correct })}
-                      {check.preview.externalId ? ` · ${check.preview.externalId}` : ''}
+                    <span className="text-ink-soft">
+                      {check.preview.topic}, {t('answer', { letter: check.preview.correct })}
+                      {check.preview.externalId ? `, ${check.preview.externalId}` : ''}
                     </span>
                   </span>
                 ) : (

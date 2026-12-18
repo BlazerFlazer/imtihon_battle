@@ -1,6 +1,5 @@
 'use client';
 
-import { UserPlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
 import { useState } from 'react';
@@ -29,13 +28,7 @@ export function AcceptInvite({ code, name }: { code: string; name: string }) {
   };
 
   return (
-    <Button
-      size="lg"
-      fullWidth
-      leftIcon={<UserPlus />}
-      loading={busy}
-      onClick={() => void accept()}
-    >
+    <Button size="lg" fullWidth loading={busy} onClick={() => void accept()}>
       {t('accept')}
     </Button>
   );

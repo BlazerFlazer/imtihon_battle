@@ -1,4 +1,4 @@
-import { EyeOff, Plus } from 'lucide-react';
+import { EyeSlash, Plus } from '@/components/icons';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
@@ -68,8 +68,10 @@ export default async function AdminQuestionsPage({
     <>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl sm:text-[1.75rem]">{t('questions.metaTitle')}</h1>
-          <p className="mt-1 text-muted-foreground">{t('questions.count', { count: total })}</p>
+          <h1 className="title text-[2.5rem] text-balance sm:text-4xl">
+            {t('questions.metaTitle')}
+          </h1>
+          <p className="mt-1 text-ink-soft">{t('questions.count', { count: total })}</p>
         </div>
         <Button leftIcon={<Plus />} asChild>
           <Link href={`/admin/questions/new${topic ? `?topic=${topic}` : ''}`}>
@@ -82,7 +84,7 @@ export default async function AdminQuestionsPage({
         <select
           name="topic"
           defaultValue={topic}
-          className="min-h-12 rounded-field border border-input bg-card px-3 text-sm sm:max-w-md"
+          className="min-h-12 rounded-xs border-2 border-input bg-background px-3 text-sm sm:max-w-md"
           aria-label={t('questions.topic')}
         >
           <option value="">{t('questions.allTopics')}</option>
@@ -96,7 +98,7 @@ export default async function AdminQuestionsPage({
           name="q"
           defaultValue={search}
           placeholder={t('questions.searchPlaceholder')}
-          className="min-h-12 flex-1 rounded-field border border-input bg-card px-3 text-sm"
+          className="min-h-12 flex-1 rounded-xs border-2 border-input bg-background px-3 text-sm"
           aria-label={t('search')}
         />
         <Button type="submit" variant="secondary">
@@ -104,7 +106,7 @@ export default async function AdminQuestionsPage({
         </Button>
       </form>
 
-      <ul className="mt-4 flex flex-col divide-y divide-dashed divide-border rounded-card border-2 border-border-strong bg-card">
+      <ul className="mt-4 flex flex-col divide-y divide-border border-y-2 border-border-strong">
         {questions.map((question) => (
           <li key={question.id}>
             <Link
@@ -114,13 +116,13 @@ export default async function AdminQuestionsPage({
               <span className="line-clamp-2 font-semibold">
                 <MathText text={localize(question.text as LocalizedText, locale)} />
               </span>
-              <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+              <span className="flex flex-wrap items-center gap-2 text-xs text-ink-soft">
                 <span>{topicLabel.get(question.topicId)}</span>
                 {question.externalId ? <code>{question.externalId}</code> : null}
                 <Badge variant="neutral">{question.difficulty}</Badge>
                 {question.isPremium ? <Badge variant="pro">PRO</Badge> : null}
                 {!question.isPublished ? (
-                  <EyeOff className="size-4" aria-label={t('hidden')} />
+                  <EyeSlash className="size-4" aria-label={t('hidden')} />
                 ) : null}
                 {question._count.reports > 0 ? (
                   <Badge variant="error">
@@ -132,9 +134,7 @@ export default async function AdminQuestionsPage({
           </li>
         ))}
         {questions.length === 0 ? (
-          <li className="p-6 text-center font-hand text-xl leading-snug text-primary-ink">
-            {t('questions.nothing')}
-          </li>
+          <li className="py-6 text-ink-soft">{t('questions.nothing')}</li>
         ) : null}
       </ul>
 

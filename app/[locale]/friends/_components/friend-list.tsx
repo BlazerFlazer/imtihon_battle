@@ -1,6 +1,6 @@
 'use client';
 
-import { Flame, UserMinus } from 'lucide-react';
+import { Fire, X } from '@/components/icons';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -45,24 +45,20 @@ export function FriendList({ initial }: { initial: FriendView[] }) {
   };
 
   if (friends.length === 0) {
-    return (
-      <p className="rounded-card border-2 border-dashed border-border-strong/40 p-6 text-center font-hand text-xl leading-snug text-primary-ink">
-        {t('empty')}
-      </p>
-    );
+    return <p className="border-t-2 border-border-strong pt-4 text-ink-soft">{t('empty')}</p>;
   }
 
   return (
     <>
-      <ul className="shadow-md flex flex-col rounded-card border border-border bg-card">
+      <ul className="flex flex-col border-t-2 border-border-strong">
         {friends.map((friend) => (
           <li
             key={friend.userId}
-            className="flex min-h-16 items-center gap-3 border-b border-dashed border-border px-4 py-2 last:border-b-0"
+            className="flex min-h-16 items-center gap-4 border-b border-border py-2"
           >
             <Avatar name={friend.name} src={friend.photoUrl} pro={friend.isPro} />
             <div className="min-w-0 flex-1">
-              <p className="flex items-center gap-2 font-bold">
+              <p className="flex items-center gap-2 font-semibold">
                 <span className="truncate">{friend.name}</span>
                 {friend.isPro ? <Badge variant="pro">PRO</Badge> : null}
               </p>
@@ -70,8 +66,8 @@ export function FriendList({ initial }: { initial: FriendView[] }) {
                 <span>{tc('levelN', { level: friend.level })}</span>
                 <span>{t('weekXp', { xp: formatNumber(friend.weeklyXp, locale) })}</span>
                 {friend.streak > 0 ? (
-                  <span className="flex items-center gap-0.5">
-                    <Flame className="size-4 text-warning-ink" aria-hidden="true" />
+                  <span className="flex items-center gap-1">
+                    <Fire className="size-4" />
                     {tc('days', { count: friend.streak })}
                   </span>
                 ) : null}
@@ -83,7 +79,7 @@ export function FriendList({ initial }: { initial: FriendView[] }) {
               aria-label={t('removeLabel', { name: friend.name })}
               onClick={() => setRemoving(friend)}
             >
-              <UserMinus />
+              <X />
             </Button>
           </li>
         ))}

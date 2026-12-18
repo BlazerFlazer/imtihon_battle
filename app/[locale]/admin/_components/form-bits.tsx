@@ -35,7 +35,7 @@ export function LocalizedFields({
   const t = useTranslations('admin');
   return (
     <fieldset className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-      <legend className="mb-2 text-sm font-bold">{label}</legend>
+      <legend className="mb-2 text-sm font-semibold">{label}</legend>
       {(['uz', 'ru', 'en'] as const).map((lang) => (
         <Field
           key={lang}

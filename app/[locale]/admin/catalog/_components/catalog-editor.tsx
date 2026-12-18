@@ -1,7 +1,7 @@
 'use client';
 
 import { AnimatePresence, Reorder, useDragControls, useReducedMotion } from 'framer-motion';
-import { Crown, EyeOff, GripVertical, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Crown, DotsSixVertical, EyeSlash, PencilSimple, Plus, Trash } from '@/components/icons';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { useEffect, useRef, useState, useTransition, type ReactNode } from 'react';
@@ -84,7 +84,7 @@ export function CatalogEditor({ exams }: { exams: CatalogExamRow[] }) {
   const t = useTranslations('admin');
   const tc = useTranslations('common');
   const locale = useLocale() as Locale;
-  const title = (value: unknown) => localize(value as LocalizedText, locale) || '—';
+  const title = (value: unknown) => localize(value as LocalizedText, locale) || '?';
   const report = (result: ActionResult) => {
     if (result.ok) toast.success(result.message ?? t('done'));
     else toast.error(result.error);
@@ -148,7 +148,7 @@ export function CatalogEditor({ exams }: { exams: CatalogExamRow[] }) {
         aria-label={t('edit')}
         onClick={() => open(kind, node, parentId)}
       >
-        <Pencil />
+        <PencilSimple />
       </Button>
       <Button
         size="icon"
@@ -156,7 +156,7 @@ export function CatalogEditor({ exams }: { exams: CatalogExamRow[] }) {
         aria-label={t('delete')}
         onClick={() => setRemoving({ kind, id: node.id, name: title(node.title) })}
       >
-        <Trash2 />
+        <Trash />
       </Button>
     </span>
   );
@@ -169,23 +169,23 @@ export function CatalogEditor({ exams }: { exams: CatalogExamRow[] }) {
         </Button>
       </div>
       {exams.map((exam) => (
-        <section key={exam.id} className="rounded-card border-2 border-border-strong bg-card p-4">
+        <section key={exam.id} className="border-t-2 border-border-strong pt-4">
           <div className="flex items-center gap-2">
-            <h2 className="text-xl">{title(exam.title)}</h2>
-            <code className="text-sm text-muted-foreground">{exam.slug}</code>
+            <h2 className="title text-2xl">{title(exam.title)}</h2>
+            <code className="text-sm text-ink-soft">{exam.slug}</code>
             {!exam.isPublished ? (
-              <EyeOff className="size-4 text-muted-foreground" aria-label={t('hidden')} />
+              <EyeSlash className="size-4 text-ink-soft" aria-label={t('hidden')} />
             ) : null}
             {actions('exam', exam)}
           </div>
           <ul className="mt-3 flex flex-col gap-3">
             {exam.subjects.map((subject) => (
-              <li key={subject.id} className="rounded-field border border-border p-3">
+              <li key={subject.id} className="border-t border-border py-3 pl-4">
                 <div className="flex items-center gap-2">
                   <h3 className="text-base">{title(subject.title)}</h3>
-                  <code className="text-xs text-muted-foreground">{subject.slug}</code>
+                  <code className="text-xs text-ink-soft">{subject.slug}</code>
                   {!subject.isPublished ? (
-                    <EyeOff className="size-4 text-muted-foreground" aria-label={t('hidden')} />
+                    <EyeSlash className="size-4 text-ink-soft" aria-label={t('hidden')} />
                   ) : null}
                   {actions('subject', subject, exam.id)}
                 </div>
@@ -202,11 +202,11 @@ export function CatalogEditor({ exams }: { exams: CatalogExamRow[] }) {
                         </Badge>
                       ) : null}
                       {!topic.isPublished ? (
-                        <EyeOff className="size-4 text-muted-foreground" aria-label={t('hidden')} />
+                        <EyeSlash className="size-4 text-ink-soft" aria-label={t('hidden')} />
                       ) : null}
                       <Link
                         href={`/admin/questions?topic=${topic.id}`}
-                        className="text-sm font-semibold text-primary-ink hover:underline"
+                        className="link-ink text-sm font-semibold"
                       >
                         {t('catalog.questionsN', { count: topic.questionCount })}
                       </Link>
@@ -308,7 +308,7 @@ export function CatalogEditor({ exams }: { exams: CatalogExamRow[] }) {
           <DialogTitle className="pr-10 text-xl">
             {t('catalog.deleteTitle', { name: removing?.name ?? '' })}
           </DialogTitle>
-          <DialogDescription className="mt-2 text-muted-foreground">
+          <DialogDescription className="mt-2 text-ink-soft">
             {t('catalog.deleteText')}
           </DialogDescription>
           <DialogFooter>
@@ -412,9 +412,9 @@ function TopicItem({
           ? { opacity: 0, transition: { duration: 0.15 } }
           : {
               backgroundColor: [
-                'rgba(229, 72, 77, 0)',
-                'rgba(229, 72, 77, 0.2)',
-                'rgba(229, 72, 77, 0.2)',
+                'rgba(215, 47, 146, 0)',
+                'rgba(215, 47, 146, 0.2)',
+                'rgba(215, 47, 146, 0.2)',
               ],
               x: [0, 0, 96],
               opacity: [1, 1, 0],
@@ -422,16 +422,16 @@ function TopicItem({
               transition: { ...exit(0.36), times: [0, 0.3, 1] },
             }
       }
-      className="relative flex min-h-12 items-center gap-2 rounded-[6px] bg-card py-1 pl-1"
+      className="relative flex min-h-12 items-center gap-2 rounded-xs bg-background py-1 pl-1"
     >
       <button
         type="button"
         aria-label={t('dragTopic')}
         title={t('dragTopic')}
         onPointerDown={(event) => controls.start(event)}
-        className="grid size-8 shrink-0 cursor-grab touch-none place-items-center rounded-[6px] text-muted-foreground hover:bg-muted active:cursor-grabbing"
+        className="grid size-8 shrink-0 cursor-grab touch-none place-items-center rounded-xs text-ink-soft hover:bg-surface-2 active:cursor-grabbing"
       >
-        <GripVertical className="size-4" aria-hidden="true" />
+        <DotsSixVertical className="size-4" aria-hidden="true" />
       </button>
       {children}
     </Reorder.Item>

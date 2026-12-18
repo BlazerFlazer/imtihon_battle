@@ -1,6 +1,6 @@
 'use client';
 
-import { Save, Trash2 } from 'lucide-react';
+import { Trash } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
 import { useState, useTransition } from 'react';
@@ -85,12 +85,12 @@ export function QuestionForm({
   return (
     <div className="mt-6 flex flex-col gap-6">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <label className="flex flex-col gap-2 text-sm font-bold sm:col-span-2">
+        <label className="flex flex-col gap-2 text-sm font-semibold sm:col-span-2">
           {t('questions.topic')}
           <select
             value={form.topicId}
             onChange={(event) => setForm({ ...form, topicId: event.target.value })}
-            className="min-h-12 rounded-field border border-input bg-card px-3 font-normal"
+            className="min-h-12 rounded-xs border-2 border-input bg-background px-3 font-normal"
           >
             {topics.map((topic) => (
               <option key={topic.id} value={topic.id}>
@@ -114,8 +114,8 @@ export function QuestionForm({
         onChange={(text) => setForm({ ...form, text })}
       />
       {form.text.uz || form.text.en ? (
-        <div className="rounded-field border border-dashed border-border p-3">
-          <p className="text-xs font-bold text-muted-foreground">{t('questions.preview')}</p>
+        <div className="rounded-xs border border-dashed border-border p-3">
+          <p className="text-xs font-semibold text-ink-soft">{t('questions.preview')}</p>
           <p className="mt-1 text-lg font-semibold">
             <MathText text={form.text.uz || form.text.en || ''} />
           </p>
@@ -133,13 +133,13 @@ export function QuestionForm({
         <img
           src={form.imageUrl}
           alt={t('questions.imageAlt')}
-          className="max-h-56 w-fit rounded-field border border-border"
+          className="max-h-56 w-fit rounded-xs border border-border"
         />
       ) : null}
 
       {form.options.map((option, index) => (
-        <div key={index} className="rounded-card border border-border p-4">
-          <label className="mb-3 flex min-h-11 items-center gap-2 font-bold">
+        <div key={index} className="rounded-sm border border-border p-4">
+          <label className="mb-3 flex min-h-11 items-center gap-2 font-semibold">
             <input
               type="radio"
               name="correct"
@@ -147,8 +147,12 @@ export function QuestionForm({
               checked={form.correctIndex === index}
               onChange={() => setForm({ ...form, correctIndex: index })}
             />
-            {t('questions.option', { letter: LETTERS[index] ?? '' })}{' '}
-            {form.correctIndex === index ? t('questions.correct') : ''}
+            {t('questions.option', { letter: LETTERS[index] ?? '' })}
+            {form.correctIndex === index ? (
+              <span className="rounded-xs bg-success px-2 py-0.5 text-sm text-success-foreground">
+                {t('questions.correct')}
+              </span>
+            ) : null}
           </label>
           <LocalizedFields
             label={t('questions.optionText', { letter: LETTERS[index] ?? '' })}
@@ -177,14 +181,14 @@ export function QuestionForm({
       />
 
       <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
-        <label className="flex items-center gap-2 text-sm font-bold">
+        <label className="flex items-center gap-2 text-sm font-semibold">
           {t('questions.difficulty')}
           <select
             value={form.difficulty}
             onChange={(event) =>
               setForm({ ...form, difficulty: event.target.value as typeof form.difficulty })
             }
-            className="min-h-11 rounded-field border border-input bg-card px-3 font-normal"
+            className="min-h-11 rounded-xs border-2 border-input bg-background px-3 font-normal"
           >
             {DIFFICULTIES.map((value) => (
               <option key={value} value={value}>
@@ -207,13 +211,13 @@ export function QuestionForm({
 
       <div className="flex flex-col-reverse gap-2 border-t border-border pt-4 sm:flex-row sm:justify-between">
         {id ? (
-          <Button variant="ghost" leftIcon={<Trash2 />} onClick={remove} disabled={pending}>
+          <Button variant="ghost" leftIcon={<Trash />} onClick={remove} disabled={pending}>
             {t('delete')}
           </Button>
         ) : (
           <span />
         )}
-        <Button size="lg" leftIcon={<Save />} loading={pending} onClick={save}>
+        <Button size="lg" loading={pending} onClick={save}>
           {t('save')}
         </Button>
       </div>

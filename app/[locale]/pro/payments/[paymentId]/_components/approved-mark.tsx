@@ -1,13 +1,13 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { CheckDraw } from '@/components/motion/check-draw';
+import { Check } from '@/components/icons';
 import { burstFrom } from '@/lib/client/confetti';
 import { useHaptics } from '@/lib/haptics/context';
 
 /**
- * "PRO is on": the tick lands out of a blur and draws itself, and the first time this payment is
- * seen approved, confetti bursts out of it. Later visits only draw the tick.
+ * "PRO is on": a green square with a tick, and the first time this payment is seen approved,
+ * confetti bursts out of it.
  */
 export function ApprovedMark({ paymentId, label }: { paymentId: string; label: string }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -25,8 +25,13 @@ export function ApprovedMark({ paymentId, label }: { paymentId: string; label: s
     return () => clearTimeout(timer);
   }, [paymentId, haptics]);
   return (
-    <span ref={ref} className="inline-block text-success-ink">
-      <CheckDraw size="lg" className="size-16" label={label} />
+    <span
+      ref={ref}
+      role="img"
+      aria-label={label}
+      className="grid size-12 animate-pop-in place-items-center rounded-xs bg-success text-success-foreground"
+    >
+      <Check className="size-7" />
     </span>
   );
 }

@@ -102,15 +102,13 @@ export function ActivityHeatmap({ days, todayKey }: { days: ActivityDay[]; today
       {hovered ? (
         <div
           role="tooltip"
-          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-field border border-border bg-card px-2.5 py-1.5 text-xs whitespace-nowrap shadow-(--elev-md)"
+          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-xs bg-foreground px-2 py-1 text-xs whitespace-nowrap text-background"
           style={{ left: hovered.x, top: hovered.y - 6 }}
         >
-          <span className="font-bold tabular-nums">
-            {t('answers', { count: hovered.day.count })}
-          </span>
-          <span className="text-ink-soft">
-            {' '}
-            · {formatDay(`${hovered.day.date}T12:00:00+05:00`, locale)}
+          <span className="data font-semibold">{t('answers', { count: hovered.day.count })}</span>
+          <span>
+            {', '}
+            {formatDay(`${hovered.day.date}T12:00:00+05:00`, locale)}
           </span>
         </div>
       ) : null}

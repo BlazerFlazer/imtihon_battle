@@ -72,7 +72,7 @@ export async function upsertImported(
   return { created, updated };
 }
 
-/** Topic choices for selects: "DTM · Matematika · Algebra". */
+/** Topic choices for selects: "DTM, Matematika, Algebra". */
 export async function topicOptions(
   locale: Locale = 'uz',
 ): Promise<{ id: string; label: string; path: string }[]> {
@@ -94,7 +94,7 @@ export async function topicOptions(
   const name = (value: unknown) => localize(value as LocalizedText, locale).trim();
   return topics.map((topic) => ({
     id: topic.id,
-    label: `${name(topic.subject.exam.title)} · ${name(topic.subject.title)} · ${name(topic.title)}`,
+    label: `${name(topic.subject.exam.title)}, ${name(topic.subject.title)}, ${name(topic.title)}`,
     path: `${topic.subject.exam.slug}/${topic.subject.slug}/${topic.slug}`,
   }));
 }

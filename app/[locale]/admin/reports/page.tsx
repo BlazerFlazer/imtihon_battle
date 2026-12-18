@@ -34,26 +34,24 @@ export default async function AdminReportsPage() {
   });
   return (
     <>
-      <h1 className="text-2xl sm:text-[1.75rem]">{t('heading')}</h1>
-      <p className="mt-1 text-muted-foreground">{t('open', { count: reports.length })}</p>
+      <h1 className="title text-[2.5rem] text-balance sm:text-4xl">{t('heading')}</h1>
+      <p className="mt-1 text-ink-soft">{t('open', { count: reports.length })}</p>
       {reports.length === 0 ? (
-        <p className="mt-6 rounded-card border-2 border-dashed border-border-strong/40 p-6 text-center font-hand text-xl leading-snug text-primary-ink">
-          {t('none')}
-        </p>
+        <p className="mt-6 border-t-2 border-border-strong pt-4 text-ink-soft">{t('none')}</p>
       ) : (
         <CollapseList
           className="mt-6 flex flex-col gap-3"
           items={reports.map((report) => ({
             key: report.id,
             node: (
-              <div className="flex flex-col gap-3 rounded-card border-2 border-border-strong bg-card p-4">
+              <div className="flex flex-col gap-3 rounded-sm border-2 border-border-strong p-4">
                 <div className="flex flex-wrap items-center gap-2 text-sm">
                   <Badge variant="error">
                     {isReason(report.reason) ? t(`reasons.${report.reason}`) : report.reason}
                   </Badge>
-                  <span className="text-muted-foreground">
+                  <span className="text-ink-soft">
                     {report.user.firstName}
-                    {report.user.username ? ` (@${report.user.username})` : ''} ·{' '}
+                    {report.user.username ? ` (@${report.user.username})` : ''},{' '}
                     {formatDateTime(report.createdAt, locale)}
                   </span>
                 </div>
@@ -64,7 +62,7 @@ export default async function AdminReportsPage() {
                   <MathText text={localize(report.question.text as LocalizedText, locale)} />
                 </Link>
                 {report.message ? (
-                  <p className="rounded-field bg-muted p-3 text-sm">«{report.message}»</p>
+                  <p className="rounded-xs bg-surface-2 p-3 text-sm">«{report.message}»</p>
                 ) : null}
                 <ReportButtons id={report.id} />
               </div>

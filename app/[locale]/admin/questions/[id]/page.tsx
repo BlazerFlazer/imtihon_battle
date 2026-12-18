@@ -50,11 +50,11 @@ export default async function AdminQuestionPage({
   }
   return (
     <>
-      <h1 className="text-2xl sm:text-[1.75rem]">
+      <h1 className="title text-[2.5rem] text-balance sm:text-4xl">
         {initial ? t('questions.editHeading') : t('questions.new')}
       </h1>
       {reports.length > 0 ? (
-        <section className="mt-4 rounded-card border border-error/40 bg-error-soft p-4">
+        <section className="mt-4 rounded-sm border-2 border-error-ink p-4">
           <h2 className="text-base text-error-ink">{t('questions.openReports')}</h2>
           <ul className="mt-2 list-inside list-disc text-sm">
             {reports.map((report) => (
