@@ -17,7 +17,11 @@ import { TelegramLoginButton } from './_components/telegram-login-button';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('login');
-  return { title: t('metaTitle'), robots: { index: false, follow: false } };
+  return {
+    title: t('metaTitle'),
+    description: t('metaDescription'),
+    robots: { index: false, follow: false },
+  };
 }
 
 const DEMO_TELEGRAM_ID_FROM = 900_000_000_001n;
@@ -73,7 +77,11 @@ export default async function LoginPage({
     <div className="light flex min-h-dvh flex-col bg-background text-foreground">
       <SiteHeader showLogin={false} />
       <ClientMessages namespaces={['login']}>
-        <main className="mx-auto grid-12 w-full max-w-7xl flex-1 gap-y-10 px-4 pt-8 pb-16 sm:px-6 sm:pt-12 lg:px-12 lg:pb-24">
+        <main
+          id="main"
+          tabIndex={-1}
+          className="mx-auto grid-12 w-full max-w-7xl flex-1 gap-y-10 px-4 pt-8 pb-16 sm:px-6 sm:pt-12 lg:px-12 lg:pb-24"
+        >
           <div className="col-span-12 lg:col-span-5">
             <h1 className="title text-[2.5rem] text-balance sm:text-4xl">{t('title')}</h1>
             <p className="mt-4 max-w-prose text-lg text-ink-soft">{t('note')}</p>

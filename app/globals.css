@@ -700,3 +700,8 @@
     transition-duration: 80ms;
   }
 }
+
+/* The skip link focuses <main>; it needs no ring of its own. */
+main:focus {
+  outline: none;
+}

@@ -64,7 +64,7 @@ export default async function UiKitPage() {
           </nav>
         </aside>
 
-        <main className="col-span-12 min-w-0 lg:col-span-9">
+        <main id="main" tabIndex={-1} className="col-span-12 min-w-0 lg:col-span-9">
           <div className="mb-16">
             <h1 className="title text-5xl sm:text-6xl">Neo-Swiss Arena</h1>
             <p className="mt-6 max-w-prose text-lg text-ink-soft">

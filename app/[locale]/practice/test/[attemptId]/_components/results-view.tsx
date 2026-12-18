@@ -84,7 +84,7 @@ export function ResultsView({
   }
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-10 sm:py-16">
+    <main id="main" tabIndex={-1} className="mx-auto w-full max-w-3xl px-4 py-10 sm:py-16">
       <motion.section
         initial={reduceMotion ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}

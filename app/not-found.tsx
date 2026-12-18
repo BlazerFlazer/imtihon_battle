@@ -7,7 +7,11 @@ import { Button } from '@/components/ui/button';
 export default function NotFound() {
   const t = useTranslations('common');
   return (
-    <main className="dark flex min-h-dvh flex-col bg-background px-4 py-6 text-foreground sm:px-6 lg:px-12">
+    <main
+      id="main"
+      tabIndex={-1}
+      className="dark flex min-h-dvh flex-col bg-background px-4 py-6 text-foreground sm:px-6 lg:px-12"
+    >
       <div className="mx-auto w-full max-w-7xl">
         <Link
           href="/"

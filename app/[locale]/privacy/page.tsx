@@ -4,7 +4,7 @@ import { LegalPage } from '@/components/legal-page';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('legal.privacy');
-  return { title: t('metaTitle') };
+  return { title: t('metaTitle'), description: t('metaDescription') };
 }
 
 export default function Page() {

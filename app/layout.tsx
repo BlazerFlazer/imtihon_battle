@@ -78,9 +78,17 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   // and English, everything else Uzbek.
   const locale = await getLocale();
   const messages = await getMessages();
+  const t = await getTranslations('common');
   return (
     <html lang={locale} className={cn(fontVariables, inMiniApp && 'tma')} suppressHydrationWarning>
       <body className="min-h-dvh">
+        {/* First stop of the Tab key: jumps over the header to the page's <main id="main">. */}
+        <a
+          href="#main"
+          className="sr-only z-50 rounded-xs bg-primary px-4 py-3 font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:outline-2 focus:outline-offset-2 focus:outline-ring focus:outline-solid"
+        >
+          {t('skipToContent')}
+        </a>
         {/* Without JavaScript, scroll-reveal animations play straight away (see globals.css). */}
         <noscript>
           <style>{'[data-reveal] * { animation-play-state: running !important; }'}</style>

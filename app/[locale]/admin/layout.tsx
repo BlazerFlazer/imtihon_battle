@@ -34,7 +34,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             </ClientMessages>
           </div>
         </aside>
-        <main className="min-w-0 flex-1">
+        <main id="main" tabIndex={-1} className="min-w-0 flex-1">
           <ClientMessages namespaces={['admin']}>{children}</ClientMessages>
         </main>
       </div>

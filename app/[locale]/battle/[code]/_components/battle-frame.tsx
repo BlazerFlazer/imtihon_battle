@@ -63,7 +63,11 @@ export function BattleFrame({
           </p>
         ) : null}
       </header>
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 pt-6 pb-10">
+      <main
+        id="main"
+        tabIndex={-1}
+        className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 pt-6 pb-10"
+      >
         {children}
       </main>
     </div>

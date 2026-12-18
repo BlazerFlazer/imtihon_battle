@@ -20,7 +20,11 @@ export default function RouteError({
   }, [error]);
 
   return (
-    <main className="mx-auto flex min-h-[70dvh] w-full max-w-7xl flex-col justify-center px-4 py-12 sm:px-6 lg:px-12">
+    <main
+      id="main"
+      tabIndex={-1}
+      className="mx-auto flex min-h-[70dvh] w-full max-w-7xl flex-col justify-center px-4 py-12 sm:px-6 lg:px-12"
+    >
       <h1 className="title text-[2.5rem] text-balance sm:text-4xl">{t('error.title')}</h1>
       <p className="mt-4 max-w-prose text-lg text-ink-soft">{t('error.text')}</p>
       <div className="mt-8 flex flex-col gap-3 sm:flex-row">

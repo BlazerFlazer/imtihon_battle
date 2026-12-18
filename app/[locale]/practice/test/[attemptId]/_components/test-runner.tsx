@@ -265,7 +265,11 @@ export function TestRunner({ initial }: { initial: AttemptState }) {
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 pt-8 pb-48">
+      <main
+        id="main"
+        tabIndex={-1}
+        className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 pt-8 pb-48"
+      >
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm text-ink-soft">
             <span className="font-semibold text-foreground">

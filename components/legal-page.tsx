@@ -72,7 +72,11 @@ export async function LegalPage({ kind }: { kind: Kind }) {
   return (
     <div className="light flex min-h-dvh flex-col bg-background text-foreground">
       <SiteHeader />
-      <main className="mx-auto grid-12 w-full max-w-7xl flex-1 gap-y-8 px-4 pt-8 pb-16 sm:px-6 sm:pt-12 lg:px-12 lg:pb-24">
+      <main
+        id="main"
+        tabIndex={-1}
+        className="mx-auto grid-12 w-full max-w-7xl flex-1 gap-y-8 px-4 pt-8 pb-16 sm:px-6 sm:pt-12 lg:px-12 lg:pb-24"
+      >
         <header className="col-span-12 lg:col-span-9 lg:col-start-4">
           <h1 className="title text-[2.5rem] text-balance sm:text-4xl">{t(`${kind}.title`)}</h1>
           <p className="mt-4 data text-sm text-ink-soft">{t('updated', { date: updated })}</p>

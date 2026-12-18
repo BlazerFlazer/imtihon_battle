@@ -117,7 +117,8 @@
       "duplicate": "Bu chek avval ishlatilgan."
     },
     "close": "Yopish",
-    "daysUnit": "{count, plural, other {kun}}"
+    "daysUnit": "{count, plural, other {kun}}",
+    "skipToContent": "Asosiy qismga oʻtish"
   },
   "errors": {
     "BAD_REQUEST": "Soʻrov notoʻgʻri tuzilgan.",
@@ -324,7 +325,8 @@
     "widgetFailed": "Telegram vidjetini yuklab boʻlmadi. Internetni tekshiring.",
     "widgetTitle": "Telegram orqali kirish",
     "checking": "Tekshirilmoqda…",
-    "devNoUsers": "Bazada foydalanuvchi yoʻq. Avval <code>pnpm db:seed</code> ni ishga tushiring."
+    "devNoUsers": "Bazada foydalanuvchi yoʻq. Avval <code>pnpm db:seed</code> ni ishga tushiring.",
+    "metaDescription": "Imtihon Battleʼga Telegram orqali parolsiz kiring."
   },
   "dashboard": {
     "metaTitle": "Bosh sahifa",
@@ -1206,7 +1208,8 @@
           "title": "Oʻzgarishlar",
           "body": "Siyosat oʻzgarsa, sahifa tepasidagi sanani yangilaymiz. Muhim oʻzgarishlar haqida saytda xabar beramiz."
         }
-      }
+      },
+      "metaDescription": "Imtihon Battle qanday maʼlumotlarni oladi, ular nima uchun kerak va akkauntni qanday oʻchirish mumkin."
     },
     "terms": {
       "metaTitle": "Foydalanish shartlari",
@@ -1245,7 +1248,8 @@
           "title": "Oʻzgarishlar va aloqa",
           "body": "Shartlar oʻzgarsa, sahifa tepasidagi sanani yangilaymiz. Savol va takliflar: @policecoding."
         }
-      }
+      },
+      "metaDescription": "Imtihon Battleʼdan foydalanish qoidalari: akkaunt, reyting, PRO va toʻlov."
     }
   }
 }

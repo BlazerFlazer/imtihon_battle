@@ -28,7 +28,11 @@ export default async function InvitePage({ params }: { params: Promise<{ code: s
   return (
     <div className="flex min-h-dvh flex-col">
       <SiteHeader />
-      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-4 py-16 sm:px-6 lg:px-12">
+      <main
+        id="main"
+        tabIndex={-1}
+        className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-4 py-16 sm:px-6 lg:px-12"
+      >
         <div className="flex max-w-xl flex-col items-start">
           <Avatar name={inviter.name} src={inviter.photoUrl} size="xl" />
           <h1 className="mt-6 title text-[2.5rem] text-balance break-words sm:text-4xl">

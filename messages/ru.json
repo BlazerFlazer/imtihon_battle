@@ -117,7 +117,8 @@
       "duplicate": "Этот чек уже использовался."
     },
     "close": "Закрыть",
-    "daysUnit": "{count, plural, one {день} few {дня} many {дней} other {дня}}"
+    "daysUnit": "{count, plural, one {день} few {дня} many {дней} other {дня}}",
+    "skipToContent": "Перейти к содержимому"
   },
   "errors": {
     "BAD_REQUEST": "Некорректный запрос.",
@@ -324,7 +325,8 @@
     "widgetFailed": "Не удалось загрузить виджет Telegram. Проверьте интернет.",
     "widgetTitle": "Вход через Telegram",
     "checking": "Проверяем…",
-    "devNoUsers": "В базе нет пользователей. Сначала запустите <code>pnpm db:seed</code>."
+    "devNoUsers": "В базе нет пользователей. Сначала запустите <code>pnpm db:seed</code>.",
+    "metaDescription": "Вход в Imtihon Battle через Telegram, без пароля."
   },
   "dashboard": {
     "metaTitle": "Главная",
@@ -1206,7 +1208,8 @@
           "title": "Изменения",
           "body": "Если политика изменится, мы обновим дату вверху страницы. О важных изменениях расскажем на сайте."
         }
-      }
+      },
+      "metaDescription": "Какие данные получает Imtihon Battle, зачем они нужны и как удалить аккаунт."
     },
     "terms": {
       "metaTitle": "Условия использования",
@@ -1245,7 +1248,8 @@
           "title": "Изменения и связь",
           "body": "Если условия изменятся, мы обновим дату вверху страницы. Вопросы и предложения: @policecoding."
         }
-      }
+      },
+      "metaDescription": "Правила Imtihon Battle: аккаунт, рейтинг, PRO и оплата."
     }
   }
 }

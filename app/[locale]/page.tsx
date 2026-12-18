@@ -92,7 +92,7 @@ export default async function HomePage() {
   return (
     <div className="dark flex min-h-dvh flex-col bg-background text-foreground">
       <SiteHeader />
-      <main className="flex-1">
+      <main id="main" tabIndex={-1} className="flex-1">
         {/* Hero: the title on the left, the live question on the right. */}
         <section className={cn(container, 'grid-12 gap-y-12 pt-12 pb-16 lg:pt-16 lg:pb-24')}>
           <div className="col-span-12 lg:col-span-7 lg:pt-8">

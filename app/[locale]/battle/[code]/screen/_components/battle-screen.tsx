@@ -91,7 +91,7 @@ export function BattleScreen({ initial, realtime, userId, locale, share, qr }: B
           </Button>
         </header>
 
-        <main className="flex flex-1 flex-col">
+        <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
           {phase === 'lobby' ? (
             <ScreenLobby
               snapshot={snapshot}

@@ -117,7 +117,8 @@
       "duplicate": "This receipt was already used."
     },
     "close": "Close",
-    "daysUnit": "{count, plural, one {day} other {days}}"
+    "daysUnit": "{count, plural, one {day} other {days}}",
+    "skipToContent": "Skip to content"
   },
   "errors": {
     "BAD_REQUEST": "The request is malformed.",
@@ -324,7 +325,8 @@
     "widgetFailed": "Could not load the Telegram widget. Check your connection.",
     "widgetTitle": "Sign in with Telegram",
     "checking": "Checking…",
-    "devNoUsers": "There are no users in the database. Run <code>pnpm db:seed</code> first."
+    "devNoUsers": "There are no users in the database. Run <code>pnpm db:seed</code> first.",
+    "metaDescription": "Sign in to Imtihon Battle with Telegram, no password."
   },
   "dashboard": {
     "metaTitle": "Home",
@@ -1206,7 +1208,8 @@
           "title": "Changes",
           "body": "If this policy changes, we update the date at the top of the page. We announce important changes on the site."
         }
-      }
+      },
+      "metaDescription": "What data Imtihon Battle receives, why it needs it and how to delete your account."
     },
     "terms": {
       "metaTitle": "Terms of use",
@@ -1245,7 +1248,8 @@
           "title": "Changes and contact",
           "body": "If these terms change, we update the date at the top of the page. Questions and ideas: @policecoding."
         }
-      }
+      },
+      "metaDescription": "Imtihon Battle rules: your account, the ranking, PRO and payment."
     }
   }
 }
