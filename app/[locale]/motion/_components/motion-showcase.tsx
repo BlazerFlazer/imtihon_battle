@@ -193,7 +193,7 @@ function SkeletonDemo() {
             className="rounded-card border border-border p-4"
           >
             <p className="font-bold">Kvadrat tenglamalar</p>
-            <p className="text-sm text-ink-soft">12 ta savol · 78%</p>
+            <p className="text-sm text-ink-soft">12 ta savol, 78%</p>
           </motion.div>
         ) : (
           <motion.div
@@ -306,8 +306,8 @@ export function MotionShowcase() {
         <div>
           <h1 className="font-display text-3xl">Микроанимации</h1>
           <p className="text-ink-soft">
-            Токены — <code>lib/motion.ts</code>. Для prefers-reduced-motion остаётся только смена
-            прозрачности.
+            Токены лежат в <code>lib/motion.ts</code>. Для prefers-reduced-motion остаётся только
+            смена прозрачности.
           </p>
         </div>
       </header>
@@ -447,7 +447,7 @@ export function MotionShowcase() {
             <Button
               variant="secondary"
               onClick={() =>
-                toast.success(`Javob qabul qilindi · ${new Date().toLocaleTimeString()}`)
+                toast.success(`Javob qabul qilindi, ${new Date().toLocaleTimeString()}`)
               }
             >
               Показать тост

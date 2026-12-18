@@ -346,7 +346,6 @@
     "freeLeft": "Bugun qolgan bepul savollar",
     "resumeTitle": "Toʻxtagan joydan davom eting",
     "mistakesMode": "Xatolar ustida ishlash",
-    "answeredOf": "{answered}/{total} savol",
     "testProgress": "Test progressi",
     "battleTitle": "Doʻstlar bilan jonli battle",
     "battleText": "Xona oching, kodni yuboring va kim tezroq ekanini aniqlang. Kunlik limit sarflanmaydi.",
@@ -356,7 +355,6 @@
     "fixMistakes": "Xatolar ustida ishlash",
     "noWeak": "Hozircha zaif mavzular yoʻq. Testlarni yechishda davom eting: tizim xatolaringizni kuzatib boradi.",
     "quickTitle": "Tezkor mashq",
-    "quickActions": "Tezkor amallar",
     "catalog": "Katalog",
     "unlimitedPro": "PRO bilan cheksiz savollar"
   },
@@ -365,7 +363,6 @@
     "title": "Mashq qilish",
     "note": "Fanni tanlang. Har bir mavzuda {count} ta savollik test.",
     "subjectMeta": "{topics}, {questions}",
-    "accuracyNote": "aniqlik",
     "notStarted": "hali boshlanmagan",
     "topicsTitle": "Mavzular",
     "contents": "Mundarija: {topics}",
@@ -404,7 +401,6 @@
     "progress": "{total} tadan {done} ta savol yechildi",
     "mistakesMode": "Xatolar ustida ishlash",
     "test": "Test",
-    "questionN": "{n}-savol",
     "options": "Javob variantlari",
     "explanation": "izoh",
     "fullSolution": "toʻliq yechim",
@@ -544,7 +540,6 @@
     "round": {
       "questionOf": "{n}-savol, jami {total} ta",
       "ready": "Tayyorlaning!",
-      "progressLabel": "{n} / {total} savol",
       "progress": "Battle progressi",
       "answered": "{count} / {total} javob berdi",
       "timeUp": "Vaqt tugadi",
@@ -1081,7 +1076,7 @@
       "menu": "Ilova"
     },
     "openApp": "Ilovani ochish",
-    "welcome": "{brand} — DTM va IELTSga doʻstlar bilan birga tayyorlaning.\n\n• Mavzular boʻyicha testlar va xatolar ustida ishlash\n• Jonli battlelar: 6 xonali kod bilan xonaga kiring\n• Haftalik reyting, seriya va nishonlar\n\nBuyruqlar: /battle — battle yaratish, /stats — statistikam, /pro — PRO holati, /settings — eslatmalar, /feedback — muallifga yozish.",
+    "welcome": "{brand}: DTM va IELTSga doʻstlar bilan birga tayyorlaning.\n\n• Mavzular boʻyicha testlar va xatolar ustida ishlash\n• Jonli battlelar: 6 xonali kod bilan xonaga kiring\n• Haftalik reyting, seriya va nishonlar\n\nBuyruqlar:\n/battle: battle yaratish\n/stats: statistikam\n/pro: PRO holati\n/settings: eslatmalar\n/feedback: muallifga yozish",
     "roomWaiting": "Battle xonasi {code} sizni kutmoqda!",
     "login": {
       "code": "🔐 Saytga kirish kodi: {code}\n\n{minutes} daqiqa amal qiladi. Kodni hech kimga bermang va faqat {site} saytiga kiriting.",
@@ -1113,7 +1108,7 @@
       "free": "Bepul: kuniga {limit} ta savol va asosiy mavzular.",
       "active": "⭐ PRO {date} gacha faol."
     },
-    "feedback": "Gʻoya bormi yoki xato topdingizmi? Loyiha muallifiga toʻgʻridan-toʻgʻri yozing — har bir xabar oʻqiladi.",
+    "feedback": "Gʻoya bormi yoki xato topdingizmi? Loyiha muallifiga toʻgʻridan-toʻgʻri yozing, u har bir xabarni oʻqiydi.",
     "writeAuthor": "Muallifga yozish",
     "settings": {
       "ask": "Qaysi xabarlarni olishni xohlaysiz?",
@@ -1124,10 +1119,10 @@
     "daily": {
       "title": "Kun savoli",
       "gone": "Bu savol endi mavjud emas.",
-      "right": "Toʻgʻri! +bilim",
+      "right": "Toʻgʻri!",
       "wrong": "Notoʻgʻri. Toʻgʻri javob: {letter}"
     },
-    "streakReminder": "{name}, {streak} kunlik seriyangiz bugun yarim tunda uziladi! Bitta qisqa test yeching — 5 daqiqa kifoya.",
+    "streakReminder": "{name}, {streak} kunlik seriyangiz bugun yarim tunda uziladi. Bitta qisqa test yeching, 5 daqiqa kifoya.",
     "practice": "Mashq qilish",
     "friends": {
       "added": "Siz endi {name} bilan doʻstsiz! Haftalik reytingda kim oldinda ekanini saytda yoki ilovada koʻring.",
@@ -1136,10 +1131,10 @@
       "missing": "Taklif havolasi topilmadi yoki eskirgan."
     },
     "payment": {
-      "new": "💳 {title} · {plan}",
+      "new": "💳 {title}: {plan}",
       "newTitle": "Yangi toʻlov",
       "amount": "Summa: {amount}",
-      "user": "Foydalanuvchi: {who} · ID {id}",
+      "user": "Foydalanuvchi: {who}, ID {id}",
       "sent": "Yuborildi: {date}",
       "request": "Soʻrov: {id}",
       "approved": "Tasdiqlandi",

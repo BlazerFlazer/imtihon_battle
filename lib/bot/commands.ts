@@ -90,7 +90,7 @@ async function handleBattle(ctx: Context) {
   const rows = catalog.flatMap((exam) =>
     exam.subjects.map((subject) => [
       {
-        text: `${localize(exam.title, locale)} · ${localize(subject.title, locale)}`,
+        text: `${localize(exam.title, locale)}, ${localize(subject.title, locale)}`,
         callback_data: `bt:new:${subject.id}`,
       },
     ]),

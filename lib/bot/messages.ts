@@ -57,7 +57,7 @@ export function adminPaymentCaption(
   }
   lines.push(t('bot.payment.request', { id: `<code>${payment.id}</code>` }));
 
-  const by = reviewer ? ` — ${escapeHtml(reviewer)}` : '';
+  const by = reviewer ? `: ${escapeHtml(reviewer)}` : '';
   const at = payment.reviewedAt ? `, ${formatDateTime(payment.reviewedAt, locale)}` : '';
   if (payment.status === 'APPROVED') {
     lines.push('', `✅ <b>${t('bot.payment.approved')}</b>${by}${at}`);

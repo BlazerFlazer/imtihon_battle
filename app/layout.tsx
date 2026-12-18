@@ -54,7 +54,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('landing');
   return {
     metadataBase: new URL(siteUrl()),
-    title: { default: APP_NAME, template: `%s · ${APP_NAME}` },
+    title: { default: APP_NAME, template: `%s | ${APP_NAME}` },
     description: t('metaDescription'),
     applicationName: APP_NAME,
     openGraph: { siteName: APP_NAME, type: 'website', ...ogLocale(locale) },

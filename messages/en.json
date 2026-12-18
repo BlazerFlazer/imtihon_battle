@@ -346,7 +346,6 @@
     "freeLeft": "Free questions left today",
     "resumeTitle": "Pick up where you left off",
     "mistakesMode": "Fixing mistakes",
-    "answeredOf": "{answered}/{total} questions",
     "testProgress": "Test progress",
     "battleTitle": "Live battle with friends",
     "battleText": "Open a room, send the code and find out who’s fastest. It doesn’t use your daily limit.",
@@ -356,7 +355,6 @@
     "fixMistakes": "Fix your mistakes",
     "noWeak": "No weak topics yet. Keep taking tests; the app keeps track of your mistakes.",
     "quickTitle": "Quick practice",
-    "quickActions": "Quick actions",
     "catalog": "Catalogue",
     "unlimitedPro": "Unlimited questions with PRO"
   },
@@ -365,7 +363,6 @@
     "title": "Practice",
     "note": "Pick a subject. Each topic has a {count}-question test.",
     "subjectMeta": "{topics}, {questions}",
-    "accuracyNote": "accuracy",
     "notStarted": "not started yet",
     "topicsTitle": "Topics",
     "contents": "Contents: {topics}",
@@ -404,7 +401,6 @@
     "progress": "{done} of {total} questions done",
     "mistakesMode": "Fixing mistakes",
     "test": "Test",
-    "questionN": "Question {n}",
     "options": "Answer options",
     "explanation": "explanation",
     "fullSolution": "full solution",
@@ -544,7 +540,6 @@
     "round": {
       "questionOf": "Question {n} of {total}",
       "ready": "Get ready!",
-      "progressLabel": "{n} / {total} questions",
       "progress": "Battle progress",
       "answered": "{count} / {total} answered",
       "timeUp": "Time’s up",
@@ -1081,7 +1076,7 @@
       "menu": "App"
     },
     "openApp": "Open the app",
-    "welcome": "{brand} — prepare for DTM and IELTS together with friends.\n\n• Topic tests and fixing your mistakes\n• Live battles: join a room with a 6-digit code\n• Weekly leaderboard, streaks and badges\n\nCommands: /battle — create a battle, /stats — my stats, /pro — PRO status, /settings — reminders, /feedback — message the author.",
+    "welcome": "{brand}: prepare for DTM and IELTS together with friends.\n\n• Topic tests and fixing your mistakes\n• Live battles: join a room with a 6-digit code\n• Weekly leaderboard, streaks and badges\n\nCommands:\n/battle: create a battle\n/stats: my stats\n/pro: PRO status\n/settings: reminders\n/feedback: message the author",
     "roomWaiting": "Battle room {code} is waiting for you!",
     "login": {
       "code": "🔐 Your sign-in code for the website: {code}\n\nValid for {minutes} minutes. Never share it, and enter it only on {site}.",
@@ -1113,7 +1108,7 @@
       "free": "Free: {limit} questions a day and the core topics.",
       "active": "⭐ PRO is active until {date}."
     },
-    "feedback": "Got an idea or found a bug? Message the project’s author directly — every message is read.",
+    "feedback": "Got an idea or found a bug? Message the project’s author directly; every message gets read.",
     "writeAuthor": "Message the author",
     "settings": {
       "ask": "Which messages would you like to get?",
@@ -1124,10 +1119,10 @@
     "daily": {
       "title": "Question of the day",
       "gone": "This question is no longer available.",
-      "right": "Correct! +knowledge",
+      "right": "Correct!",
       "wrong": "Wrong. The correct answer: {letter}"
     },
-    "streakReminder": "{name}, your {streak}-day streak ends at midnight tonight! Take one short test — 5 minutes is enough.",
+    "streakReminder": "{name}, your {streak}-day streak ends at midnight tonight. Take one short test: 5 minutes is enough.",
     "practice": "Practise",
     "friends": {
       "added": "You and {name} are now friends! See who’s ahead on the weekly leaderboard on the website or in the app.",
@@ -1136,10 +1131,10 @@
       "missing": "The invite link wasn’t found or has expired."
     },
     "payment": {
-      "new": "💳 {title} · {plan}",
+      "new": "💳 {title}: {plan}",
       "newTitle": "New payment",
       "amount": "Amount: {amount}",
-      "user": "User: {who} · ID {id}",
+      "user": "User: {who}, ID {id}",
       "sent": "Sent: {date}",
       "request": "Request: {id}",
       "approved": "Approved",

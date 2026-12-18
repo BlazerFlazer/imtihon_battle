@@ -40,7 +40,7 @@ test('reviewed caption carries the decision', () => {
     { ...user, proUntil: new Date('2027-03-15T09:10:00Z') },
     'Admin',
   );
-  assert.match(approved, /✅ <b>Tasdiqlandi<\/b> — Admin, .*14:10/);
+  assert.match(approved, /✅ <b>Tasdiqlandi<\/b>: Admin, .*14:10/);
   assert.match(approved, /PRO 2027-yil 15-martgacha faol/);
   const rejected = adminPaymentCaption(
     { ...payment, status: 'REJECTED', rejectReason: 'Chek <bad>' },

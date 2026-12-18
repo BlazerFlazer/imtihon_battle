@@ -55,7 +55,7 @@ export default async function Image({ params }: { params: Promise<Params> | Para
           {title}
         </span>
         <span style={{ display: 'flex', marginTop: 10, fontSize: 28, color: OG_COLORS.inkSoft }}>
-          {`${subject} · ${shownCode}`}
+          {`${subject}, ${shownCode}`}
         </span>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 30 }}>
           {rows.map((row) => (
