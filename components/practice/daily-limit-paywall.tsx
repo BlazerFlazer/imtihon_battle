@@ -1,11 +1,11 @@
 'use client';
 
-import { Check, Crown, Hourglass } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { Route } from 'next';
 import { Link } from '@/i18n/navigation';
 import { PRO_HREF } from '@/lib/routes';
 import { useEffect, useState } from 'react';
+import { Check } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { WebOnly } from '@/lib/tma/mini-app';
 import { FREE_DAILY_QUESTION_LIMIT } from '@/lib/shared/constants';
@@ -46,45 +46,39 @@ export function DailyLimitPaywall({
   return (
     <section
       aria-labelledby="paywall-title"
-      className={cn('mx-auto flex w-full max-w-md flex-col items-center text-center', className)}
+      className={cn('flex w-full max-w-md flex-col', className)}
     >
-      <span className="relative mb-5 grid size-20 -rotate-3 place-items-center rounded-full border-2 border-edge bg-warning-soft text-warning-ink">
-        <Hourglass className="size-10" aria-hidden="true" />
-      </span>
-      <h2 id="paywall-title" className="text-2xl text-balance">
+      <h2 id="paywall-title" className="title text-4xl text-balance">
         {t('title', { count: FREE_DAILY_QUESTION_LIMIT })}
       </h2>
-      <p className="mt-2 text-base text-pretty text-ink-soft">{t('resetsIn')}</p>
-      <p className="mt-1 font-display text-3xl text-primary-ink tabular-nums" aria-live="off">
-        {left === null ? '––:––:––' : formatCountdown(left)}
+      <p className="mt-4 text-base text-pretty text-ink-soft">{t('resetsIn')}</p>
+      <p className="mt-1 data text-5xl leading-none font-semibold" aria-live="off">
+        {left === null ? '--:--:--' : formatCountdown(left)}
       </p>
 
       <WebOnly>
-        <div className="mt-6 w-full rounded-card border-2 border-edge bg-card p-5 text-left shadow-(--elev-sticker)">
-          <p className="flex items-center gap-2 font-display">
-            <Crown className="size-5 text-pro-to" aria-hidden="true" />
-            {t('keepGoing')}
-          </p>
+        <div className="mt-8 border-t-2 border-border-strong pt-4">
+          <p className="font-semibold">{t('keepGoing')}</p>
           <ul className="mt-3 flex flex-col gap-2">
             {perks.map((perk) => (
               <li key={perk} className="flex items-start gap-2 text-sm">
-                <Check className="mt-0.5 size-4 shrink-0 text-success-ink" aria-hidden="true" />
+                <Check className="mt-0.5 size-4 shrink-0 text-success-ink" />
                 {t(perk)}
               </li>
             ))}
           </ul>
-          <Button asChild variant="pro" size="lg" fullWidth className="mt-5">
+          <Button asChild size="lg" fullWidth className="mt-6">
             <Link href={PRO_HREF}>{t('getPro')}</Link>
           </Button>
         </div>
       </WebOnly>
 
       {onBack ? (
-        <Button variant="ghost" className="mt-3" onClick={onBack}>
+        <Button variant="ghost" className="mt-4 self-start" onClick={onBack}>
           {t('back')}
         </Button>
       ) : (
-        <Button asChild variant="ghost" className="mt-3">
+        <Button asChild variant="ghost" className="mt-4 self-start">
           <Link href={backHref}>{t('back')}</Link>
         </Button>
       )}

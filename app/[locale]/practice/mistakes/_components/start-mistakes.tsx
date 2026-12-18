@@ -1,6 +1,5 @@
 'use client';
 
-import { Play } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
 import { useState } from 'react';
@@ -38,7 +37,7 @@ export function StartMistakes({ resumable }: { resumable: boolean }) {
   }
 
   return (
-    <Button size="lg" leftIcon={<Play />} loading={starting} onClick={() => void start()}>
+    <Button size="lg" loading={starting} onClick={() => void start()}>
       {resumable ? t('resume') : t('start')}
     </Button>
   );

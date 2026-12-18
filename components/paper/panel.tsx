@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 
 interface PanelProps {
@@ -8,6 +7,7 @@ interface PanelProps {
   action?: ReactNode;
   children: ReactNode;
   className?: string;
+  /** Kept for old call sites; a section is never boxed now. */
   variant?: 'sheet' | 'outlined' | 'sticker';
   tilt?: 'left' | 'right';
   tape?: boolean;
@@ -15,30 +15,17 @@ interface PanelProps {
   id?: string;
 }
 
-/** A sheet of paper holding one section of a page, with an Unbounded heading. */
-export function Panel({
-  title,
-  action,
-  children,
-  className,
-  variant = 'sheet',
-  tilt,
-  tape,
-  id,
-}: PanelProps) {
+/** One section of a page: a 2px rule on top, the heading under it. No box, no shadow. */
+export function Panel({ title, action, children, className, id }: PanelProps) {
   return (
-    <Card
-      as="section"
-      variant={variant}
-      tilt={tilt}
-      tape={tape}
+    <section
       aria-labelledby={title && id ? id : undefined}
-      className={cn('p-5 sm:p-6', className)}
+      className={cn('border-t-2 border-border-strong pt-4', className)}
     >
       {title || action ? (
-        <div className="flex items-baseline justify-between gap-3">
+        <div className="flex items-baseline justify-between gap-4">
           {title ? (
-            <h2 id={id} className="text-lg">
+            <h2 id={id} className="title text-2xl">
               {title}
             </h2>
           ) : (
@@ -48,9 +35,9 @@ export function Panel({
         </div>
       ) : null}
       {children}
-    </Card>
+    </section>
   );
 }
 
-/** Rows of a list on a sheet: separated by dashed rules, like answer lines. */
-export const ruledRow = 'border-b border-dashed border-border last:border-b-0';
+/** Rows of a list: separated by 1px rules. */
+export const ruledRow = 'border-b border-border last:border-b-0';

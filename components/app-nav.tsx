@@ -1,16 +1,17 @@
 'use client';
 
+import type { ComponentType } from 'react';
 import {
   BookOpen,
   Crown,
   House,
-  Swords,
+  Sword,
   Target,
   Trophy,
-  UserRound,
+  User,
   Users,
-  type LucideIcon,
-} from 'lucide-react';
+  type IconProps,
+} from '@/components/icons';
 import type { Route } from 'next';
 import { useTranslations, type Messages } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
@@ -25,7 +26,7 @@ interface NavItem {
   label: NavKey;
   /** Shorter label for the mobile tab bar. */
   short: NavKey;
-  icon: LucideIcon;
+  icon: ComponentType<IconProps>;
   match: (path: string) => boolean;
   pro?: boolean;
   /** Left out of the five-slot mobile tab bar (still reachable from the pages). */
@@ -51,7 +52,7 @@ const items: NavItem[] = [
     href: '/battle',
     label: 'battle',
     short: 'battleShort',
-    icon: Swords,
+    icon: Sword,
     match: (path) => path.startsWith('/battle'),
   },
   {
@@ -73,7 +74,7 @@ const items: NavItem[] = [
     href: '/profile',
     label: 'profile',
     short: 'profileShort',
-    icon: UserRound,
+    icon: User,
     match: (path) => path.startsWith('/profile'),
   },
   {
@@ -96,7 +97,7 @@ const items: NavItem[] = [
 ];
 
 const focusRing =
-  'outline-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid';
+  'outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid';
 
 /** Desktop: a vertical list in the sidebar. */
 export function SidebarNav() {
@@ -105,7 +106,7 @@ export function SidebarNav() {
   const inMiniApp = useInMiniApp();
   return (
     <nav aria-label={t('main')}>
-      <ul className="flex flex-col gap-1">
+      <ul className="flex flex-col border-t border-border">
         {items
           .filter((item) => !(inMiniApp && item.pro))
           .map((item) => {
@@ -117,19 +118,15 @@ export function SidebarNav() {
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    // The current page is a marker-yellow index tab stuck on the sheet.
-                    'flex min-h-11 items-center gap-3 rounded-[4px] border-[1.5px] px-3 text-sm font-bold transition-[background-color,color,transform]',
+                    // The current page is set in reverse: dark row, white words.
+                    '-mx-2 flex min-h-11 items-center gap-4 rounded-xs border-b border-border px-2 text-sm font-semibold transition-colors duration-100',
                     active
-                      ? 'translate-x-1 border-edge bg-marker text-[#1c2340] shadow-[2px_2px_0_var(--edge)]'
-                      : 'border-transparent text-ink-soft hover:bg-paper-2 hover:text-foreground',
+                      ? 'border-transparent bg-foreground text-background'
+                      : 'text-ink-soft hover:bg-surface-2 hover:text-foreground',
                     focusRing,
                   )}
                 >
-                  <Icon
-                    className={cn('size-5 shrink-0', item.pro && !active && 'text-pro-to')}
-                    strokeWidth={active ? 2.4 : 2}
-                    aria-hidden="true"
-                  />
+                  <Icon className="size-5 shrink-0" />
                   {t(item.label)}
                 </Link>
               </li>
@@ -147,7 +144,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label={t('main')}
-      className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-edge bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       <ul className="mx-auto grid max-w-lg grid-cols-5">
         {items
@@ -161,23 +158,19 @@ export function BottomNav() {
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'flex h-16 flex-col items-center justify-center gap-1 text-xs font-bold transition-colors',
+                    // The current tab carries a 3px bar on top, like the active tab on a rule.
+                    'relative flex h-16 flex-col items-center justify-center gap-1 text-xs font-semibold transition-colors duration-100',
                     active ? 'text-foreground' : 'text-ink-soft hover:text-foreground',
                     focusRing,
                   )}
                 >
-                  <span
-                    className={cn(
-                      'grid h-7 w-12 place-items-center rounded-[5px] border-[1.5px] border-transparent transition-colors',
-                      active &&
-                        'border-edge bg-marker text-[#1c2340] shadow-[1.5px_1.5px_0_var(--edge)]',
-                    )}
-                  >
-                    <Icon
-                      className={cn('size-5', item.pro && !active && 'text-pro-to')}
+                  {active ? (
+                    <span
                       aria-hidden="true"
+                      className="absolute inset-x-3 top-0 h-[3px] bg-foreground"
                     />
-                  </span>
+                  ) : null}
+                  <Icon className="size-6" />
                   {t(item.short)}
                 </Link>
               </li>

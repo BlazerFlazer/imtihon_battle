@@ -59,7 +59,7 @@ export function useFlights() {
         {flights.map((flight) => (
           <motion.span
             key={flight.id}
-            className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-edge bg-marker px-2.5 py-0.5 font-display text-sm whitespace-nowrap text-[#1c2340] shadow-[0_3px_0_var(--edge)]"
+            className="absolute -translate-x-1/2 -translate-y-1/2 rounded-xs bg-lime px-2 py-0.5 font-mono text-sm font-semibold whitespace-nowrap text-forest tabular-nums"
             style={{ left: flight.from.x, top: flight.from.y }}
             initial={{ x: 0, y: 0, scale: 0.6, opacity: 0 }}
             animate={{

@@ -2,13 +2,15 @@ import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 export interface ScoreItem {
-  /** Short label, handwritten. */
   label: ReactNode;
-  /** The number or word, written in pen. */
+  /** The number or short word. */
   value: ReactNode;
+  /** Ignored: the scoreboard carries no icons. Kept for old call sites. */
   icon?: ReactNode;
-  /** A line under the value: a progress ruler, a hint, a link. */
+  /** A line under the value: a progress bar, a hint, a link. */
   footer?: ReactNode;
+  /** Numbers are mono; a word in place of a number ("Unlimited") is set in the display face. */
+  face?: 'mono' | 'word';
 }
 
 const columnClass = {
@@ -18,8 +20,8 @@ const columnClass = {
 } as const;
 
 /**
- * Stats as the score box of an exam sheet: one printed frame split by dashed rules, values
- * filled in by pen. Replaces rows of identical stat cards.
+ * A scoreboard strip: a 2px rule above, cells split by 1px rules, large mono figures with a
+ * small label. Replaces rows of identical stat cards.
  */
 export function ScoreSheet({
   items,
@@ -36,18 +38,11 @@ export function ScoreSheet({
 }) {
   const columns = Math.min(4, Math.max(2, items.length)) as 2 | 3 | 4;
   return (
-    <section
-      aria-label={label}
-      className={cn(
-        'overflow-hidden rounded-card border-2 border-border-strong bg-card shadow-(--elev-sticker)',
-        className,
-      )}
-    >
-      {/* Every cell draws its right and bottom rule; the grid overhangs by the rule width so the
-          outer frame hides the last ones, whatever the column count. */}
+    <section aria-label={label} className={cn('border-y-2 border-border-strong', className)}>
+      {/* Each cell draws a left rule; the grid is pulled left by the rule so the first is hidden. */}
       <dl
         className={cn(
-          '-mr-0.5 -mb-0.5 grid',
+          '-ml-px grid overflow-hidden',
           dense ? 'grid-cols-2' : 'grid-cols-1',
           columnClass[columns],
         )}
@@ -55,16 +50,18 @@ export function ScoreSheet({
         {items.map((item, index) => (
           <div
             key={index}
-            className="flex min-w-0 flex-col border-r-2 border-b-2 border-dashed border-border p-4"
+            className="-mb-px flex min-w-0 flex-col border-b border-l border-border px-4 py-4"
           >
-            <dt className="flex items-center gap-1.5 font-hand text-lg leading-none text-ink-soft [&_svg]:size-4 [&_svg]:shrink-0">
-              {item.icon}
-              {item.label}
-            </dt>
-            <dd className="mt-2 font-display text-2xl leading-tight text-primary-ink tabular-nums">
+            <dt className="text-sm text-ink-soft">{item.label}</dt>
+            <dd
+              className={cn(
+                'mt-2 leading-none',
+                item.face === 'word' ? 'title text-4xl' : 'data text-3xl font-semibold',
+              )}
+            >
               {item.value}
             </dd>
-            {item.footer ? <dd className="mt-auto pt-3 text-xs">{item.footer}</dd> : null}
+            {item.footer ? <dd className="mt-auto pt-4 text-sm">{item.footer}</dd> : null}
           </div>
         ))}
       </dl>

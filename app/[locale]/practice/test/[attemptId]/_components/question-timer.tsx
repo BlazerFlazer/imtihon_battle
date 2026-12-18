@@ -1,6 +1,5 @@
 'use client';
 
-import { Timer } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
@@ -40,16 +39,13 @@ export function QuestionTimer({
   return (
     <span
       className={cn(
-        // A stopwatch stamp; turns red pen for the last ten seconds.
-        'inline-flex h-9 items-center gap-1.5 rounded-[6px] border-2 px-3 text-sm font-bold tabular-nums transition-colors',
-        urgent
-          ? 'border-error-ink bg-error-soft text-error-ink'
-          : 'border-edge bg-card text-foreground',
+        // Mono figures in a frame; the last ten seconds turn fuchsia.
+        'inline-flex h-10 min-w-16 items-center justify-center rounded-xs border-2 px-2 data text-base font-semibold transition-colors',
+        urgent ? 'border-error-ink text-error-ink' : 'border-border-strong text-foreground',
       )}
       role="timer"
       aria-label={t('timerLeft', { seconds: left })}
     >
-      <Timer className={cn('size-4', urgent && running && 'animate-pulse')} aria-hidden="true" />
       {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}
     </span>
   );

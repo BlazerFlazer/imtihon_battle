@@ -116,7 +116,8 @@
       "missing": "This payment never reached the card.",
       "duplicate": "This receipt was already used."
     },
-    "close": "Close"
+    "close": "Close",
+    "daysUnit": "{count, plural, one {day} other {days}}"
   },
   "errors": {
     "BAD_REQUEST": "The request is malformed.",
@@ -327,7 +328,7 @@
   },
   "dashboard": {
     "metaTitle": "Home",
-    "hello": "Hi, <mark>{name}</mark>!",
+    "hello": "Hi, {name}",
     "greetStreak": "A {count}-day streak! Keep it up.",
     "greetKeep": "A little practice today keeps your streak going.",
     "greetStart": "Start the day with one test.",
@@ -340,7 +341,7 @@
     "longest": "Longest: {days}",
     "todayQuestions": "Today’s questions",
     "unlimited": "Unlimited",
-    "proSolved": "PRO · {count} solved today",
+    "proSolved": "PRO. {count} solved today",
     "left": "left",
     "freeLeft": "Free questions left today",
     "resumeTitle": "Pick up where you left off",
@@ -362,12 +363,12 @@
   "practice": {
     "metaTitle": "Practice",
     "title": "Practice",
-    "note": "pick a subject: each topic has a {count}-question test",
-    "subjectMeta": "{topics} · {questions}",
+    "note": "Pick a subject. Each topic has a {count}-question test.",
+    "subjectMeta": "{topics}, {questions}",
     "accuracyNote": "accuracy",
     "notStarted": "not started yet",
     "topicsTitle": "Topics",
-    "contents": "contents · {topics}",
+    "contents": "Contents: {topics}",
     "tone": {
       "success": "Good",
       "warning": "Fair",
@@ -386,7 +387,12 @@
       "timer": "Timer",
       "timerHint": "{seconds} seconds per question",
       "begin": "Start the test"
-    }
+    },
+    "notSolvedN": "{questions}, not tried yet",
+    "colSubject": "Subject",
+    "colTopics": "Topics",
+    "colQuestions": "Questions",
+    "colAccuracy": "Accuracy"
   },
   "test": {
     "metaTitle": "Test",
@@ -398,7 +404,7 @@
     "progress": "{done} of {total} questions done",
     "mistakesMode": "Fixing mistakes",
     "test": "Test",
-    "questionN": "question {n}",
+    "questionN": "Question {n}",
     "options": "Answer options",
     "explanation": "explanation",
     "fullSolution": "full solution",
@@ -420,7 +426,7 @@
       "limit": "Today’s free questions are used up. Try again tomorrow.",
       "startFailed": "Could not start the test.",
       "label": "Result",
-      "correctAnswers": "correct answers",
+      "correctAnswers": "Correct answers",
       "xp": "XP earned",
       "again": "Try again",
       "back": "Back to topics",
@@ -428,7 +434,7 @@
       "isCorrect": "Correct",
       "isWrong": "Wrong",
       "rightAnswer": "Correct answer:",
-      "timeUp": " · time ran out"
+      "timeUp": " (time ran out)"
     },
     "report": {
       "WRONG_ANSWER": "The marked answer is wrong",
@@ -450,7 +456,7 @@
   "mistakes": {
     "metaTitle": "Fix your mistakes",
     "title": "Fix your mistakes",
-    "note": "mistakes are the best teacher",
+    "note": "Mistakes teach best",
     "description": "We count your mistakes in every topic and build a personal test from the weakest ones.",
     "ruleAccuracy": "Accuracy below {percent}%",
     "ruleAnswers": "At least {count} answers",
@@ -465,7 +471,7 @@
     "proText": "Your weak topics are below. With PRO, a test is built from them automatically.",
     "unlock": "Unlock with PRO",
     "weakTitle": "Weak topics",
-    "lastWrong": " · last mistake {date}",
+    "lastWrong": ", last mistake {date}",
     "goTopic": "Go to topic",
     "startFailed": "Could not start the test.",
     "resume": "Continue the test",

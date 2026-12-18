@@ -1,11 +1,11 @@
 'use client';
 
-import { Lock, Play, Timer } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { Route } from 'next';
 import { Link, useRouter } from '@/i18n/navigation';
 import { useId, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { Lock } from '@/components/icons';
 import { DailyLimitPaywall } from '@/components/practice/daily-limit-paywall';
 import { Button } from '@/components/ui/button';
 import {
@@ -58,8 +58,8 @@ export function StartTopic({
   if (locked && inMiniApp) {
     // No way to buy inside Telegram: just mark the topic as PRO.
     return (
-      <span className="inline-flex items-center gap-1.5 text-sm font-bold text-ink-soft">
-        <Lock className="size-4" aria-hidden="true" />
+      <span className="inline-flex items-center gap-2 text-sm font-semibold text-ink-soft">
+        <Lock className="size-4" />
         PRO
       </span>
     );
@@ -67,7 +67,7 @@ export function StartTopic({
 
   if (locked) {
     return (
-      <Button asChild variant="pro" size="sm" leftIcon={<Lock />}>
+      <Button asChild variant="secondary" size="sm" leftIcon={<Lock />}>
         <Link href={PRO_HREF}>{t('unlock')}</Link>
       </Button>
     );
@@ -97,7 +97,7 @@ export function StartTopic({
 
   return (
     <>
-      <Button size="sm" leftIcon={<Play />} onClick={() => setOpen(true)}>
+      <Button size="sm" onClick={() => setOpen(true)}>
         {t('button')}
       </Button>
       <Dialog open={open} onOpenChange={(next) => !starting && setOpen(next)}>
@@ -118,12 +118,11 @@ export function StartTopic({
                 <DialogTitle>{topicTitle}</DialogTitle>
                 <DialogDescription>{t('description', { count: questionCount })}</DialogDescription>
               </DialogHeader>
-              <div className="mt-5 flex items-center justify-between gap-4 rounded-field bg-muted px-4 py-3">
-                <label htmlFor={switchId} className="flex cursor-pointer items-center gap-3">
-                  <Timer className="size-5 text-primary" aria-hidden="true" />
+              <div className="mt-6 flex items-center justify-between gap-4 border-y border-border py-4">
+                <label htmlFor={switchId} className="cursor-pointer">
                   <span>
-                    <span className="block text-sm font-bold">{t('timer')}</span>
-                    <span className="block text-xs text-muted-foreground">
+                    <span className="block text-sm font-semibold">{t('timer')}</span>
+                    <span className="block text-sm text-ink-soft">
                       {t('timerHint', { seconds: PRACTICE_SECONDS_PER_QUESTION })}
                     </span>
                   </span>

@@ -150,7 +150,8 @@
     Roboto, sans-serif;
   --font-display: var(--font-fira-xc), 'Arial Narrow', var(--font-golos), ui-sans-serif, sans-serif;
   --font-mono:
-    var(--font-jetbrains), ui-monospace, 'Cascadia Mono', Consolas, var(--font-golos), monospace;
+    var(--font-jetbrains), var(--font-golos-okina), ui-monospace, 'Cascadia Mono', Consolas,
+    var(--font-golos), monospace;
 
   --color-white: var(--white);
   --color-forest: var(--forest);

@@ -5,21 +5,20 @@ import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { cn } from '@/lib/utils';
 
-/** Signed-in layout: header, sidebar on desktop, tab bar on mobile. */
+/** Signed-in layout, a white screen: header, a ruled sidebar on desktop, a tab bar on mobile. */
 export function AppShell({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <SiteHeader />
-      <div className="mx-auto flex w-full max-w-6xl flex-1">
-        <aside className="hidden w-60 shrink-0 lg:block">
-          <div className="sticky top-16 px-4 py-8">
+      <div className="mx-auto flex w-full max-w-7xl flex-1">
+        <aside className="hidden w-56 shrink-0 border-r border-border lg:block">
+          <div className="sticky top-16 px-4 py-8 sm:px-6">
             <SidebarNav />
           </div>
         </aside>
         <main
-          // Each page develops out of a light blur, so a skeleton gives way softly.
           className={cn(
-            'animate-unblur w-full min-w-0 flex-1 px-4 pt-8 pb-12 sm:px-6 sm:pt-10 lg:pb-16 lg:pl-4',
+            'w-full min-w-0 flex-1 px-4 pt-8 pb-16 sm:px-6 sm:pt-12 lg:px-12 lg:pb-24',
             className,
           )}
         >

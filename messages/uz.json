@@ -76,9 +76,9 @@
       "title": "Bugungi {count} ta bepul savol tugadi",
       "resetsIn": "Yangi savollar ochilishiga qoldi:",
       "keepGoing": "Kutmasdan davom eting",
-      "perkUnlimited": "Cheksiz savollar — limit yoʻq",
+      "perkUnlimited": "Cheksiz savollar, kunlik limit yoʻq",
       "perkSolutions": "Har bir savolga bosqichma-bosqich yechim",
-      "perkMistakes": "“Xatolar ustida ishlash” — shaxsiy test",
+      "perkMistakes": "“Xatolar ustida ishlash”: shaxsiy test",
       "getPro": "PRO olish",
       "back": "Mavzularga qaytish"
     },
@@ -116,7 +116,8 @@
       "missing": "Bu toʻlov kartaga tushmagan.",
       "duplicate": "Bu chek avval ishlatilgan."
     },
-    "close": "Yopish"
+    "close": "Yopish",
+    "daysUnit": "{count, plural, other {kun}}"
   },
   "errors": {
     "BAD_REQUEST": "Soʻrov notoʻgʻri tuzilgan.",
@@ -327,7 +328,7 @@
   },
   "dashboard": {
     "metaTitle": "Bosh sahifa",
-    "hello": "Salom, <mark>{name}</mark>!",
+    "hello": "Salom, {name}",
     "greetStreak": "{count} kunlik seriya! Shu ruhda davom eting.",
     "greetKeep": "Bugun ham bir oz mashq qilsangiz, seriya davom etadi.",
     "greetStart": "Bugungi kunni bitta test bilan boshlang.",
@@ -340,7 +341,7 @@
     "longest": "Eng uzuni: {days}",
     "todayQuestions": "Bugungi savollar",
     "unlimited": "Cheksiz",
-    "proSolved": "PRO · bugun {count} ta yechildi",
+    "proSolved": "PRO. Bugun {count} ta yechildi",
     "left": "qoldi",
     "freeLeft": "Bugun qolgan bepul savollar",
     "resumeTitle": "Toʻxtagan joydan davom eting",
@@ -353,21 +354,21 @@
     "withCode": "Kod bilan",
     "weakTitle": "Zaif mavzular",
     "fixMistakes": "Xatolar ustida ishlash",
-    "noWeak": "Hozircha zaif mavzular yoʻq. Testlarni yechishda davom eting — tizim xatolaringizni kuzatib boradi.",
+    "noWeak": "Hozircha zaif mavzular yoʻq. Testlarni yechishda davom eting: tizim xatolaringizni kuzatib boradi.",
     "quickTitle": "Tezkor mashq",
     "quickActions": "Tezkor amallar",
     "catalog": "Katalog",
-    "unlimitedPro": "Cheksiz savollar — PRO"
+    "unlimitedPro": "PRO bilan cheksiz savollar"
   },
   "practice": {
     "metaTitle": "Mashq qilish",
     "title": "Mashq qilish",
-    "note": "fanni tanlang — har mavzuda {count} savollik test",
-    "subjectMeta": "{topics} · {questions}",
+    "note": "Fanni tanlang. Har bir mavzuda {count} ta savollik test.",
+    "subjectMeta": "{topics}, {questions}",
     "accuracyNote": "aniqlik",
     "notStarted": "hali boshlanmagan",
     "topicsTitle": "Mavzular",
-    "contents": "mundarija · {topics}",
+    "contents": "Mundarija: {topics}",
     "tone": {
       "success": "Yaxshi",
       "warning": "Oʻrtacha",
@@ -386,7 +387,12 @@
       "timer": "Taymer",
       "timerHint": "Har bir savolga {seconds} soniya",
       "begin": "Testni boshlash"
-    }
+    },
+    "notSolvedN": "{questions}, hali yechilmagan",
+    "colSubject": "Fan",
+    "colTopics": "Mavzular",
+    "colQuestions": "Savollar",
+    "colAccuracy": "Aniqlik"
   },
   "test": {
     "metaTitle": "Test",
@@ -420,15 +426,15 @@
       "limit": "Bugungi bepul savollar tugadi. Ertaga qayta urinib koʻring.",
       "startFailed": "Testni boshlab boʻlmadi.",
       "label": "Natija",
-      "correctAnswers": "toʻgʻri javoblar",
-      "xp": "olingan XP",
+      "correctAnswers": "Toʻgʻri javoblar",
+      "xp": "Olingan XP",
       "again": "Yana bir bor",
       "back": "Mavzularga qaytish",
       "review": "Javoblar tahlili",
       "isCorrect": "Toʻgʻri",
       "isWrong": "Notoʻgʻri",
       "rightAnswer": "Toʻgʻri javob:",
-      "timeUp": " · vaqt tugadi"
+      "timeUp": " (vaqt tugadi)"
     },
     "report": {
       "WRONG_ANSWER": "Toʻgʻri javob xato koʻrsatilgan",
@@ -450,22 +456,22 @@
   "mistakes": {
     "metaTitle": "Xatolar ustida ishlash",
     "title": "Xatolar ustida ishlash",
-    "note": "xatolar — eng yaxshi oʻqituvchi",
+    "note": "Xatolar eng yaxshi oʻqituvchi",
     "description": "Har bir mavzu boʻyicha xatolaringiz hisoblanadi va eng zaif mavzulardan shaxsiy test tuziladi.",
     "ruleAccuracy": "Aniqlik {percent}% dan past",
     "ruleAnswers": "Kamida {count} ta javob",
     "ruleNewest": "Eng yangi xatolar birinchi",
     "emptyTitle": "Hozircha zaif mavzular yoʻq",
-    "emptyNote": "xatosiz varaq — zoʻr!",
-    "emptyText": "Mavzu zaif hisoblanishi uchun unda kamida {count} ta javob boʻlishi kerak. Koʻproq test yeching — tizim xatolaringizni oʻzi topadi.",
+    "emptyNote": "Hozircha xato yoʻq",
+    "emptyText": "Mavzu zaif hisoblanishi uchun unda kamida {count} ta javob boʻlishi kerak. Koʻproq test yeching: tizim xatolaringizni oʻzi topadi.",
     "practice": "Mashq qilish",
     "readyTitle": "Shaxsiy test tayyor",
     "readyText": "{count} ta savol eng zaif {topics} ta mavzudan: avval xato qilganlaringiz, keyin yangilari.",
-    "proTitle": "Shaxsiy test — PRO imkoniyati",
+    "proTitle": "Shaxsiy test PRO bilan",
     "proText": "Zaif mavzularingiz quyida. PRO bilan ulardan avtomatik test tuziladi.",
     "unlock": "PRO bilan ochish",
     "weakTitle": "Zaif mavzular",
-    "lastWrong": " · oxirgi xato {date}",
+    "lastWrong": ", oxirgi xato {date}",
     "goTopic": "Mavzuga oʻtish",
     "startFailed": "Testni boshlab boʻlmadi.",
     "resume": "Testni davom ettirish",

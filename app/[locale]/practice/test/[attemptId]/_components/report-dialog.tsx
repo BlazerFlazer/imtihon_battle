@@ -1,9 +1,9 @@
 'use client';
 
-import { Flag } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 import { toast } from 'sonner';
+import { Flag } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -51,7 +51,7 @@ export function ReportDialog({ questionId }: { questionId: string }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="ghost" size="sm" leftIcon={<Flag />} className="text-muted-foreground">
+        <Button variant="ghost" size="sm" leftIcon={<Flag />} className="-ml-2 text-ink-soft">
           {t('button')}
         </Button>
       </DialogTrigger>
@@ -66,9 +66,11 @@ export function ReportDialog({ questionId }: { questionId: string }) {
             <label
               key={item}
               className={cn(
-                'flex min-h-11 cursor-pointer items-center gap-3 rounded-field border px-3 text-sm font-semibold transition-colors',
-                reason === item ? 'border-primary bg-primary-soft' : 'border-border hover:bg-muted',
-                'has-focus-visible:outline-3 has-focus-visible:outline-ring has-focus-visible:outline-solid',
+                'flex min-h-11 cursor-pointer items-center gap-3 rounded-xs border-2 px-3 text-sm font-semibold transition-colors duration-100',
+                reason === item
+                  ? 'border-border-strong bg-surface-2'
+                  : 'border-border hover:bg-surface-2',
+                'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring has-focus-visible:outline-solid',
               )}
             >
               <input
@@ -77,14 +79,14 @@ export function ReportDialog({ questionId }: { questionId: string }) {
                 value={item}
                 checked={reason === item}
                 onChange={() => setReason(item)}
-                className="size-4 accent-(--primary)"
+                className="size-4 accent-(--foreground)"
               />
               {t(item)}
             </label>
           ))}
         </fieldset>
-        <label htmlFor={messageId} className="mt-4 mb-1.5 block text-sm font-bold">
-          {t('comment')} <span className="font-normal text-muted-foreground">{t('optional')}</span>
+        <label htmlFor={messageId} className="mt-6 mb-2 block text-sm font-semibold">
+          {t('comment')} <span className="font-normal text-ink-soft">{t('optional')}</span>
         </label>
         <Textarea
           id={messageId}
