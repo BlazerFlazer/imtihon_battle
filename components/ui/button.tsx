@@ -24,6 +24,8 @@ const buttonVariants = cva(
     'rounded-button font-display font-extrabold tracking-[0.01em] uppercase outline-none',
     'transition-[background-color,border-color,color,text-decoration-thickness,scale] duration-150 ease-out',
     'not-disabled:active:scale-[0.98] not-disabled:active:duration-75',
+    // In the Mini App a press squashes deeper and springs back past its size.
+    'tma:duration-300 tma:ease-[cubic-bezier(0.34,1.56,0.64,1)] tma:not-disabled:active:scale-95',
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
     'data-disabled:cursor-not-allowed data-disabled:opacity-40',
     'data-loading:cursor-wait',

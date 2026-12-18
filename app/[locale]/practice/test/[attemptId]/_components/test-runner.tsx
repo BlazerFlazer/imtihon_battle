@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button';
 import { ApiRequestError } from '@/lib/client/api';
 import { burstFrom } from '@/lib/client/confetti';
 import { useHaptics } from '@/lib/haptics/context';
+import { useTelegramMainButton } from '@/lib/tma/main-button';
 import { blur, exit, spring } from '@/lib/motion';
 import { useApiFetch } from '@/lib/client/api-context';
 import { ANSWER_LETTERS } from '@/lib/shared/constants';
@@ -402,6 +403,13 @@ function FooterBar({
   useEffect(() => {
     if (answered) button.current?.focus();
   }, [answered]);
+  // In the Mini App the same action sits on Telegram's own bottom button instead.
+  const native = useTelegramMainButton({
+    text: answered ? nextLabel : t('check'),
+    enabled: Boolean(answered) || canCheck,
+    loading: submitting,
+    onClick: answered ? onNext : onCheck,
+  });
 
   return (
     <motion.div
@@ -464,16 +472,23 @@ function FooterBar({
           )}
         </div>
         {/* One button that changes its mind: Check, Checking, Next. */}
-        <Button
-          size="lg"
-          disabled={!answered && !canCheck}
-          aria-busy={submitting || undefined}
-          onClick={answered ? onNext : submitting ? undefined : onCheck}
-          className="sm:min-w-48"
-          ref={button}
-        >
-          <SwapText>{answered ? nextLabel : submitting ? t('checking') : t('check')}</SwapText>
-        </Button>
+        {native ? null : (
+          <Button
+            size="lg"
+            disabled={!answered && !canCheck}
+            aria-busy={submitting || undefined}
+            onClick={answered ? onNext : submitting ? undefined : onCheck}
+            className={cn(
+              'sm:min-w-48',
+              // On a dark Telegram theme the "correct" bar is lime itself: the button turns forest.
+              tone === 'correct' &&
+                'dark:border-forest dark:bg-forest dark:text-lime dark:not-disabled:hover:bg-forest',
+            )}
+            ref={button}
+          >
+            <SwapText>{answered ? nextLabel : submitting ? t('checking') : t('check')}</SwapText>
+          </Button>
+        )}
       </div>
     </motion.div>
   );

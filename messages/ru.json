@@ -852,14 +852,13 @@
   "tma": {
     "metaTitle": "Mini App",
     "outsideTitle": "Эта страница открывается внутри Telegram",
-    "outsideNote": "Mini App работает через нашего бота",
     "outsideText": "В браузере пользуйтесь сайтом.",
     "openTelegram": "Открыть в Telegram",
     "toSite": "Войти на сайт",
     "errorTitle": "Не удалось войти",
     "retry": "Попробовать снова",
     "loading": "Загрузка",
-    "signingIn": "входим…"
+    "signingIn": "Входим…"
   },
   "admin": {
     "title": "Админка",

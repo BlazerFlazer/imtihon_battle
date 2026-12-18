@@ -12,8 +12,8 @@ export default function TmaPage() {
     : null;
 
   return (
-    // Graph paper under a single sheet: the entry screen is the first thing the Mini App shows.
-    <main className="bg-grid min-h-dvh px-4 pt-[max(env(safe-area-inset-top),1.5rem)] pb-[max(env(safe-area-inset-bottom),1.5rem)]">
+    // The first thing the Mini App shows: the brand, then signing in, on the Telegram theme.
+    <main className="light min-h-dvh bg-background px-4 pt-[max(env(safe-area-inset-top),1.5rem)] pb-[max(env(safe-area-inset-bottom),1.5rem)] text-foreground">
       <div className="mx-auto flex w-full max-w-lg flex-col gap-8">
         <Brand />
         <ClientMessages namespaces={['tma']}>

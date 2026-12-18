@@ -1,6 +1,5 @@
 'use client';
 
-import { RotateCw, Send, Smartphone, TriangleAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
@@ -8,6 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { getPathname, Link } from '@/i18n/navigation';
 import { TMA_FLAG_KEY } from '@/lib/tma/flag';
 import { useTmaSession } from '@/lib/tma/session';
+import { applyTelegramTheme, isDarkBackground } from '@/lib/tma/theme';
 
 /** Where a launch parameter (bot deep link, startapp) should take the user. */
 export function tmaTarget(param: string | null): string {
@@ -34,6 +34,18 @@ export function TmaHome({ miniAppUrl }: { miniAppUrl: string | null }) {
   const { status, retry } = useTmaSession();
   const t = useTranslations('tma');
 
+  // The entry screen already wears the Telegram theme, so the first page does not flash.
+  useEffect(() => {
+    void import('@telegram-apps/sdk-react').then((module) => {
+      try {
+        const background = module.retrieveLaunchParams().tgWebAppThemeParams?.bg_color;
+        applyTelegramTheme(isDarkBackground(background), background);
+      } catch {
+        // Opened outside Telegram: the screen stays white.
+      }
+    });
+  }, []);
+
   useEffect(() => {
     if (status.state !== 'ready') return;
     sessionStorage.setItem(TMA_FLAG_KEY, '1');
@@ -46,87 +58,60 @@ export function TmaHome({ miniAppUrl }: { miniAppUrl: string | null }) {
 
   if (status.state === 'outside-telegram') {
     return (
-      <Sheet
-        stamp={<Smartphone className="size-7" aria-hidden="true" />}
-        title={t('outsideTitle')}
-        note={t('outsideNote')}
-      >
-        <p className="text-base text-ink-soft">{t('outsideText')}</p>
-        <div className="mt-6 flex flex-col gap-3">
-          {miniAppUrl ? (
-            <Button asChild leftIcon={<Send />} fullWidth>
-              <a href={miniAppUrl}>{t('openTelegram')}</a>
-            </Button>
-          ) : null}
-          <Button asChild variant="secondary" fullWidth>
-            <Link href="/login">{t('toSite')}</Link>
+      <Screen title={t('outsideTitle')} text={t('outsideText')}>
+        {miniAppUrl ? (
+          <Button asChild fullWidth>
+            <a href={miniAppUrl}>{t('openTelegram')}</a>
           </Button>
-        </div>
-      </Sheet>
+        ) : null}
+        <Button asChild variant="secondary" fullWidth>
+          <Link href="/login">{t('toSite')}</Link>
+        </Button>
+      </Screen>
     );
   }
 
   if (status.state === 'error') {
     return (
-      <Sheet
-        stamp={<TriangleAlert className="size-7 text-error-ink" aria-hidden="true" />}
-        title={t('errorTitle')}
-      >
-        <p className="rounded-field border-l-4 border-check bg-error-soft/40 px-4 py-3 text-base text-error-ink">
+      <Screen title={t('errorTitle')}>
+        <p role="alert" className="rounded-xs border-2 border-error-ink p-4 text-base">
           {status.message}
         </p>
-        <Button className="mt-6" fullWidth leftIcon={<RotateCw />} onClick={retry}>
+        <Button fullWidth onClick={retry}>
           {t('retry')}
         </Button>
-      </Sheet>
+      </Screen>
     );
   }
 
   return (
-    <div
-      className="bg-ruled relative overflow-hidden rounded-card border-2 border-edge bg-card p-6 shadow-(--elev-sticker)"
+    <section
       aria-busy="true"
       aria-label={t('loading')}
+      className="border-t-2 border-border-strong pt-4"
     >
-      <p className="font-hand text-2xl leading-none text-primary-ink">{t('signingIn')}</p>
+      <p role="status" className="title text-2xl">
+        {t('signingIn')}
+      </p>
       <div className="mt-6 flex items-center gap-4">
-        <Skeleton className="size-14 rounded-full" />
+        <Skeleton className="size-12 rounded-full" />
         <div className="flex flex-1 flex-col gap-2">
           <Skeleton className="h-5 w-40" />
           <Skeleton className="h-4 w-24" />
         </div>
       </div>
-      <Skeleton className="mt-6 h-20 w-full rounded-card" />
-    </div>
+      <Skeleton className="mt-6 h-20 w-full" />
+    </section>
   );
 }
 
-/** One exam sheet with a rubber stamp in the corner: the Mini App's entry and error screens. */
-function Sheet({
-  stamp,
-  title,
-  note,
-  children,
-}: {
-  stamp: ReactNode;
-  title: string;
-  note?: string;
-  children: ReactNode;
-}) {
+/** The entry and error screens: a ruled heading, a line of text, the actions stacked. */
+function Screen({ title, text, children }: { title: string; text?: string; children: ReactNode }) {
   return (
-    <section className="relative rounded-card border-2 border-edge bg-card p-6 shadow-(--elev-sticker)">
-      <span
-        aria-hidden="true"
-        className="absolute -top-5 right-5 grid size-14 rotate-6 place-items-center rounded-full border-2 border-edge bg-paper-2"
-      >
-        <span className="bg-halftone absolute inset-1 rounded-full text-primary/35" />
-        <span className="relative">{stamp}</span>
-      </span>
-      <h1 className="max-w-[16ch] font-display text-[1.6rem] leading-tight">{title}</h1>
-      {note ? (
-        <p className="mt-2 font-hand text-xl leading-tight text-primary-ink">{note}</p>
-      ) : null}
-      <div className="mt-4">{children}</div>
+    <section className="border-t-2 border-border-strong pt-4">
+      <h1 className="title text-[2.5rem] text-balance">{title}</h1>
+      {text ? <p className="mt-4 text-lg text-ink-soft">{text}</p> : null}
+      <div className="mt-8 flex flex-col gap-3">{children}</div>
     </section>
   );
 }

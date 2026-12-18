@@ -17,6 +17,7 @@ import { ANSWER_LETTERS, BATTLE_REVEAL_MS, type Locale } from '@/lib/shared/cons
 import { formatNumber } from '@/lib/shared/format';
 import { localize } from '@/lib/shared/localized';
 import { cn } from '@/lib/utils';
+import { useTelegramMainButton } from '@/lib/tma/main-button';
 import { Leaderboard } from '../../_components/leaderboard';
 import { TimerRing } from '../../_components/timer-ring';
 
@@ -114,6 +115,20 @@ export function RoundView({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [canAnswer, optionCount, onAnswer]);
+
+  // While the answer is shown, the host moves on with Telegram's own bottom button.
+  const hostNext =
+    question !== null && snapshot.isHost && phase === 'reveal' && snapshot.reveal !== null;
+  const lastQuestion = question !== null && question.index + 1 >= question.total;
+  const nativeNext = useTelegramMainButton(
+    hostNext
+      ? {
+          text: lastQuestion ? t('showResults') : t('nextQuestion'),
+          enabled: true,
+          onClick: onNext,
+        }
+      : null,
+  );
 
   if (!question) return null;
   const revealed = phase === 'reveal' && snapshot.reveal !== null;
@@ -223,7 +238,7 @@ export function RoundView({
             <p className="text-ink-soft" role="status">
               {t(isLast ? 'finalIn' : 'nextIn', { seconds: Math.ceil(revealLeft / 1000) })}
             </p>
-            {snapshot.isHost ? (
+            {snapshot.isHost && !nativeNext ? (
               <Button size="lg" onClick={onNext}>
                 {isLast ? t('showResults') : t('nextQuestion')}
               </Button>

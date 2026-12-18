@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import type { BattleSnapshot } from '@/lib/shared/battle';
 import type { Locale } from '@/lib/shared/constants';
 import { localize } from '@/lib/shared/localized';
+import { useTelegramMainButton } from '@/lib/tma/main-button';
 
 export function JoinView({
   snapshot,
@@ -24,6 +25,16 @@ export function JoinView({
   const tf = useTranslations('battle.create');
   const shown = snapshot.players.slice(0, 6);
   const running = snapshot.status === 'IN_PROGRESS';
+  const join = async () => {
+    setBusy(true);
+    await onJoin();
+    setBusy(false);
+  };
+  const nativeJoin = useTelegramMainButton(
+    snapshot.joinable
+      ? { text: tj('submit'), enabled: !busy, loading: busy, onClick: () => void join() }
+      : null,
+  );
 
   return (
     <section className="flex w-full max-w-xl flex-1 flex-col justify-center gap-8 py-8">
@@ -64,19 +75,17 @@ export function JoinView({
       ) : null}
       {snapshot.joinable ? (
         <div className="flex flex-col gap-4">
-          <Button
-            size="xl"
-            fullWidth
-            className="sm:w-auto sm:self-start"
-            loading={busy}
-            onClick={async () => {
-              setBusy(true);
-              await onJoin();
-              setBusy(false);
-            }}
-          >
-            {tj('submit')}
-          </Button>
+          {nativeJoin ? null : (
+            <Button
+              size="xl"
+              fullWidth
+              className="sm:w-auto sm:self-start"
+              loading={busy}
+              onClick={() => void join()}
+            >
+              {tj('submit')}
+            </Button>
+          )}
           <p className="text-sm text-ink-soft">
             {running ? t('running') : ''}
             {t('noLimit')}

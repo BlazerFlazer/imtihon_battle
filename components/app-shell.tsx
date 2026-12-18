@@ -30,6 +30,8 @@ export function AppShell({
         <main
           className={cn(
             'w-full min-w-0 flex-1 px-4 pt-8 pb-16 sm:px-6 sm:pt-12 lg:px-12 lg:pb-24',
+            // Telegram has its own title bar above: the Mini App starts higher.
+            'tma:pt-4 tma:pb-8',
             className,
           )}
         >

@@ -852,14 +852,13 @@
   "tma": {
     "metaTitle": "Mini App",
     "outsideTitle": "Bu sahifa Telegram ichida ochiladi",
-    "outsideNote": "Mini App botimiz orqali ishlaydi",
     "outsideText": "Brauzerda esa saytdan foydalaning.",
     "openTelegram": "Telegramda ochish",
     "toSite": "Saytga kirish",
     "errorTitle": "Kirib boʻlmadi",
     "retry": "Qayta urinish",
     "loading": "Yuklanmoqda",
-    "signingIn": "kirilmoqda…"
+    "signingIn": "Kirilmoqda…"
   },
   "admin": {
     "title": "Admin",

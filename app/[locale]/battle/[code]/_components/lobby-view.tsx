@@ -21,6 +21,7 @@ import { CopyButton } from '@/components/motion/copy-button';
 import { AnimatedNumber } from '@/components/ui/animated-number';
 import { duration, exit, spring } from '@/lib/motion';
 import { ScrambleText } from '@/components/motion/scramble-text';
+import { useTelegramMainButton } from '@/lib/tma/main-button';
 import { copyText } from './copy';
 
 interface LobbyViewProps {
@@ -55,6 +56,17 @@ export function LobbyView({
     await action();
     setBusy(null);
   };
+  // The host's Start sits on Telegram's own bottom button inside the Mini App.
+  const nativeStart = useTelegramMainButton(
+    snapshot.isHost
+      ? {
+          text: t('start'),
+          enabled: snapshot.players.length > 0 && busy === null,
+          loading: busy === 'start',
+          onClick: () => void act('start', onStart),
+        }
+      : null,
+  );
   const topic = snapshot.topicTitle ? localize(snapshot.topicTitle, locale) : t('allTopics');
   const shareText = t('shareText', {
     subject: localize(snapshot.subjectTitle, locale),
@@ -164,15 +176,17 @@ export function LobbyView({
 
       {snapshot.isHost ? (
         <div className="sticky bottom-0 -mx-4 flex flex-col gap-2 border-t border-border bg-background px-4 py-4 sm:flex-row sm:items-center">
-          <Button
-            size="xl"
-            className="sm:min-w-56"
-            loading={busy === 'start'}
-            disabled={snapshot.players.length === 0 || busy !== null}
-            onClick={() => void act('start', onStart)}
-          >
-            {t('start')}
-          </Button>
+          {nativeStart ? null : (
+            <Button
+              size="xl"
+              className="sm:min-w-56"
+              loading={busy === 'start'}
+              disabled={snapshot.players.length === 0 || busy !== null}
+              onClick={() => void act('start', onStart)}
+            >
+              {t('start')}
+            </Button>
+          )}
           <div className="flex gap-2 sm:ml-auto">
             <Button
               variant="secondary"

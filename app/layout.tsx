@@ -10,6 +10,7 @@ import { pickMessages } from '@/lib/i18n/messages';
 import { ogLocale } from '@/lib/i18n/seo';
 import { siteUrl } from '@/lib/i18n/site-url';
 import { APP_NAME } from '@/lib/shared/constants';
+import { cn } from '@/lib/utils';
 import './globals.css';
 
 // `subsets` only picks what is preloaded: every subset stays in the CSS behind its unicode-range.
@@ -71,12 +72,14 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
+  // Marked on <html> by the server, so the compact Mini App layout is there from the first paint.
+  const inMiniApp = await isMiniApp();
   // The locale comes from the address (set by the middleware); /ru and /en pages are Russian
   // and English, everything else Uzbek.
   const locale = await getLocale();
   const messages = await getMessages();
   return (
-    <html lang={locale} className={fontVariables} suppressHydrationWarning>
+    <html lang={locale} className={cn(fontVariables, inMiniApp && 'tma')} suppressHydrationWarning>
       <body className="min-h-dvh">
         {/* Without JavaScript, scroll-reveal animations play straight away (see globals.css). */}
         <noscript>
@@ -84,7 +87,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         </noscript>
         {/* Only what shared client components need; pages add their own namespaces. */}
         <NextIntlClientProvider messages={pickMessages(messages, ['common', 'errors'])}>
-          <Providers inMiniApp={await isMiniApp()}>{children}</Providers>
+          <Providers inMiniApp={inMiniApp}>{children}</Providers>
         </NextIntlClientProvider>
       </body>
     </html>

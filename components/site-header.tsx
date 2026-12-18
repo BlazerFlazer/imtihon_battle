@@ -13,7 +13,7 @@ export async function SiteHeader({ showLogin = true }: { showLogin?: boolean }) 
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background text-foreground">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 tma:h-12">
         <Link
           href="/"
           className="rounded-xs outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring focus-visible:outline-solid"

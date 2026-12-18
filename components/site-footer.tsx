@@ -12,7 +12,8 @@ export function SiteFooter() {
   const t = useTranslations('common');
   return (
     <footer className="border-t-2 border-border-strong bg-background text-foreground">
-      <div className="mx-auto grid-12 max-w-7xl gap-y-8 px-4 py-12 sm:px-6">
+      {/* Inside Telegram the footer shrinks to its last line: legal links and the contact. */}
+      <div className="mx-auto grid-12 max-w-7xl gap-y-8 px-4 py-12 sm:px-6 tma:hidden">
         <div className="col-span-12 md:col-span-5">
           <Brand />
           <p className="mt-4 max-w-sm text-sm text-ink-soft">{t('footer.tagline')}</p>
@@ -56,9 +57,19 @@ export function SiteFooter() {
           </a>
         </div>
       </div>
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-border px-4 py-4 sm:px-6">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-border px-4 py-4 sm:px-6 tma:border-t-0">
         <p className="data text-xs text-ink-soft">© {new Date().getFullYear()} Imtihon Battle</p>
         <ul className="flex flex-wrap gap-x-6 text-sm">
+          <li className="hidden tma:list-item">
+            <a
+              href={AUTHOR_TELEGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={linkClass}
+            >
+              @{AUTHOR_TELEGRAM_USERNAME}
+            </a>
+          </li>
           <li>
             <Link href={'/privacy'} className={linkClass}>
               {t('footer.privacy')}
