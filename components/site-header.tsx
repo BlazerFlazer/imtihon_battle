@@ -1,4 +1,3 @@
-import { LogIn } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { Brand } from '@/components/brand';
@@ -13,24 +12,21 @@ export async function SiteHeader({ showLogin = true }: { showLogin?: boolean }) 
   const t = await getTranslations('common');
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+    <header className="sticky top-0 z-40 border-b border-border bg-background text-foreground">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link
           href="/"
-          className="rounded-field outline-none focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ring focus-visible:outline-solid"
+          className="rounded-xs outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring focus-visible:outline-solid"
         >
           <Brand />
         </Link>
-        <div className="flex items-center gap-1 sm:gap-2">
+        <div className="flex items-center gap-2">
           <LanguageSwitcher signedIn={Boolean(user)} />
           {user ? (
             <AccountMenu user={toSessionUser(user)} />
           ) : showLogin ? (
-            <Button asChild size="sm">
-              <Link href="/login">
-                <LogIn />
-                {t('login')}
-              </Link>
+            <Button asChild size="sm" variant="secondary">
+              <Link href="/login">{t('login')}</Link>
             </Button>
           ) : null}
         </div>

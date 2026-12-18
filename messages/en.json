@@ -32,10 +32,10 @@
       "proShort": "PRO"
     },
     "footer": {
-      "tagline": "DTM and IELTS prep: topic tests, mistake review and live battles.",
+      "tagline": "DTM and IELTS preparation: topic tests, mistake review and battles.",
       "sections": "Site sections",
       "contactTitle": "Contact the author",
-      "contactText": "Ideas, questions or bugs: write directly."
+      "contactText": "Write directly: ideas, questions, mistakes you found."
     },
     "toHome": "Go home",
     "retry": "Try again",
@@ -158,94 +158,142 @@
     "LOGIN_FAILED": "Couldn’t sign in."
   },
   "landing": {
-    "metaTitle": "Imtihon Battle — prepare for DTM and IELTS with friends",
-    "metaDescription": "Topic tests, weak-spot analysis, live battles and a weekly leaderboard. On the web and in a Telegram Mini App.",
-    "heroTitle": "Prepare for DTM and IELTS with friends, <mark>like a game</mark>",
-    "heroText": "Topic tests, weak-spot analysis and 15-second live battles. On the web and right inside Telegram.",
-    "startFree": "Start for free",
+    "metaTitle": "Imtihon Battle: prepare for DTM and IELTS with friends",
+    "metaDescription": "Topic tests, an explanation for every answer, weak topics, 15-second battles and a weekly ranking. On the website and in the Telegram Mini App.",
+    "heroTitle": "Prepare for exams with your friends",
+    "heroText": "DTM and IELTS topic tests, an explanation for every answer and 15-second battles. Works on the website and inside Telegram.",
+    "ctaStart": "Solve {count} questions free",
     "openTelegram": "Open in Telegram",
-    "statStudents": "students",
-    "statAnswers": "questions solved",
-    "statBattles": "battles",
-    "tryIt": "give it a tap!",
-    "howTitle": "How it works",
-    "howNote": "no password, no sign-up form",
-    "steps": {
-      "login": {
-        "title": "Sign in with Telegram",
-        "text": "No password, no registration: one tap on the website or in the bot’s Mini App."
-      },
-      "practice": {
-        "title": "Practise by topic",
-        "text": "An explanation after every answer. The app finds your weak topics and suggests working on them."
-      },
-      "battle": {
-        "title": "Compete with friends",
-        "text": "Open a battle with a 6-digit code, invite classmates and climb the weekly leaderboard."
+    "stats": {
+      "title": "Numbers from the database",
+      "students": "students signed up",
+      "answers": "answers given",
+      "questions": "questions in the bank",
+      "battlesToday": "battles started today",
+      "note": "Read from the database and refreshed every 5 minutes."
+    },
+    "how": {
+      "title": "How it works",
+      "colStep": "You",
+      "colResult": "What you get",
+      "steps": {
+        "login": {
+          "title": "Sign in with Telegram",
+          "text": "No password or email. On the website or in the Mini App inside the bot."
+        },
+        "practice": {
+          "title": "Pick a topic and solve {count} questions",
+          "text": "A short explanation after each answer. Mistakes are saved separately."
+        },
+        "weak": {
+          "title": "See your weak topics",
+          "text": "Topics where under {percent}% of your answers are right go on a separate list."
+        },
+        "battle": {
+          "title": "Invite friends to a battle",
+          "text": "They join with a 6-digit code. 15 seconds per question, results count for the weekly ranking."
+        }
       }
     },
-    "demoTitle": "Try a battle right now",
-    "demoText": "In a real game the server keeps time and score, and the live table updates after every question. The fastest correct answers climb to the top.",
-    "demoNote": "15 seconds — think fast!",
-    "pricingTitle": "Plans",
-    "free": "Free",
-    "freePrice": "0 UZS",
-    "freeFeatures": {
-      "daily": "{count} questions a day",
-      "topics": "Core topics",
-      "battles": "Unlimited live battles",
-      "ranking": "Leaderboard, streaks and badges"
+    "battle": {
+      "title": "Battle",
+      "text": "Everyone sees the same question at the same time. A right answer gives {base} points, speed adds up to {bonus} more. In class, the results can go up on a projector.",
+      "seconds": "seconds per question",
+      "today": "{count, plural, =0 {No battles started today yet} one {# battle started today} other {# battles started today}}",
+      "create": "Create a battle",
+      "rankingTitle": "This week",
+      "colPlace": "Place",
+      "colPlayer": "Player",
+      "colXp": "XP",
+      "rankingEmpty": "Nobody has earned XP this week yet. Be the first.",
+      "rankingLink": "Full ranking"
     },
-    "proFeatures": {
-      "unlimited": "Unlimited questions",
-      "premium": "Premium topics",
-      "solutions": "Full step-by-step solutions",
-      "mistakes": "In-depth mistake review"
+    "pricing": {
+      "title": "Free and PRO",
+      "colFeature": "Feature",
+      "free": "Free",
+      "pro": "PRO",
+      "rows": {
+        "daily": {
+          "label": "Questions a day",
+          "free": "{count}",
+          "pro": "Unlimited"
+        },
+        "topics": {
+          "label": "Topics",
+          "free": "Basic",
+          "pro": "Basic and premium"
+        },
+        "explain": {
+          "label": "After an answer",
+          "free": "Short explanation",
+          "pro": "Explanation and step-by-step solution"
+        },
+        "mistakes": {
+          "label": "Mistakes",
+          "free": "List of weak topics",
+          "pro": "A separate test on weak topics"
+        },
+        "battles": {
+          "label": "Battles",
+          "free": "Unlimited",
+          "pro": "Unlimited"
+        },
+        "ranking": {
+          "label": "Ranking",
+          "free": "Same rules",
+          "pro": "Same rules, PRO adds no XP"
+        }
+      },
+      "priceLabel": "Price",
+      "freePrice": "0 UZS",
+      "proPrice": "from {price} a month",
+      "plan": "{months, plural, one {# month} other {# months}}: {price}",
+      "freeButton": "Sign in with Telegram",
+      "proButton": "See PRO plans"
     },
-    "noBuyingRank": "rank can’t be bought",
-    "planLine": "{months, plural, one {# month} other {# months}} — {price}",
-    "getPro": "Get PRO",
-    "faqTitle": "Frequently asked questions",
+    "faqTitle": "Questions",
     "faq": {
       "free": {
         "q": "Is it free?",
-        "a": "Yes. {count} questions a day, battles and the leaderboard are free. PRO unlocks unlimited practice and full solutions."
+        "a": "Yes. {count} questions a day, battles and the ranking are free. PRO unlocks unlimited practice and full solutions."
       },
       "rank": {
-        "q": "Does PRO give an edge in the leaderboard?",
-        "a": "No. Rank can’t be bought: places are earned only with correct answers and activity, and PRO gives no extra XP."
+        "q": "Does PRO help in the ranking?",
+        "a": "No. Places in the ranking come only from right answers and battles. PRO adds no XP."
       },
       "source": {
         "q": "Where do the questions come from?",
-        "a": "Every question was written for this project in the DTM and IELTS format. Found a mistake? Press “Report a mistake” under the question."
+        "a": "They were written for the project in the DTM and IELTS formats. Found a mistake? Press “Report a mistake” under the question."
       },
       "battle": {
         "q": "How does a battle work?",
-        "a": "Everyone sees the same question at once and has 15 seconds. Fast correct answers score more. In class you can put “Projector” mode on the big screen."
+        "a": "Everyone sees the same question at once and has 15 seconds to answer. Fast right answers score more. In class, you can put the Projector view on a big screen."
       },
       "payment": {
         "q": "How do I pay for PRO?",
-        "a": "Make a card transfer and send a photo of the receipt. Once the administrator checks it, PRO turns on right away and the bot lets you know."
+        "a": "Transfer the payment to the card and upload a photo of the receipt on the website. Once an admin checks it, PRO turns on and the bot sends a message."
       }
     },
-    "feedbackTitle": "Got an idea or found a bug?",
-    "feedbackText": "Write to the author on Telegram; every message gets read.",
-    "feedbackButton": "Write on Telegram",
-    "priceFrom": "<s>from </s><p>{price}</p><s> / month</s>"
+    "reviews": {
+      "title": "Reviews",
+      "text": "There are no real reviews yet, so we have not put anyone's words here. If you have tried it, tell us what you think: with your permission, your review will appear here.",
+      "button": "Write to @policecoding"
+    }
   },
-  "landingDemo": {
-    "intro": "One question, 15 seconds and three rivals. Fast correct answers score more.",
-    "start": "Try it",
-    "topic": "IELTS · Conditionals",
-    "timeLeft": "Time left",
-    "options": "Answer options",
-    "result": "Result",
-    "waiting": "Rivals are answering…",
-    "you": "You",
-    "right": "Correct in {seconds} s: {points} points.",
-    "wrong": "Not this time. The second conditional takes “had”.",
-    "timeUp": "Time’s up.",
-    "again": "Once more"
+  "landingLive": {
+    "label": "One question, no sign-up",
+    "source": "{exam}, {subject}",
+    "timer": "{seconds} s left",
+    "timeUp": "Time is up. Right answer: {letter}",
+    "correct": "Correct",
+    "wrong": "Wrong. Right answer: {letter}",
+    "explanation": "Explanation",
+    "continue": "Sign in and solve {count} more: free",
+    "another": "Another question",
+    "keys": "Keyboard: 1–4 or A–D",
+    "empty": "The question bank is empty for now. Come back later.",
+    "loading": "Loading a question"
   },
   "login": {
     "metaTitle": "Sign in",

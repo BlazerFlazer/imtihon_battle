@@ -32,10 +32,10 @@
       "proShort": "PRO"
     },
     "footer": {
-      "tagline": "DTM va IELTSga tayyorgarlik: mavzuli testlar, xatolar tahlili va jonli battlelar.",
+      "tagline": "DTM va IELTSga tayyorgarlik: mavzuli testlar, xatolar tahlili va battlelar.",
       "sections": "Sayt boʻlimlari",
       "contactTitle": "Muallif bilan bogʻlanish",
-      "contactText": "Taklif, savol yoki xato haqida toʻgʻridan-toʻgʻri yozing."
+      "contactText": "Taklif, savol yoki xato boʻlsa, toʻgʻridan-toʻgʻri yozing."
     },
     "toHome": "Bosh sahifaga",
     "retry": "Qayta urinish",
@@ -158,94 +158,142 @@
     "LOGIN_FAILED": "Kirib boʻlmadi."
   },
   "landing": {
-    "metaTitle": "Imtihon Battle — DTM va IELTSga doʻstlar bilan tayyorlaning",
-    "metaDescription": "Mavzuli testlar, zaif joylar tahlili, jonli battlelar va haftalik reyting. Sayt va Telegram Mini App.",
-    "heroTitle": "DTM va IELTSga doʻstlar bilan, <mark>oʻyindek</mark> tayyorlaning",
-    "heroText": "Mavzuli testlar, zaif joylar tahlili va 15 soniyalik jonli battlelar. Saytda ham, Telegram ichida ham.",
-    "startFree": "Bepul boshlash",
+    "metaTitle": "Imtihon Battle: DTM va IELTSga doʻstlar bilan tayyorgarlik",
+    "metaDescription": "Mavzuli testlar, har javobga izoh, zaif mavzular, 15 soniyalik battlelar va haftalik reyting. Saytda va Telegram Mini Appʼda.",
+    "heroTitle": "Imtihonga doʻstlar bilan tayyorlaning",
+    "heroText": "DTM va IELTS boʻyicha mavzuli testlar, har javobga izoh va 15 soniyalik battlelar. Saytda va Telegram ichida ishlaydi.",
+    "ctaStart": "{count} ta savolni bepul yechish",
     "openTelegram": "Telegramda ochish",
-    "statStudents": "oʻquvchi",
-    "statAnswers": "yechilgan savol",
-    "statBattles": "battle",
-    "tryIt": "bosib koʻring!",
-    "howTitle": "Qanday ishlaydi",
-    "howNote": "parol ham, roʻyxat ham kerak emas",
-    "steps": {
-      "login": {
-        "title": "Telegram orqali kiring",
-        "text": "Parol va roʻyxatdan oʻtish shart emas: bir bosishda saytda yoki botdagi Mini App’da."
-      },
-      "practice": {
-        "title": "Mavzular boʻyicha mashq qiling",
-        "text": "Har bir javobdan keyin izoh. Tizim zaif mavzularingizni topib, ular ustida ishlashni taklif qiladi."
-      },
-      "battle": {
-        "title": "Doʻstlar bilan bellashing",
-        "text": "6 xonali kod bilan battle oching, sinfdoshlarni chaqiring va haftalik reytingda yuqoriga chiqing."
+    "stats": {
+      "title": "Bazadagi raqamlar",
+      "students": "oʻquvchi roʻyxatdan oʻtgan",
+      "answers": "javob berilgan",
+      "questions": "savol bazada",
+      "battlesToday": "battle bugun boshlangan",
+      "note": "Maʼlumotlar bazasidan olinadi va har 5 daqiqada yangilanadi."
+    },
+    "how": {
+      "title": "Qanday ishlaydi",
+      "colStep": "Siz",
+      "colResult": "Natija",
+      "steps": {
+        "login": {
+          "title": "Telegram orqali kirasiz",
+          "text": "Parol va email kerak emas. Saytda yoki botdagi Mini Appʼda."
+        },
+        "practice": {
+          "title": "Mavzu tanlab, {count} ta savol yechasiz",
+          "text": "Har javobdan keyin qisqa izoh. Xato javoblar alohida saqlanadi."
+        },
+        "weak": {
+          "title": "Zaif mavzularni koʻrasiz",
+          "text": "Toʻgʻri javoblar {percent}% dan kam boʻlgan mavzular alohida roʻyxatga chiqadi."
+        },
+        "battle": {
+          "title": "Doʻstlarni battlega chaqirasiz",
+          "text": "6 xonali kod bilan kirishadi. Har savolga 15 soniya, natijalar haftalik reytingga qoʻshiladi."
+        }
       }
     },
-    "demoTitle": "Battleni hoziroq sinab koʻring",
-    "demoText": "Haqiqiy oʻyinda vaqt va ballarni server hisoblaydi, natijalar esa har savoldan keyin jonli jadvalda almashadi. Kim tezroq va toʻgʻriroq — oʻsha yuqorida.",
-    "demoNote": "15 soniya — tez oʻylang!",
-    "pricingTitle": "Tariflar",
-    "free": "Bepul",
-    "freePrice": "0 soʻm",
-    "freeFeatures": {
-      "daily": "Kuniga {count} ta savol",
-      "topics": "Asosiy mavzular",
-      "battles": "Jonli battlelar — cheklovsiz",
-      "ranking": "Reyting, seriya va nishonlar"
+    "battle": {
+      "title": "Battle",
+      "text": "Hamma bir vaqtda bitta savolni koʻradi. Toʻgʻri javob {base} ball beradi, tezlik uchun yana {bonus} ballgacha qoʻshiladi. Sinfda natijalarni proyektorga chiqarish mumkin.",
+      "seconds": "soniya har savolga",
+      "today": "{count, plural, =0 {Bugun hali battle boshlanmadi} other {Bugun # ta battle boshlandi}}",
+      "create": "Battle yaratish",
+      "rankingTitle": "Bu hafta",
+      "colPlace": "Oʻrin",
+      "colPlayer": "Oʻyinchi",
+      "colXp": "XP",
+      "rankingEmpty": "Bu hafta hali hech kim XP yigʻmagan. Birinchi boʻlib yeching.",
+      "rankingLink": "Toʻliq reyting"
     },
-    "proFeatures": {
-      "unlimited": "Cheksiz savollar",
-      "premium": "Premium mavzular",
-      "solutions": "Bosqichma-bosqich toʻliq yechimlar",
-      "mistakes": "Xatolar ustida chuqur ishlash"
+    "pricing": {
+      "title": "Bepul va PRO",
+      "colFeature": "Imkoniyat",
+      "free": "Bepul",
+      "pro": "PRO",
+      "rows": {
+        "daily": {
+          "label": "Kuniga savollar",
+          "free": "{count} ta",
+          "pro": "Cheklovsiz"
+        },
+        "topics": {
+          "label": "Mavzular",
+          "free": "Asosiy",
+          "pro": "Asosiy va premium"
+        },
+        "explain": {
+          "label": "Javobdan keyin",
+          "free": "Qisqa izoh",
+          "pro": "Qisqa izoh va bosqichma-bosqich yechim"
+        },
+        "mistakes": {
+          "label": "Xatolar",
+          "free": "Zaif mavzular roʻyxati",
+          "pro": "Zaif mavzulardan alohida test"
+        },
+        "battles": {
+          "label": "Battlelar",
+          "free": "Cheklovsiz",
+          "pro": "Cheklovsiz"
+        },
+        "ranking": {
+          "label": "Reyting",
+          "free": "Bir xil qoidalar",
+          "pro": "Bir xil qoidalar, PRO XP qoʻshmaydi"
+        }
+      },
+      "priceLabel": "Narx",
+      "freePrice": "0 soʻm",
+      "proPrice": "oyiga {price} dan",
+      "plan": "{months} oy: {price}",
+      "freeButton": "Telegram orqali kirish",
+      "proButton": "PRO tariflarini koʻrish"
     },
-    "noBuyingRank": "reytingni sotib boʻlmaydi",
-    "planLine": "{months} oy — {price}",
-    "getPro": "PRO olish",
-    "faqTitle": "Koʻp soʻraladigan savollar",
+    "faqTitle": "Savollar",
     "faq": {
       "free": {
         "q": "Bu bepulmi?",
-        "a": "Ha. Har kuni {count} ta savol, battlelar va reyting bepul. PRO esa cheksiz mashq va toʻliq yechimlarni ochadi."
+        "a": "Ha. Har kuni {count} ta savol, battlelar va reyting bepul. PRO cheksiz mashq va toʻliq yechimlarni ochadi."
       },
       "rank": {
-        "q": "PRO reytingda ustunlik beradimi?",
-        "a": "Yoʻq. Reytingni sotib olib boʻlmaydi: oʻrin faqat toʻgʻri javoblar va faollik bilan olinadi, PRO hech qanday qoʻshimcha XP bermaydi."
+        "q": "PRO reytingda yordam beradimi?",
+        "a": "Yoʻq. Reytingdagi oʻrin faqat toʻgʻri javoblar va battlelar uchun beriladi. PRO qoʻshimcha XP bermaydi."
       },
       "source": {
         "q": "Savollar qayerdan olingan?",
-        "a": "Barcha savollar DTM va IELTS formatiga moslab, loyiha uchun alohida yozilgan. Xato topsangiz, savol ostidagi «Xato haqida xabar berish» tugmasini bosing."
+        "a": "Savollar loyiha uchun DTM va IELTS formatida yozilgan. Xato topsangiz, savol ostidagi «Xato haqida xabar berish» tugmasini bosing."
       },
       "battle": {
         "q": "Battle qanday oʻtadi?",
-        "a": "Hamma bir vaqtda bitta savolni koʻradi, 15 soniya vaqt bor. Toʻgʻri va tez javob koʻproq ball beradi. Sinfda katta ekranga «Proyektor» rejimini chiqarish mumkin."
+        "a": "Hamma bir vaqtda bitta savolni koʻradi, javobga 15 soniya beriladi. Tez va toʻgʻri javob koʻproq ball beradi. Sinfda katta ekranga «Proyektor» rejimini chiqarish mumkin."
       },
       "payment": {
         "q": "PRO uchun qanday toʻlayman?",
-        "a": "Karta orqali oʻtkazma qilib, chek rasmini yuborasiz. Administrator tekshirgach, PRO darhol yoqiladi va bot orqali xabar keladi."
+        "a": "Kartaga oʻtkazma qilib, chek rasmini saytga yuklaysiz. Administrator tekshirgach PRO yoqiladi va bot xabar yuboradi."
       }
     },
-    "feedbackTitle": "Gʻoya bormi yoki xato topdingizmi?",
-    "feedbackText": "Muallifga Telegramda yozing — har bir xabar oʻqiladi.",
-    "feedbackButton": "Telegramda yozish",
-    "priceFrom": "<p>{price}</p><s> / oydan</s>"
+    "reviews": {
+      "title": "Sharhlar",
+      "text": "Haqiqiy sharhlar hali toʻplanmagan, shuning uchun bu yerda hech kimning gapini yozmadik. Sinab koʻrgan boʻlsangiz, fikringizni yozing: ruxsatingiz bilan shu yerga qoʻyamiz.",
+      "button": "@policecoding ga yozish"
+    }
   },
-  "landingDemo": {
-    "intro": "Bitta savol, 15 soniya va uchta raqib. Tez va toʻgʻri javob koʻproq ball beradi.",
-    "start": "Sinab koʻrish",
-    "topic": "IELTS · Shart gaplar",
-    "timeLeft": "Qolgan vaqt",
-    "options": "Javob variantlari",
-    "result": "Natija",
-    "waiting": "Raqiblar javob bermoqda…",
-    "you": "Siz",
-    "right": "{seconds} s ichida toʻgʻri javob: {points} ball.",
-    "wrong": "Bu safar notoʻgʻri. Shart gapning 2-turida «had» ishlatiladi.",
-    "timeUp": "Vaqt tugadi.",
-    "again": "Yana bir bor"
+  "landingLive": {
+    "label": "Roʻyxatdan oʻtmasdan bitta savol",
+    "source": "{exam}, {subject}",
+    "timer": "{seconds} soniya qoldi",
+    "timeUp": "Vaqt tugadi. Toʻgʻri javob: {letter}",
+    "correct": "Toʻgʻri",
+    "wrong": "Notoʻgʻri. Toʻgʻri javob: {letter}",
+    "explanation": "Izoh",
+    "continue": "Kirib, yana {count} ta savol yechish: bepul",
+    "another": "Boshqa savol",
+    "keys": "Klaviaturadan: 1–4 yoki A–D",
+    "empty": "Savollar bazasi hozircha boʻsh. Keyinroq qayta kiring.",
+    "loading": "Savol yuklanmoqda"
   },
   "login": {
     "metaTitle": "Kirish",

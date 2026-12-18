@@ -92,6 +92,18 @@ const cachedTop = unstable_cache(
   { revalidate: LEADERBOARD_CACHE_SECONDS, tags: [LEADERBOARD_CACHE_TAG] },
 );
 
+/**
+ * The top of this week's ranking for the landing page: name with the last name's initial and XP
+ * only, no photo or username (visitors see it without signing in).
+ */
+export async function getWeeklyTop(
+  limit: number,
+  now: Date = new Date(),
+): Promise<{ rank: number; name: string; xp: number }[]> {
+  const entries = await cachedTop('week', tashkentWeekStartKey(now));
+  return entries.slice(0, limit).map(({ rank, name, xp }) => ({ rank, name, xp }));
+}
+
 /** The viewer's own row, ranked live against everyone (null while they have no XP). */
 async function myGlobalRow(
   user: User,

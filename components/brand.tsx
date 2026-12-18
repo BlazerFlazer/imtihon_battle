@@ -1,26 +1,26 @@
-import { Swords } from 'lucide-react';
 import { APP_NAME } from '@/lib/shared/constants';
 import { cn } from '@/lib/utils';
 
+/** The square mark: the initials on lime. Also the favicon's shape. */
 export function BrandMark({ className }: { className?: string }) {
   return (
     <span
       aria-hidden="true"
       className={cn(
-        'bg-gradient-primary grid size-9 -rotate-3 place-items-center rounded-[8px] border-2 border-edge text-primary-foreground shadow-[2px_2px_0_var(--edge)]',
+        'grid size-9 shrink-0 place-items-center rounded-sm bg-primary title text-lg text-primary-foreground',
         className,
       )}
     >
-      <Swords className="size-5" strokeWidth={2.5} />
+      IB
     </span>
   );
 }
 
 export function Brand({ className }: { className?: string }) {
   return (
-    <span className={cn('inline-flex items-center gap-2.5', className)}>
+    <span className={cn('inline-flex items-center gap-2', className)}>
       <BrandMark />
-      <span className="font-display text-[0.95rem] tracking-tight">{APP_NAME}</span>
+      <span className="title text-lg whitespace-nowrap sm:text-xl">{APP_NAME}</span>
     </span>
   );
 }

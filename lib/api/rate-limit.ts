@@ -10,6 +10,8 @@ export interface RateLimitRule {
 
 export const RATE_LIMITS = {
   auth: { limit: 20, windowSeconds: 60 },
+  /** The landing question, per IP: plenty for a person, little for a scraper. */
+  guestQuestion: { limit: 40, windowSeconds: 60 },
 } as const satisfies Record<string, RateLimitRule>;
 
 /**

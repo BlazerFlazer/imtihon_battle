@@ -1,8 +1,8 @@
 'use client';
 
-import { Check, ChevronDown, Languages } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { DropdownMenu } from 'radix-ui';
+import { CaretDown, Check } from '@/components/icons';
 import { getPathname, usePathname } from '@/i18n/navigation';
 import { apiFetch } from '@/lib/client/api';
 import { LOCALES, type Locale } from '@/lib/shared/constants';
@@ -43,20 +43,19 @@ export function LanguageSwitcher({
       <DropdownMenu.Trigger
         aria-label={t('label', { current: NAMES[locale] })}
         className={cn(
-          'flex h-11 cursor-pointer items-center gap-1.5 rounded-button px-2.5 text-sm font-bold text-ink-soft transition-colors duration-150',
-          'hover:bg-muted hover:text-foreground focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-solid data-[state=open]:bg-muted',
+          'flex h-11 cursor-pointer items-center gap-2 rounded-button px-2 text-sm font-semibold text-foreground transition-colors duration-100',
+          'hover:bg-[color-mix(in_oklab,currentColor_8%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid data-[state=open]:bg-[color-mix(in_oklab,currentColor_8%,transparent)]',
           className,
         )}
       >
-        <Languages className="size-4" aria-hidden="true" />
-        <span className="uppercase">{locale}</span>
-        <ChevronDown className="size-3.5" aria-hidden="true" />
+        <span className="data uppercase">{locale}</span>
+        <CaretDown className="size-4" />
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content
           align="end"
           sideOffset={8}
-          className="menu-grow z-50 w-48 origin-(--radix-dropdown-menu-content-transform-origin) rounded-card border-2 border-edge bg-card p-1.5 text-card-foreground shadow-(--elev-sticker)"
+          className="menu-grow light z-50 w-48 origin-(--radix-dropdown-menu-content-transform-origin) rounded-sm border-2 border-border-strong bg-background p-1 text-foreground"
         >
           <DropdownMenu.RadioGroup
             value={locale}
@@ -67,14 +66,12 @@ export function LanguageSwitcher({
                 key={code}
                 value={code}
                 lang={code}
-                className="flex min-h-11 cursor-pointer items-center gap-3 rounded-field px-3 text-sm font-semibold outline-none select-none data-highlighted:bg-muted"
+                className="flex min-h-11 cursor-pointer items-center gap-4 rounded-xs px-2 text-sm font-semibold outline-none select-none data-highlighted:bg-surface-2"
               >
-                <span className="w-6 text-xs font-bold text-muted-foreground uppercase">
-                  {code}
-                </span>
+                <span className="w-6 data text-xs text-ink-soft uppercase">{code}</span>
                 {NAMES[code]}
                 <DropdownMenu.ItemIndicator className="ml-auto">
-                  <Check className="size-4" aria-hidden="true" />
+                  <Check className="size-4" />
                 </DropdownMenu.ItemIndicator>
               </DropdownMenu.RadioItem>
             ))}

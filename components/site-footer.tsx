@@ -1,27 +1,24 @@
-import { Send } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { Brand } from '@/components/brand';
-import { Button } from '@/components/ui/button';
 import { WebOnly } from '@/lib/tma/mini-app';
 import { AUTHOR_TELEGRAM_URL, AUTHOR_TELEGRAM_USERNAME } from '@/lib/shared/constants';
 
-// Ghost-style links: the handwritten underline draws in on hover.
 const linkClass =
-  'inline-flex min-h-11 items-center bg-hand-underline bg-[length:0%_6px] bg-[position:0_calc(100%-8px)] bg-no-repeat transition-[background-size] duration-200 hover:bg-[length:100%_6px] focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-solid sm:min-h-0';
+  'inline-flex min-h-11 items-center link-ink font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid sm:min-h-8';
 
+/** A rule, three columns on the grid, the year. Takes the colours of the screen it closes. */
 export function SiteFooter() {
   const t = useTranslations('common');
   return (
-    // Contour lines: the one place this texture is used.
-    <footer className="bg-contour border-t-2 border-border-strong bg-paper-2">
-      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 py-10 sm:grid-cols-3 sm:px-6">
-        <div>
+    <footer className="border-t-2 border-border-strong bg-background text-foreground">
+      <div className="mx-auto grid-12 max-w-7xl gap-y-8 px-4 py-12 sm:px-6">
+        <div className="col-span-12 md:col-span-5">
           <Brand />
-          <p className="mt-3 max-w-xs text-sm text-muted-foreground">{t('footer.tagline')}</p>
+          <p className="mt-4 max-w-sm text-sm text-ink-soft">{t('footer.tagline')}</p>
         </div>
-        <nav aria-label={t('footer.sections')} className="text-sm">
-          <ul className="flex flex-col gap-1 font-semibold sm:gap-2">
+        <nav aria-label={t('footer.sections')} className="col-span-6 text-sm md:col-span-3">
+          <ul className="flex flex-col">
             <li>
               <Link href={'/practice'} className={linkClass}>
                 {t('nav.practice')}
@@ -46,19 +43,22 @@ export function SiteFooter() {
             </WebOnly>
           </ul>
         </nav>
-        <div>
-          <h2 className="text-base">{t('footer.contactTitle')}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">{t('footer.contactText')}</p>
-          <Button asChild size="sm" className="mt-3" leftIcon={<Send />}>
-            <a href={AUTHOR_TELEGRAM_URL} target="_blank" rel="noopener noreferrer">
-              @{AUTHOR_TELEGRAM_USERNAME}
-            </a>
-          </Button>
+        <div className="col-span-6 text-sm md:col-span-4">
+          <h2 className="font-sans text-sm font-semibold">{t('footer.contactTitle')}</h2>
+          <p className="mt-2 text-ink-soft">{t('footer.contactText')}</p>
+          <a
+            href={AUTHOR_TELEGRAM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`${linkClass} mt-2 data`}
+          >
+            @{AUTHOR_TELEGRAM_USERNAME}
+          </a>
         </div>
       </div>
-      <p className="border-t border-border py-4 text-center text-xs text-muted-foreground tabular-nums">
-        © {new Date().getFullYear()} Imtihon Battle
-      </p>
+      <div className="mx-auto max-w-7xl border-t border-border px-4 py-4 sm:px-6">
+        <p className="data text-xs text-ink-soft">© {new Date().getFullYear()} Imtihon Battle</p>
+      </div>
     </footer>
   );
 }
