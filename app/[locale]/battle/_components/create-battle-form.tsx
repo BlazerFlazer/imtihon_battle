@@ -1,6 +1,5 @@
 'use client';
 
-import { Swords } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
 import { useId, useState } from 'react';
@@ -21,7 +20,7 @@ interface ExamOption {
 const COUNTS = [5, 10, 15, 20] as const;
 
 const selectClass =
-  'h-12 w-full cursor-pointer rounded-field border-2 border-border-strong bg-card px-3 text-base font-semibold outline-none focus-visible:border-ring focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid';
+  'h-12 w-full cursor-pointer rounded-xs border-2 border-input bg-background px-3 text-base font-semibold outline-none hover:border-border-strong focus-visible:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid';
 
 export function CreateBattleForm({ exams }: { exams: ExamOption[] }) {
   const apiFetch = useApiFetch();
@@ -40,15 +39,12 @@ export function CreateBattleForm({ exams }: { exams: ExamOption[] }) {
   const subject = subjects.find((item) => item.id === subjectId);
 
   return (
-    <section
-      className="rounded-card border-2 border-edge bg-card p-5 shadow-(--elev-sticker) sm:p-6"
-      aria-labelledby="create-heading"
-    >
-      <h2 id="create-heading" className="text-lg">
+    <section className="border-t-2 border-border-strong pt-4" aria-labelledby="create-heading">
+      <h2 id="create-heading" className="title text-3xl">
         {t('title')}
       </h2>
       <form
-        className="mt-4 flex flex-col gap-5"
+        className="mt-6 flex flex-col gap-6"
         onSubmit={async (event) => {
           event.preventDefault();
           setBusy(true);
@@ -72,7 +68,7 @@ export function CreateBattleForm({ exams }: { exams: ExamOption[] }) {
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-2">
-            <label htmlFor={ids.subject} className="text-sm font-bold">
+            <label htmlFor={ids.subject} className="text-sm font-semibold">
               {t('subject')}
             </label>
             <select
@@ -96,7 +92,7 @@ export function CreateBattleForm({ exams }: { exams: ExamOption[] }) {
             </select>
           </div>
           <div className="flex flex-col gap-2">
-            <label htmlFor={ids.topic} className="text-sm font-bold">
+            <label htmlFor={ids.topic} className="text-sm font-semibold">
               {t('topic')}
             </label>
             <select
@@ -116,16 +112,16 @@ export function CreateBattleForm({ exams }: { exams: ExamOption[] }) {
         </div>
 
         <fieldset>
-          <legend className="text-sm font-bold">{t('count')}</legend>
+          <legend className="text-sm font-semibold">{t('count')}</legend>
           <div className="mt-2 grid grid-cols-4 gap-2">
             {COUNTS.map((value) => (
               <label
                 key={value}
                 className={cn(
-                  'grid h-12 cursor-pointer place-items-center rounded-field border-2 font-display text-base tabular-nums transition-[background-color,border-color,translate] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring has-focus-visible:outline-solid',
+                  'grid h-12 cursor-pointer place-items-center rounded-xs border-2 data text-lg font-semibold transition-colors duration-100 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring has-focus-visible:outline-solid',
                   count === value
-                    ? '-translate-y-0.5 border-edge bg-marker text-[#1c2340] shadow-[2px_2px_0_var(--edge)]'
-                    : 'border-dashed border-border-strong/50 hover:border-solid hover:border-edge',
+                    ? 'border-lime bg-lime text-forest'
+                    : 'border-input hover:border-border-strong',
                 )}
               >
                 <input
@@ -142,9 +138,9 @@ export function CreateBattleForm({ exams }: { exams: ExamOption[] }) {
           </div>
         </fieldset>
 
-        <div className="flex items-center justify-between gap-4 border-y border-dashed border-border py-3">
+        <div className="flex items-center justify-between gap-4 border-y border-border py-4">
           <label htmlFor={ids.plays} className="min-w-0">
-            <span className="block font-bold">{t('hostPlays')}</span>
+            <span className="block font-semibold">{t('hostPlays')}</span>
             <span className="block text-sm text-ink-soft">{t('hostPlaysHint')}</span>
           </label>
           <Switch id={ids.plays} checked={hostPlays} onCheckedChange={setHostPlays} />
@@ -153,20 +149,13 @@ export function CreateBattleForm({ exams }: { exams: ExamOption[] }) {
         {error ? (
           <p
             role="alert"
-            className="rounded-field border-l-4 border-check bg-error-soft px-4 py-3 text-sm font-bold text-error-ink"
+            className="rounded-xs border-2 border-error-ink px-4 py-3 text-sm font-semibold text-error-ink"
           >
             {error}
           </p>
         ) : null}
 
-        <Button
-          type="submit"
-          size="lg"
-          leftIcon={<Swords />}
-          loading={busy}
-          disabled={!subjectId}
-          fullWidth
-        >
+        <Button type="submit" size="lg" loading={busy} disabled={!subjectId} fullWidth>
           {t('submit')}
         </Button>
       </form>

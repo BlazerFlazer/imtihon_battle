@@ -1,9 +1,9 @@
 'use client';
 
-import { Check, UserPlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import { Check } from '@/components/icons';
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { ApiRequestError } from '@/lib/client/api';
@@ -51,32 +51,28 @@ export function AddOpponents({ code }: { code: string }) {
   const shown = expanded ? opponents : opponents.slice(0, VISIBLE);
 
   return (
-    <section
-      aria-labelledby="opponents-title"
-      className="rounded-card border-2 border-dashed border-border-strong/50 bg-card p-4"
-    >
-      <h2 id="opponents-title" className="text-lg">
+    <section aria-labelledby="opponents-title" className="rounded-sm bg-background p-5 sm:p-8">
+      <h2 id="opponents-title" className="title text-2xl">
         {t('title')}
       </h2>
-      <p className="mt-0.5 text-sm text-ink-soft">{t('text')}</p>
-      <ul className="mt-3 flex flex-col gap-1">
+      <p className="mt-1 text-ink-soft">{t('text')}</p>
+      <ul className="mt-4 flex flex-col border-t border-border">
         {shown.map((opponent) => (
           <li
             key={opponent.userId}
-            className="flex min-h-14 items-center gap-3 border-b border-dashed border-border last:border-b-0"
+            className="flex min-h-16 items-center gap-3 border-b border-border"
           >
             <Avatar name={opponent.name} src={opponent.photoUrl} size="sm" />
-            <span className="min-w-0 flex-1 truncate font-bold">{opponent.name}</span>
+            <span className="min-w-0 flex-1 truncate font-semibold">{opponent.name}</span>
             {opponent.isFriend ? (
-              <span className="flex items-center gap-1 text-sm font-bold text-success-ink">
-                <Check className="size-4" aria-hidden="true" />
+              <span className="flex items-center gap-1 text-sm font-semibold text-lime">
+                <Check className="size-4" />
                 {t('friend')}
               </span>
             ) : (
               <Button
                 size="sm"
                 variant="secondary"
-                leftIcon={<UserPlus />}
                 loading={pending === opponent.userId}
                 disabled={pending !== null}
                 onClick={() => void add(opponent.userId)}

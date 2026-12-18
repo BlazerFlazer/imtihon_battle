@@ -1,9 +1,9 @@
 'use client';
 
-import { Ban, Eye, MonitorPlay } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link, useRouter } from '@/i18n/navigation';
 import { BadgeCelebration } from '@/components/badge-celebration';
+import { Eye, ProjectorScreen } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { livePhase, useBattle, useServerNow } from '@/lib/client/battle/use-battle';
@@ -45,12 +45,17 @@ export function BattleRoom({
   const now = useServerNow(offset, initial.serverNow);
   const phase = livePhase(snapshot, now);
   const participant = snapshot.isPlayer || snapshot.isHost;
+  const live = phase === 'countdown' || phase === 'question' || phase === 'reveal';
+  // The winner's results get the gradient too: the victory screen.
+  const won =
+    phase === 'finished' &&
+    snapshot.leaderboard.find((entry) => entry.userId === userId)?.rank === 1;
 
   let content;
   if (phase === 'cancelled') {
     content = (
       <EmptyState
-        art={<Ban className="size-10 text-ink-soft" aria-hidden="true" />}
+        className="py-16"
         title={t('cancelledTitle')}
         note={t('cancelledNote')}
         description={t('cancelledText')}
@@ -88,17 +93,17 @@ export function BattleRoom({
     content = (
       <>
         {snapshot.isHost && !snapshot.isPlayer ? (
-          <p className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-field bg-muted px-4 py-2 text-sm font-semibold">
+          <p className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xs bg-background px-4 py-2 text-sm font-semibold">
             <span className="inline-flex items-center gap-2">
-              <Eye className="size-4" aria-hidden="true" />
+              <Eye className="size-4" />
               {t('watching')}
             </span>
             <Link
               href={`/battle/${snapshot.code}/screen`}
               target="_blank"
-              className="inline-flex items-center gap-1.5 font-bold text-primary-ink hover:underline"
+              className="inline-flex items-center gap-2 link-ink"
             >
-              <MonitorPlay className="size-4" aria-hidden="true" />
+              <ProjectorScreen className="size-4" />
               {t('projector')}
             </Link>
           </p>
@@ -117,7 +122,12 @@ export function BattleRoom({
   }
 
   return (
-    <BattleFrame code={snapshot.code} playerCount={snapshot.players.length} connection={connection}>
+    <BattleFrame
+      code={snapshot.code}
+      playerCount={snapshot.players.length}
+      connection={connection}
+      stage={live || won ? 'live' : 'calm'}
+    >
       {content}
       {/* Mounted once the game is over: the final standings may have earned a badge. */}
       {phase === 'finished' ? <BadgeCelebration /> : null}

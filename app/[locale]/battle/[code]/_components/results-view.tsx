@@ -1,10 +1,8 @@
 'use client';
 
 import { useEffect } from 'react';
-import { House, Share2, Swords } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
-import { InkCircle } from '@/components/ink/marks';
 import { Button } from '@/components/ui/button';
 import type { BattleSnapshot } from '@/lib/shared/battle';
 import { BATTLE_RANKED_MIN_PLAYERS, type Locale } from '@/lib/shared/constants';
@@ -14,7 +12,6 @@ import { battleXp } from '@/lib/shared/progression';
 import { Leaderboard } from '../../_components/leaderboard';
 import { Podium } from '../../_components/podium';
 import { AddOpponents } from './add-opponents';
-import { RevealText } from '@/components/motion/reveal-text';
 import { ScrambleText } from '@/components/motion/scramble-text';
 import { useHaptics } from '@/lib/haptics/context';
 import { copyText } from './copy';
@@ -65,48 +62,45 @@ export function ResultsView({
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      <header>
-        <h1 className="font-display text-[1.75rem] leading-tight text-balance sm:text-[2.25rem]">
-          <RevealText text={t('title')} />
-        </h1>
-        <p className="mt-1 text-ink-soft">
+    <div className="flex flex-col gap-4">
+      <header className="overflow-hidden rounded-sm bg-background p-5 sm:p-8">
+        <h1 className="title text-[2rem] text-balance break-words sm:text-5xl">{t('title')}</h1>
+        <p className="mt-2 text-ink-soft">
           {t('meta', {
             subject,
             questions: tc('questionsN', { count: snapshot.questionCount }),
             players: tc('playersN', { count: entries.length }),
           })}
         </p>
+        {me && xp ? (
+          <div className="mt-8 border-t border-border pt-6">
+            <p className="overflow-hidden title text-[4.5rem] leading-[0.85] whitespace-nowrap text-lime min-[400px]:text-[5.5rem] sm:text-[8rem]">
+              {/* The place decodes itself once the podium has risen. */}
+              <ScrambleText text={t('place', { rank: me.rank })} delayMs={700} durationMs={520} />
+            </p>
+            <p className="mt-4 data text-lg font-semibold">
+              {t('summary', {
+                score: formatNumber(me.score, locale),
+                correct: me.correctCount,
+                total: snapshot.questionCount,
+                xp: xp.xp,
+              })}
+            </p>
+            {entries.length < BATTLE_RANKED_MIN_PLAYERS ? (
+              <p className="mt-2 text-sm text-ink-soft">
+                {t('rankedMin', { count: BATTLE_RANKED_MIN_PLAYERS })}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
       </header>
 
-      <Podium entries={entries} meId={meId} />
+      <section className="rounded-sm bg-background px-5 pt-8 sm:px-8">
+        <Podium entries={entries} meId={meId} />
+      </section>
 
-      {me && xp ? (
-        // The marked result slip: the place is written large by the examiner, circled in red.
-        <section className="bg-ruled relative overflow-hidden rounded-card border-2 border-edge bg-card p-5 text-center shadow-(--elev-sticker)">
-          <p className="relative mx-auto w-fit px-5 py-1 font-display text-[2.5rem] leading-tight tabular-nums">
-            {/* The place decodes itself once the podium has risen. */}
-            <ScrambleText text={t('place', { rank: me.rank })} delayMs={700} durationMs={520} />
-            <InkCircle stretch animate className="absolute inset-0 size-full text-check" />
-          </p>
-          <p className="mt-2 font-semibold">
-            {t('summary', {
-              score: formatNumber(me.score, locale),
-              correct: me.correctCount,
-              total: snapshot.questionCount,
-              xp: xp.xp,
-            })}
-          </p>
-          {entries.length < BATTLE_RANKED_MIN_PLAYERS ? (
-            <p className="mt-2 font-hand text-lg leading-snug text-error-ink">
-              {t('rankedMin', { count: BATTLE_RANKED_MIN_PLAYERS })}
-            </p>
-          ) : null}
-        </section>
-      ) : null}
-
-      <section aria-labelledby="final-board">
-        <h2 id="final-board" className="mb-3 text-lg">
+      <section aria-labelledby="final-board" className="rounded-sm bg-background p-5 sm:p-8">
+        <h2 id="final-board" className="mb-4 title text-2xl">
           {t('table')}
         </h2>
         <Leaderboard entries={entries} meId={meId} limit={100} />
@@ -114,19 +108,14 @@ export function ResultsView({
 
       {me ? <AddOpponents code={snapshot.code} /> : null}
 
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <Button
-          size="lg"
-          className="sm:flex-1"
-          leftIcon={<Share2 />}
-          onClick={() => void shareResult()}
-        >
+      <div className="flex flex-col gap-2 rounded-sm bg-background p-4 sm:flex-row">
+        <Button size="lg" onClick={() => void shareResult()}>
           {t('share')}
         </Button>
-        <Button size="lg" variant="secondary" className="sm:flex-1" leftIcon={<Swords />} asChild>
+        <Button size="lg" variant="secondary" asChild>
           <Link href={'/battle'}>{t('newBattle')}</Link>
         </Button>
-        <Button size="lg" variant="ghost" className="sm:flex-1" leftIcon={<House />} asChild>
+        <Button size="lg" variant="ghost" className="sm:ml-auto" asChild>
           <Link href={'/dashboard'}>{t('home')}</Link>
         </Button>
       </div>

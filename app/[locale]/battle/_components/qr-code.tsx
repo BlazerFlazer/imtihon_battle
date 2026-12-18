@@ -1,7 +1,7 @@
 import type { QrMatrix } from '@/lib/shared/battle';
 import { cn } from '@/lib/utils';
 
-/** Always dark on white, whatever the theme: phone cameras read that best. */
+/** Always ink on white, whatever the screen: phone cameras read that best. */
 export function QrCode({
   qr,
   label,
@@ -12,12 +12,7 @@ export function QrCode({
   className?: string;
 }) {
   return (
-    <div
-      className={cn(
-        'rounded-[6px] border-2 border-edge bg-white p-3 shadow-[3px_3px_0_var(--edge)]',
-        className,
-      )}
-    >
+    <div className={cn('rounded-sm bg-white p-3', className)}>
       <svg
         viewBox={`0 0 ${qr.size} ${qr.size}`}
         role="img"
@@ -25,7 +20,7 @@ export function QrCode({
         className="block size-full"
         shapeRendering="crispEdges"
       >
-        <path d={qr.path} fill="#0f1024" />
+        <path d={qr.path} fill="#0b1f15" />
       </svg>
     </div>
   );

@@ -1,9 +1,9 @@
 'use client';
 
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Check, Maximize, Minimize, Play, SkipForward, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
+import { Check, CornersIn, CornersOut, Users } from '@/components/icons';
 import { MathText } from '@/components/math-text';
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -60,36 +60,34 @@ export function BattleScreen({ initial, realtime, userId, locale, share, qr }: B
   const [starting, setStarting] = useState(false);
   const joinUrl = share.web.replace(/^https?:\/\//, '');
   const t = useTranslations('battle');
+  // The gradient is for the game itself and the winners; the lobby stays forest.
+  const live = phase !== 'lobby' && phase !== 'cancelled';
 
   return (
-    <div className="dark min-h-dvh bg-background text-foreground">
-      {/* The heat-map strip that marks every battle screen. */}
-      <span aria-hidden="true" className="animate-thermal bg-thermal block h-2" />
-      <div className="flex min-h-[calc(100dvh-0.5rem)] flex-col gap-6 p-6 lg:p-10">
-        <header className="flex items-center gap-4 border-b-2 border-dashed border-border pb-4">
-          <span className="font-display text-xl">Imtihon Battle</span>
-          <span className="rounded-[6px] border-2 border-border-strong px-4 py-1.5 font-display text-lg tabular-nums">
+    <div className={cn('dark min-h-dvh text-foreground', live ? 'bg-arena' : 'bg-background')}>
+      <div className="flex min-h-dvh flex-col gap-6 p-6 lg:p-10">
+        <header className="flex items-center gap-6 rounded-sm bg-background px-6 py-4">
+          <span className="title text-2xl">Imtihon Battle</span>
+          <span className="data text-xl text-lime">
             {t('screen.code', { code: formatBattleCode(snapshot.code) })}
           </span>
-          <span className="ml-auto inline-flex items-center gap-2 text-lg font-bold tabular-nums">
-            <Users className="size-5" aria-hidden="true" />
+          <span className="ml-auto inline-flex items-center gap-2 data text-xl font-semibold">
+            <Users className="size-6" />
             {snapshot.players.length}
           </span>
           <span
-            className={cn(
-              'size-3 rounded-full',
-              connection === 'live' ? 'bg-ok' : 'animate-pulse bg-marker',
-            )}
+            className={cn('text-sm', connection === 'live' ? 'text-foreground' : 'text-lime')}
             role="status"
-            aria-label={connection === 'live' ? t('screen.connected') : t('screen.connecting')}
-          />
+          >
+            {connection === 'live' ? t('screen.connected') : t('screen.connecting')}
+          </span>
           <Button
             variant="ghost"
             size="icon"
             onClick={fullscreen.toggle}
             aria-label={fullscreen.active ? t('screen.exitFullscreen') : t('screen.fullscreen')}
           >
-            {fullscreen.active ? <Minimize /> : <Maximize />}
+            {fullscreen.active ? <CornersIn /> : <CornersOut />}
           </Button>
         </header>
 
@@ -118,20 +116,20 @@ export function BattleScreen({ initial, realtime, userId, locale, share, qr }: B
               onNext={() => void actions.next()}
             />
           ) : phase === 'finished' ? (
-            <div className="flex flex-1 flex-col items-center justify-center gap-10">
-              <h1 className="font-display text-[3.5rem] leading-none">{t('screen.winners')}</h1>
+            <div className="flex flex-1 flex-col gap-8 rounded-sm bg-background p-10">
+              <h1 className="title text-[clamp(4rem,8vw,8rem)] leading-[0.85]">
+                {t('screen.winners')}
+              </h1>
               <Podium entries={snapshot.leaderboard} large />
               <Leaderboard
                 entries={snapshot.leaderboard.slice(3)}
                 limit={7}
                 large
-                className="w-full max-w-3xl"
+                className="mx-auto w-full max-w-4xl"
               />
             </div>
           ) : (
-            <p className="m-auto font-display text-[2.5rem] leading-tight text-ink-soft">
-              {t('cancelledTitle')}
-            </p>
+            <p className="m-auto title text-[3rem] text-ink-soft">{t('cancelledTitle')}</p>
           )}
         </main>
       </div>
@@ -162,30 +160,32 @@ function ScreenLobby({
       <div className="grid flex-1 items-center gap-10 lg:grid-cols-[1fr_auto]">
         <div>
           <p className="text-3xl font-semibold text-ink-soft">
-            {localize(snapshot.subjectTitle, locale)}
-            {snapshot.topicTitle ? ` · ${localize(snapshot.topicTitle, locale)}` : ''} ·{' '}
-            {tc('questionsN', { count: snapshot.questionCount })}
+            {[
+              localize(snapshot.subjectTitle, locale),
+              snapshot.topicTitle ? localize(snapshot.topicTitle, locale) : null,
+              tc('questionsN', { count: snapshot.questionCount }),
+            ]
+              .filter(Boolean)
+              .join(', ')}
           </p>
-          <h1 className="mt-4 font-display text-[clamp(2.5rem,5vw,4.5rem)] leading-tight">
+          <h1 className="mt-6 title text-[clamp(3rem,6vw,6rem)] leading-[0.9]">
             {t('screen.openOnPhone')}
           </h1>
-          <p className="mt-2 text-[clamp(1.5rem,2.6vw,2.5rem)] font-bold break-all text-primary-ink">
+          <p className="mt-4 data text-[clamp(1.5rem,2.6vw,2.5rem)] font-semibold break-all text-lime">
             {joinUrl}
           </p>
-          <p className="mt-8 font-hand text-[2.5rem] leading-none text-primary-ink">
-            {t('screen.orCode')}
-          </p>
-          <p className="mt-3 font-display text-[clamp(5rem,12vw,10rem)] leading-none tracking-wider tabular-nums">
-            <span className="mark-marker">{formatBattleCode(snapshot.code)}</span>
+          <p className="mt-10 text-3xl font-semibold text-ink-soft">{t('screen.orCode')}</p>
+          <p className="mt-3 data text-[clamp(5rem,12vw,11rem)] leading-none font-semibold tracking-wider text-lime">
+            {formatBattleCode(snapshot.code)}
           </p>
         </div>
         <QrCode
           qr={qr}
           label={t('screen.joinLink', { url: joinUrl })}
-          className="size-[min(42vh,30vw)] justify-self-center p-5"
+          className="size-[min(42vh,30vw)] justify-self-center p-6"
         />
       </div>
-      <div className="flex items-end gap-6">
+      <div className="flex items-end gap-6 border-t border-border pt-6">
         <ul className="flex min-h-16 flex-1 flex-wrap gap-3" aria-label={t('lobbyView.players')}>
           <AnimatePresence initial={false}>
             {snapshot.players.map((player) => (
@@ -195,7 +195,7 @@ function ScreenLobby({
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.5 }}
                 transition={{ type: 'spring', stiffness: 400, damping: 24 }}
-                className="flex items-center gap-2 rounded-[8px] border-2 border-edge bg-card py-1.5 pr-5 pl-1.5 text-xl font-bold shadow-[3px_3px_0_var(--edge)] odd:-rotate-1 even:rotate-1"
+                className="flex items-center gap-3 rounded-sm bg-surface-2 py-2 pr-5 pl-2 text-xl font-semibold"
               >
                 <Avatar name={player.name} src={player.photoUrl} size="md" pro={player.isPro} />
                 {player.name}
@@ -203,15 +203,12 @@ function ScreenLobby({
             ))}
           </AnimatePresence>
           {snapshot.players.length === 0 ? (
-            <li className="font-hand text-[2rem] leading-none text-primary-ink">
-              <span className="text-shimmer">{t('screen.waiting')}</span>
-            </li>
+            <li className="text-3xl text-ink-soft">{t('screen.waiting')}</li>
           ) : null}
         </ul>
         {snapshot.isHost ? (
           <Button
             size="xl"
-            leftIcon={<Play />}
             loading={starting}
             disabled={snapshot.players.length === 0}
             onClick={onStart}
@@ -230,13 +227,11 @@ function ScreenCountdown({ snapshot, now }: { snapshot: BattleSnapshot; now: num
   if (!question) return null;
   const left = Math.max(1, Math.ceil((Date.parse(question.startsAt) - now) / 1000));
   return (
-    <div className="m-auto flex flex-col items-center gap-6 text-center">
-      <p className="font-hand text-[3rem] leading-none text-primary-ink">
+    <div className="m-auto flex flex-col items-start gap-6 rounded-sm bg-background p-16">
+      <p className="text-4xl font-semibold text-ink-soft">
         {t('questionOf', { n: question.index + 1, total: question.total })}
       </p>
-      <span className="bg-thermal grid size-64 -rotate-3 place-items-center rounded-[24px] border-4 border-edge font-display text-[9rem] leading-none tabular-nums shadow-[8px_10px_0_var(--edge)]">
-        {left}
-      </span>
+      <span className="title text-[18rem] leading-[0.8] text-lime">{left}</span>
     </div>
   );
 }
@@ -266,18 +261,18 @@ function ScreenRound({
 
   return (
     <div className={cn('grid flex-1 gap-8', reveal && 'xl:grid-cols-[1fr_minmax(0,32rem)]')}>
-      <div className="flex flex-col gap-8">
-        <div className="flex items-center gap-6">
-          <p className="font-hand text-[2.75rem] leading-none text-primary-ink tabular-nums">
-            {question.index + 1} / {question.total}
+      <div className="flex flex-col gap-4">
+        <div className="flex items-center gap-8 rounded-sm bg-background px-8 py-4">
+          <p className="data text-[2.75rem] font-semibold">
+            {question.index + 1}/{question.total}
           </p>
-          <p className="text-3xl font-semibold text-ink-soft tabular-nums">
+          <p className="text-3xl text-ink-soft">
             {t('screen.answers', { count: snapshot.answerCount, total: snapshot.players.length })}
           </p>
           <div className="ml-auto">
             {reveal ? (
               snapshot.isHost ? (
-                <Button size="lg" rightIcon={<SkipForward />} onClick={onNext}>
+                <Button size="lg" onClick={onNext}>
                   {t('screen.next', { seconds: Math.ceil(revealLeft / 1000) })}
                 </Button>
               ) : null
@@ -292,7 +287,7 @@ function ScreenRound({
             )}
           </div>
         </div>
-        <h1 className="text-[clamp(2rem,3.6vw,3.75rem)] leading-tight font-bold text-balance">
+        <h1 className="rounded-sm bg-background px-8 py-6 font-sans text-[clamp(2rem,3.6vw,3.75rem)] leading-tight font-semibold tracking-normal text-balance normal-case">
           <MathText text={localize(question.text, locale)} />
         </h1>
         {question.imageUrl ? (
@@ -300,10 +295,10 @@ function ScreenRound({
           <img
             src={question.imageUrl}
             alt=""
-            className="max-h-[30vh] self-start rounded-card object-contain"
+            className="max-h-[30vh] self-start rounded-sm bg-white object-contain"
           />
         ) : null}
-        <ul className="grid flex-1 content-end gap-4 md:grid-cols-2">
+        <ul className="grid flex-1 content-end gap-3 md:grid-cols-2">
           {question.options.map((option, index) => {
             const isCorrect = reveal?.correctIndex === index;
             const count = reveal?.counts[index] ?? 0;
@@ -311,12 +306,12 @@ function ScreenRound({
               <li
                 key={index}
                 className={cn(
-                  'relative flex min-h-24 items-center gap-5 overflow-hidden rounded-card border-2 px-6 py-4 text-[clamp(1.25rem,2vw,2rem)] font-semibold transition-opacity duration-300',
+                  'relative flex min-h-24 items-center gap-5 overflow-hidden rounded-sm px-6 py-4 text-[clamp(1.25rem,2vw,2rem)] font-semibold transition-colors duration-300',
                   reveal
                     ? isCorrect
-                      ? 'border-ok bg-success-soft shadow-[4px_4px_0_var(--ok)]'
-                      : 'border-border bg-card opacity-45'
-                    : 'border-edge bg-card shadow-(--elev-sticker)',
+                      ? 'bg-lime text-forest'
+                      : 'bg-background text-ink-soft'
+                    : 'bg-background',
                 )}
               >
                 {reveal ? (
@@ -324,22 +319,19 @@ function ScreenRound({
                     aria-hidden="true"
                     className={cn(
                       'absolute inset-y-0 left-0 transition-[width] duration-700 ease-out',
-                      isCorrect ? 'bg-ok/20' : 'bg-muted',
+                      isCorrect ? 'bg-forest/15' : 'bg-surface-2',
                     )}
                     style={{ width: `${(count / answered) * 100}%` }}
                   />
                 ) : null}
                 <span
                   className={cn(
-                    // The printed answer bubble from the exam sheet.
-                    'relative grid size-14 shrink-0 place-items-center rounded-full border-[3px] font-display text-2xl',
-                    isCorrect
-                      ? 'border-ok bg-ok text-[#10241b]'
-                      : 'border-primary-ink text-foreground',
+                    'relative grid size-14 shrink-0 place-items-center rounded-xs data text-2xl font-semibold',
+                    isCorrect ? 'bg-forest text-lime' : 'bg-surface-2 text-foreground',
                   )}
                 >
                   {isCorrect ? (
-                    <Check className="size-8" strokeWidth={3} aria-label={tc('correctAnswer')} />
+                    <Check className="size-8" aria-label={tc('correctAnswer')} />
                   ) : (
                     ANSWER_LETTERS[index]
                   )}
@@ -348,7 +340,7 @@ function ScreenRound({
                   <MathText text={localize(option, locale)} />
                 </span>
                 {reveal ? (
-                  <span className="relative font-display text-3xl tabular-nums">{count}</span>
+                  <span className="relative data text-3xl font-semibold">{count}</span>
                 ) : null}
               </li>
             );
@@ -356,8 +348,8 @@ function ScreenRound({
         </ul>
       </div>
       {reveal ? (
-        <aside className="flex flex-col gap-4">
-          <h2 className="font-display text-3xl">{t('round.standings')}</h2>
+        <aside className="flex flex-col gap-4 self-start rounded-sm bg-background p-6">
+          <h2 className="title text-3xl">{t('round.standings')}</h2>
           <Leaderboard entries={snapshot.leaderboard} limit={8} large showLast />
         </aside>
       ) : null}

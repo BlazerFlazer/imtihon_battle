@@ -1,10 +1,9 @@
 /**
- * Confetti from our desk: blue pen, highlighter, red pen, paper and ink, as torn paper scraps and
- * little dots. Bursts start at the element that earned them (a button, the winner's stand), not
+ * Confetti in the brand colours: lime, fuchsia, white and forest, as scraps and little dots. Bursts start at the element that earned them (a button, the winner's stand), not
  * from the corners of the screen. canvas-confetti is only downloaded the first time it fires, and
  * nothing fires for reduced motion.
  */
-const CONFETTI_COLORS = ['#2747d6', '#ffe45c', '#e5484d', '#f6f1e7', '#1c2340'];
+const CONFETTI_COLORS = ['#cff367', '#d72f92', '#ffffff', '#04321e'];
 
 type Origin = Element | DOMRect | { x: number; y: number } | null | undefined;
 

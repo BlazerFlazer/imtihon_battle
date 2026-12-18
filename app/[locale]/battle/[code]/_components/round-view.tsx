@@ -1,12 +1,11 @@
 'use client';
 
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { CheckDraw } from '@/components/motion/check-draw';
 import { useFlights } from '@/components/motion/fly-to';
 import { ScrambleText } from '@/components/motion/scramble-text';
 import { SwapText } from '@/components/motion/swap-text';
-import { blur, duration, exit, spring } from '@/lib/motion';
-import { Clock, SkipForward, X } from 'lucide-react';
+import { duration, exit, spring } from '@/lib/motion';
+import { Check, Clock, X } from '@/components/icons';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 import { MathText } from '@/components/math-text';
@@ -37,32 +36,29 @@ export function CountdownSplash({ snapshot, now }: { snapshot: BattleSnapshot; n
   const left = Math.max(1, Math.ceil((Date.parse(question.startsAt) - now) / 1000));
   return (
     <div
-      className="flex flex-1 flex-col items-center justify-center gap-4 py-16 text-center"
+      className="my-auto flex flex-col items-start gap-4 rounded-sm bg-background p-8 sm:p-12"
       role="status"
     >
-      <p className="font-hand text-2xl leading-none text-primary-ink">
+      <p className="text-lg font-semibold text-ink-soft">
         {t('questionOf', { n: question.index + 1, total: question.total })}
       </p>
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span
           key={left}
-          // Each number is stamped down out of a blur; the old one sinks away faster.
-          initial={reduceMotion ? { opacity: 0 } : { scale: 1.6, opacity: 0, filter: blur.strong }}
-          animate={{ scale: 1, opacity: 1, filter: blur.none }}
+          // Each number drops in from above; the old one falls away faster.
+          initial={reduceMotion ? { opacity: 0 } : { y: -32, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
           exit={
-            reduceMotion
-              ? { opacity: 0 }
-              : { scale: 0.6, opacity: 0, filter: blur.soft, transition: exit(duration.slow) }
+            reduceMotion ? { opacity: 0 } : { y: 32, opacity: 0, transition: exit(duration.fast) }
           }
           transition={reduceMotion ? { duration: duration.base } : spring.bouncy}
-          // A big stamp on the heat map.
-          className="bg-thermal grid size-32 -rotate-3 place-items-center rounded-[14px] border-2 border-edge font-display text-[4rem] leading-none text-[#1c2340] tabular-nums shadow-[4px_5px_0_var(--edge)] dark:text-foreground"
+          className="block title text-[9rem] leading-[0.85] text-lime sm:text-[12rem]"
         >
           {left}
         </motion.span>
       </AnimatePresence>
       {/* "Get ready!" decodes out of noise for each new question. */}
-      <p className="font-display text-lg">
+      <p className="title text-3xl">
         <ScrambleText key={question.index} text={t('ready')} durationMs={520} />
       </p>
     </div>
@@ -90,13 +86,37 @@ export function RoundView({
 }: RoundViewProps) {
   const t = useTranslations('battle.round');
   const question = snapshot.question;
-  if (!question) return null;
-  const revealed = phase === 'reveal' && snapshot.reveal !== null;
   const canAnswer =
+    question !== null &&
     snapshot.isPlayer &&
     phase === 'question' &&
     snapshot.myAnswer === null &&
     now < Date.parse(question.deadline);
+  const optionCount = question?.options.length ?? 0;
+
+  // Keyboard: 1–4 or A–D answers, the same keys as in practice tests.
+  useEffect(() => {
+    if (!canAnswer) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('input, textarea, [role="dialog"]')) return;
+      const key = event.key.toUpperCase();
+      const pick =
+        ['1', '2', '3', '4'].indexOf(key) !== -1
+          ? Number(key) - 1
+          : ANSWER_LETTERS.indexOf(key as never);
+      if (pick >= 0 && pick < optionCount) {
+        event.preventDefault();
+        onAnswer(pick);
+      }
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [canAnswer, optionCount, onAnswer]);
+
+  if (!question) return null;
+  const revealed = phase === 'reveal' && snapshot.reveal !== null;
   const total = snapshot.players.length;
   const me = snapshot.leaderboard.find((entry) => entry.userId === meId);
   const isLast = question.index + 1 >= question.total;
@@ -105,11 +125,11 @@ export function RoundView({
     : BATTLE_REVEAL_MS;
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex items-center gap-4">
+    <div className="flex flex-col gap-4">
+      <div className="flex items-center gap-4 rounded-sm bg-background p-4">
         <div className="min-w-0 flex-1">
-          <p className="font-hand text-xl leading-none text-primary-ink">
-            {t('progressLabel', { n: question.index + 1, total: question.total })}
+          <p className="data text-lg font-semibold">
+            {question.index + 1}/{question.total}
           </p>
           <Progress
             value={question.index + (revealed ? 1 : 0)}
@@ -117,31 +137,24 @@ export function RoundView({
             className="mt-2 h-2"
             aria-label={t('progress')}
           />
-          <p className="mt-2 text-sm font-semibold text-ink-soft tabular-nums" aria-live="polite">
+          <p className="mt-2 text-sm text-ink-soft" aria-live="polite">
             {t('answered', { count: snapshot.answerCount, total })}
           </p>
         </div>
         {revealed ? (
           <span
-            className="grid size-16 shrink-0 place-items-center rounded-full border-2 border-dashed border-border-strong/50 text-ink-soft"
+            className="grid size-16 shrink-0 place-items-center rounded-full border-2 border-border text-ink-soft"
             aria-label={t('timeUp')}
           >
-            <Clock className="size-7" aria-hidden="true" />
+            <Clock className="size-7" />
           </span>
         ) : (
           <TimerRing startsAt={question.startsAt} deadline={question.deadline} now={now} />
         )}
       </div>
 
-      {/* The same exam sheet as in practice: the question number sits in the red margin. */}
-      <section className="bg-margin relative rounded-card border-2 border-edge bg-card py-5 pr-4 pl-14 shadow-(--elev-sticker) sm:py-6 sm:pr-6 sm:pl-16">
-        <span
-          aria-hidden="true"
-          className="absolute top-4 left-0 flex w-10 justify-end font-hand text-3xl leading-none whitespace-nowrap text-error-ink sm:top-5 sm:w-11"
-        >
-          {question.index + 1}.
-        </span>
-        <h2 className="font-sans text-xl leading-snug font-bold text-pretty sm:text-2xl">
+      <section className="rounded-sm bg-background p-4 sm:p-6">
+        <h2 className="font-sans text-xl leading-snug font-semibold tracking-normal text-pretty normal-case sm:text-[1.75rem]">
           <MathText text={localize(question.text, locale)} />
         </h2>
         {question.imageUrl ? (
@@ -149,12 +162,12 @@ export function RoundView({
           <img
             src={question.imageUrl}
             alt=""
-            className="mt-4 max-h-72 w-full rounded-field object-contain"
+            className="mt-4 max-h-72 w-full rounded-xs bg-white object-contain"
           />
         ) : null}
       </section>
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-2 sm:grid-cols-2">
         {question.options.map((option, index) => {
           const count = snapshot.reveal?.counts[index] ?? 0;
           return (
@@ -171,7 +184,7 @@ export function RoundView({
                 </span>
                 {revealed ? (
                   <span
-                    className="rounded-[6px] border-2 border-current/30 bg-background/70 px-2 py-0.5 font-display text-sm tabular-nums"
+                    className="rounded-xs border-2 border-current px-2 py-0.5 data text-sm font-semibold"
                     aria-label={t('picked', { count })}
                   >
                     {count}
@@ -184,7 +197,7 @@ export function RoundView({
       </div>
 
       {!revealed && snapshot.isPlayer ? (
-        <p className="text-center font-hand text-xl leading-snug text-primary-ink" role="status">
+        <p className="rounded-sm bg-background px-4 py-3 font-semibold" role="status">
           <SwapText>{snapshot.myAnswer ? t('accepted') : t('faster')}</SwapText>
         </p>
       ) : null}
@@ -195,32 +208,26 @@ export function RoundView({
             <MyResult points={me?.lastPoints ?? null} correct={me?.lastCorrect ?? null} />
           ) : null}
           {snapshot.reveal?.explanation ? (
-            <p className="rounded-field border-l-4 border-check bg-error-soft/40 px-4 py-3 text-sm">
-              <span className="font-bold">{t('explanation')}</span>
+            <p className="rounded-sm bg-background px-4 py-3">
+              <span className="font-semibold">{t('explanation')}</span>
               {localize(snapshot.reveal.explanation, locale)}
             </p>
           ) : null}
-          <section aria-labelledby="round-board">
-            <h2 id="round-board" className="mb-3 text-lg">
+          <section aria-labelledby="round-board" className="rounded-sm bg-background p-4 sm:p-6">
+            <h2 id="round-board" className="mb-4 title text-2xl">
               {t('standings')}
             </h2>
             <Leaderboard entries={snapshot.leaderboard} meId={meId} limit={5} showLast />
           </section>
-          <div className="flex flex-col items-center gap-3">
+          <div className="flex flex-col gap-3 rounded-sm bg-background p-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-ink-soft" role="status">
+              {t(isLast ? 'finalIn' : 'nextIn', { seconds: Math.ceil(revealLeft / 1000) })}
+            </p>
             {snapshot.isHost ? (
-              <Button
-                size="lg"
-                fullWidth
-                className="sm:w-auto"
-                rightIcon={<SkipForward />}
-                onClick={onNext}
-              >
+              <Button size="lg" onClick={onNext}>
                 {isLast ? t('showResults') : t('nextQuestion')}
               </Button>
             ) : null}
-            <p className="text-sm font-semibold text-ink-soft tabular-nums" role="status">
-              {t(isLast ? 'finalIn' : 'nextIn', { seconds: Math.ceil(revealLeft / 1000) })}
-            </p>
           </div>
         </>
       ) : null}
@@ -248,38 +255,34 @@ function MyResult({ points, correct }: { points: number | null; correct: boolean
   }, [correct, points, locale, launch]);
   const tone =
     correct === true
-      ? 'border-ok bg-success-soft text-success-ink'
+      ? 'bg-success text-success-foreground'
       : correct === false
-        ? 'border-check bg-error-soft text-error-ink'
-        : 'border-dashed border-border-strong/50 text-ink-soft';
+        ? 'bg-error-strong text-white'
+        : 'bg-background text-ink-soft';
   return (
     <>
       {flights.layer}
       <motion.p
         ref={verdict}
-        initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 12, filter: blur.soft }}
-        animate={{ opacity: 1, y: 0, filter: blur.none }}
-        transition={reduceMotion ? { duration: duration.base } : spring.smooth}
-        className={cn(
-          // The verdict, written in the margin by the examiner's pen.
-          'flex items-center justify-center gap-2 rounded-card border-2 px-4 py-2.5 font-hand text-[1.75rem] leading-none',
-          tone,
-        )}
+        initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={reduceMotion ? { duration: duration.base } : spring.bouncy}
+        className={cn('flex items-center gap-3 rounded-sm px-4 py-4 title text-3xl', tone)}
         role="status"
       >
         {correct === true ? (
           <>
-            <CheckDraw size="sm" className="size-7" />
+            <Check className="size-8" />
             {t('correct', { points: formatNumber(points ?? 0, locale) })}
           </>
         ) : correct === false ? (
           <>
-            <X className="size-7" strokeWidth={3} aria-hidden="true" />
+            <X className="size-8" />
             {t('wrong')}
           </>
         ) : (
           <>
-            <Clock className="size-6" aria-hidden="true" />
+            <Clock className="size-7" />
             {t('noAnswer')}
           </>
         )}

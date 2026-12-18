@@ -1,54 +1,64 @@
-import { Users, WifiOff, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { ReactNode } from 'react';
+import { Users, WifiSlash, X } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import type { ConnectionState } from '@/lib/client/battle/use-battle';
 import { formatBattleCode } from '@/lib/shared/battle';
+import { cn } from '@/lib/utils';
 
-/** Focused layout for a running battle: no sidebar, just the room and a way out. */
+/**
+ * Focused layout for a battle: no sidebar, just the room and a way out. A forest screen; while
+ * questions are running, and on the winner's results, the page takes the brand gradient: the one
+ * place it is used in the app.
+ */
 export function BattleFrame({
   code,
   playerCount,
   connection,
+  stage = 'calm',
   children,
 }: {
   code: string;
   playerCount: number;
   connection: ConnectionState;
+  stage?: 'calm' | 'live';
   children: ReactNode;
 }) {
   const t = useTranslations('battle');
   const tc = useTranslations('common');
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-30 border-b-2 border-edge bg-background/90 backdrop-blur-md">
-        {/* A thin strip of the battle heat map along the top edge. */}
-        <span aria-hidden="true" className="animate-thermal bg-thermal block h-1.5" />
-        <div className="mx-auto flex h-16 w-full max-w-3xl items-center gap-3 px-4">
-          <Button asChild variant="ghost" size="icon" aria-label={t('exit')}>
+    <div
+      className={cn(
+        'dark flex min-h-dvh flex-col text-foreground',
+        stage === 'live' ? 'bg-arena' : 'bg-background',
+      )}
+    >
+      <header className="sticky top-0 z-30 border-b border-border bg-background">
+        <div className="mx-auto flex h-16 w-full max-w-3xl items-center gap-4 px-4">
+          <Button asChild variant="ghost" size="icon" aria-label={t('exit')} className="-ml-3">
             <Link href={'/battle'}>
               <X />
             </Link>
           </Button>
-          <p className="min-w-0 flex-1 truncate font-display">
-            {t('metaTitle')}{' '}
-            <span className="text-ink-soft tabular-nums">{formatBattleCode(code)}</span>
+          <p className="flex min-w-0 flex-1 items-baseline gap-3 truncate">
+            <span className="title text-xl">{t('metaTitle')}</span>
+            <span className="data text-lime">{formatBattleCode(code)}</span>
           </p>
           <span
-            className="inline-flex h-9 items-center gap-1.5 rounded-[6px] border-2 border-edge bg-card px-3 text-sm font-bold tabular-nums"
+            className="inline-flex h-10 items-center gap-2 rounded-xs border-2 border-input px-3 data text-sm font-semibold"
             aria-label={tc('playersN', { count: playerCount })}
           >
-            <Users className="size-4" aria-hidden="true" />
+            <Users className="size-4" />
             {playerCount}
           </span>
         </div>
         {connection === 'reconnecting' ? (
           <p
             role="status"
-            className="flex items-center justify-center gap-2 border-t-2 border-dashed border-warning-ink/40 bg-warning-soft px-4 py-1.5 text-sm font-bold text-warning-ink"
+            className="flex items-center justify-center gap-2 bg-lime px-4 py-2 text-sm font-semibold text-forest"
           >
-            <WifiOff className="size-4" aria-hidden="true" />
+            <WifiSlash className="size-4" />
             {t('reconnecting')}
           </p>
         ) : null}

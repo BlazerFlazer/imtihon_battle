@@ -480,10 +480,10 @@
   "battle": {
     "metaTitle": "Battle",
     "roomTitle": "Battle {code}",
-    "screenTitle": "Proyektor · {code}",
+    "screenTitle": "Proyektor {code}",
     "projector": "Proyektor",
     "title": "Jonli battle",
-    "tagline": "kim tezroq va aniqroq — oʻsha yutadi",
+    "tagline": "Kim tezroq va aniqroq javob bersa, oʻsha yutadi.",
     "intro": "Sinfdoshlar bilan bir vaqtda bir xil savollarga javob bering. Battlelar kunlik savol limitini sarflamaydi.",
     "active": "Davom etayotgan battlelar",
     "host": "Host",
@@ -504,7 +504,7 @@
       "allTopics": "Barcha mavzular",
       "count": "Savollar soni",
       "hostPlays": "Men ham oʻynayman",
-      "hostPlaysHint": "Oʻchirsangiz, faqat boshqarasiz — masalan, sinfda proyektor orqali.",
+      "hostPlaysHint": "Oʻchirsangiz, faqat boshqarasiz. Masalan, sinfda proyektor orqali.",
       "submit": "Xona ochish"
     },
     "exit": "Battledan chiqish",
@@ -523,8 +523,8 @@
     "lobbyView": {
       "allTopics": "Barcha mavzular",
       "shareText": "Imtihon Battle: {subject} boʻyicha battlega qoʻshil! Kod: {code}",
-      "code": "xona kodi",
-      "perQuestion": "{questions} · har biriga {seconds} soniya",
+      "code": "Xona kodi",
+      "perQuestion": "{questions}, har biriga {seconds} soniya",
       "copied": "Havola nusxalandi",
       "copyLink": "Havolani nusxalash",
       "sendTelegram": "Telegramda yuborish",
@@ -542,7 +542,7 @@
       "leave": "Xonadan chiqish"
     },
     "round": {
-      "questionOf": "{n}-savol · {total} tadan",
+      "questionOf": "{n}-savol, jami {total} ta",
       "ready": "Tayyorlaning!",
       "progressLabel": "{n} / {total} savol",
       "progress": "Battle progressi",
@@ -559,16 +559,17 @@
       "nextIn": "Keyingi savol {seconds} soniyadan keyin",
       "correct": "Toʻgʻri! +{points} ball",
       "wrong": "Notoʻgʻri javob",
-      "noAnswer": "Javob bermadingiz"
+      "noAnswer": "Javob bermadingiz",
+      "timeLeft": "Qolgan vaqt: {seconds} soniya"
     },
     "results": {
       "shareMe": "Imtihon Battle'da {subject} boʻyicha battleda {players} kishidan {rank}-oʻrinni oldim: {score} ball! Sen ham sinab koʻr:",
       "shareAll": "Imtihon Battle'da {subject} boʻyicha battle boʻldi. Sen ham sinab koʻr:",
-      "copied": "Natija nusxalandi — doʻstlaringizga yuboring",
+      "copied": "Natija nusxalandi. Doʻstlaringizga yuboring.",
       "title": "Battle yakunlandi",
-      "meta": "{subject} · {questions} · {players}",
+      "meta": "{subject}, {questions}, {players}",
       "place": "{rank}-oʻrin",
-      "summary": "{score} ball · {correct} / {total} toʻgʻri · +{xp} XP",
+      "summary": "{score} ball, {correct}/{total} toʻgʻri, +{xp} XP",
       "rankedMin": "Reyting XP kamida {count} kishilik battlelarda hisoblanadi.",
       "table": "Yakuniy jadval",
       "share": "Natijani ulashish",

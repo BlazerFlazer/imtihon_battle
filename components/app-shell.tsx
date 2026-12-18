@@ -5,10 +5,21 @@ import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { cn } from '@/lib/utils';
 
-/** Signed-in layout, a white screen: header, a ruled sidebar on desktop, a tab bar on mobile. */
-export function AppShell({ children, className }: { children: ReactNode; className?: string }) {
+/**
+ * Signed-in layout: header, a ruled sidebar on desktop, a tab bar on mobile. Study screens are
+ * white; battle screens pass `tone="dark"` and the whole page turns forest.
+ */
+export function AppShell({
+  children,
+  className,
+  tone = 'light',
+}: {
+  children: ReactNode;
+  className?: string;
+  tone?: 'light' | 'dark';
+}) {
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className={cn('flex min-h-dvh flex-col bg-background text-foreground', tone)}>
       <SiteHeader />
       <div className="mx-auto flex w-full max-w-7xl flex-1">
         <aside className="hidden w-56 shrink-0 border-r border-border lg:block">

@@ -1,6 +1,5 @@
 'use client';
 
-import { LogIn, Swords } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Avatar } from '@/components/ui/avatar';
@@ -22,30 +21,31 @@ export function JoinView({
   const t = useTranslations('battle.invite');
   const tj = useTranslations('battle.join');
   const tc = useTranslations('common');
+  const tf = useTranslations('battle.create');
   const shown = snapshot.players.slice(0, 6);
   const running = snapshot.status === 'IN_PROGRESS';
 
   return (
-    <section className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-5 py-8 text-center">
-      {/* A challenge card pinned to the heat map. */}
-      <span
-        className="bg-thermal grid size-20 -rotate-6 place-items-center rounded-[10px] border-2 border-edge shadow-(--elev-sticker)"
-        aria-hidden="true"
-      >
-        <Swords className="size-10 text-[#1c2340] dark:text-foreground" strokeWidth={2.2} />
-      </span>
+    <section className="flex w-full max-w-xl flex-1 flex-col justify-center gap-8 py-8">
       <div>
-        <h1 className="font-display text-2xl leading-tight text-balance">
+        <h1 className="title text-[2.5rem] text-balance break-words sm:text-6xl">
           {t('title', { name: snapshot.hostName })}
         </h1>
-        <p className="mt-2 text-ink-soft">
-          {localize(snapshot.subjectTitle, locale)}
-          {snapshot.topicTitle ? ` · ${localize(snapshot.topicTitle, locale)}` : ''} ·{' '}
-          {tc('questionsN', { count: snapshot.questionCount })}
-        </p>
+        <dl className="mt-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 border-y border-border py-4">
+          <dt className="text-ink-soft">{tf('subject')}</dt>
+          <dd className="font-semibold">{localize(snapshot.subjectTitle, locale)}</dd>
+          {snapshot.topicTitle ? (
+            <>
+              <dt className="text-ink-soft">{tf('topic')}</dt>
+              <dd className="font-semibold">{localize(snapshot.topicTitle, locale)}</dd>
+            </>
+          ) : null}
+          <dt className="text-ink-soft">{tf('count')}</dt>
+          <dd className="data font-semibold">{snapshot.questionCount}</dd>
+        </dl>
       </div>
       {shown.length > 0 ? (
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4">
           <div className="flex -space-x-3">
             {shown.map((player) => (
               <Avatar
@@ -57,17 +57,17 @@ export function JoinView({
               />
             ))}
           </div>
-          <span className="font-hand text-lg leading-none text-primary-ink">
+          <span className="font-semibold">
             {tc('playersN', { count: snapshot.players.length })}
           </span>
         </div>
       ) : null}
       {snapshot.joinable ? (
-        <>
+        <div className="flex flex-col gap-4">
           <Button
             size="xl"
             fullWidth
-            leftIcon={<LogIn />}
+            className="sm:w-auto sm:self-start"
             loading={busy}
             onClick={async () => {
               setBusy(true);
@@ -81,9 +81,9 @@ export function JoinView({
             {running ? t('running') : ''}
             {t('noLimit')}
           </p>
-        </>
+        </div>
       ) : (
-        <p className="rounded-field border-2 border-warning-ink/50 bg-warning-soft px-4 py-3 font-bold text-warning-ink">
+        <p className="rounded-xs border-2 border-error-ink px-4 py-3 font-semibold text-error-ink">
           {t('full')}
         </p>
       )}

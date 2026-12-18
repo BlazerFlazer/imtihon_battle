@@ -1,3 +1,6 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
 
 /**
@@ -17,6 +20,7 @@ export function TimerRing({
   className?: string;
   strokeWidth?: number;
 }) {
+  const t = useTranslations('battle.round');
   const start = Date.parse(startsAt);
   const end = Date.parse(deadline);
   const left = Math.max(0, Math.min(end - now, end - start));
@@ -24,14 +28,14 @@ export function TimerRing({
   const fraction = end > start ? left / (end - start) : 0;
   const radius = 50 - strokeWidth / 2;
   const circumference = 2 * Math.PI * radius;
-  // Blue pen while there is time, the marker when it gets close, red pen at the end.
-  const tone = seconds <= 3 ? 'text-check' : seconds <= 5 ? 'text-[#e0a400]' : 'text-primary-ink';
+  // Lime while there is time, fuchsia for the last five seconds.
+  const urgent = seconds <= 5;
 
   return (
     <div
       className={cn('relative grid size-16 shrink-0 place-items-center', className)}
       role="timer"
-      aria-label={`Qolgan vaqt: ${seconds} soniya`}
+      aria-label={t('timeLeft', { seconds })}
     >
       <svg
         viewBox="0 0 100 100"
@@ -52,18 +56,17 @@ export function TimerRing({
           r={radius}
           fill="none"
           strokeWidth={strokeWidth}
-          strokeLinecap="round"
           stroke="currentColor"
           strokeDasharray={circumference}
           strokeDashoffset={circumference * (1 - fraction)}
-          className={cn('transition-[stroke-dashoffset,color] duration-200 ease-linear', tone)}
+          className={cn(
+            'transition-[stroke-dashoffset,color] duration-200 ease-linear',
+            urgent ? 'text-fuchsia' : 'text-lime',
+          )}
         />
       </svg>
       <span
-        className={cn(
-          'font-display text-[1.5em] leading-none tabular-nums',
-          seconds <= 3 && 'text-error-ink',
-        )}
+        className={cn('data text-[1.5em] leading-none font-semibold', urgent && 'text-error-ink')}
       >
         {seconds}
       </span>

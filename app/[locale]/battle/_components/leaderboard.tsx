@@ -1,17 +1,17 @@
 'use client';
 
 import { motion, useReducedMotion } from 'framer-motion';
-import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { CaretDown, CaretUp } from '@/components/icons';
 import { AnimatedNumber } from '@/components/ui/animated-number';
 import { Avatar } from '@/components/ui/avatar';
 import type { LeaderboardEntry } from '@/lib/shared/battle';
 import { formatNumber } from '@/lib/shared/format';
 import { cn } from '@/lib/utils';
 
-// Medal stamps: the same gold, silver and bronze as the weekly ranking and the podium.
-const medal = ['bg-[#f2c94c]', 'bg-[#cfd6e2]', 'bg-[#e0a272]'] as const;
+// The top three get a filled square: lime for the leader, white for second and third.
+const top = ['bg-lime text-forest', 'bg-white text-forest', 'bg-white text-forest'] as const;
 
 /** Show the new scores in the old order first, then let the rows swap places. */
 const REORDER_DELAY_MS = 900;
@@ -20,17 +20,12 @@ export function RankBadge({ rank, large }: { rank: number; large?: boolean }) {
   return (
     <span
       className={cn(
-        'relative grid shrink-0 place-items-center overflow-hidden font-display tabular-nums',
-        large ? 'size-11 text-lg' : 'size-8 text-sm',
-        medal[rank - 1]
-          ? cn('rounded-full border-2 border-edge text-[#1c2340]', medal[rank - 1])
-          : 'font-hand text-[1.35em] text-primary-ink',
+        'grid shrink-0 place-items-center rounded-xs data font-semibold',
+        large ? 'size-11 text-xl' : 'size-8 text-sm',
+        top[rank - 1] ?? 'text-ink-soft',
       )}
     >
-      {medal[rank - 1] ? (
-        <span aria-hidden="true" className="bg-halftone absolute inset-0 text-[#1c2340]/15" />
-      ) : null}
-      <span className="relative">{rank}</span>
+      {rank}
     </span>
   );
 }
@@ -114,46 +109,40 @@ export function Leaderboard({
         layout={reduceMotion ? false : 'position'}
         transition={{ type: 'spring', stiffness: 380, damping: 34 }}
         className={cn(
-          'flex items-center gap-3 rounded-field border-2 px-3',
-          large ? 'min-h-16 gap-4 px-4' : 'min-h-14',
-          isMe ? 'border-edge bg-marker/45 dark:bg-marker/15' : 'border-border bg-card',
+          'flex items-center gap-3 border-b border-border px-2',
+          large ? 'min-h-18 gap-4 px-3' : 'min-h-14',
+          isMe && 'bg-primary-soft',
         )}
       >
         <RankBadge rank={entry.rank} large={large} />
         <Avatar name={entry.name} src={entry.photoUrl} size={large ? 'md' : 'sm'} />
         <span className={cn('min-w-0 flex-1 truncate font-semibold', large && 'text-xl')}>
           {entry.name}
-          {isMe ? (
-            <span className="ml-1.5 text-sm font-semibold text-primary-ink">{t('you')}</span>
-          ) : null}
+          {isMe ? <span className="ml-2 text-sm font-semibold text-lime">{t('you')}</span> : null}
         </span>
         {move !== 0 ? (
           <span
             className={cn(
-              'inline-flex items-center text-xs font-bold tabular-nums',
-              move > 0 ? 'text-success-ink' : 'text-error-ink',
+              'inline-flex items-center data text-xs font-semibold',
+              move > 0 ? 'text-lime' : 'text-error-ink',
               large && 'text-base',
             )}
             aria-label={move > 0 ? t('up', { count: move }) : t('down', { count: -move })}
           >
-            {move > 0 ? (
-              <ChevronUp className="size-4" aria-hidden="true" />
-            ) : (
-              <ChevronDown className="size-4" aria-hidden="true" />
-            )}
+            {move > 0 ? <CaretUp className="size-4" /> : <CaretDown className="size-4" />}
             {Math.abs(move)}
           </span>
         ) : null}
         {showLast ? (
           <span
             className={cn(
-              'w-14 text-right font-hand text-lg leading-none tabular-nums',
-              entry.lastCorrect ? 'text-success-ink' : 'text-ink-soft',
+              'w-14 text-right data text-sm',
+              entry.lastCorrect ? 'text-lime' : 'text-ink-soft',
               large && 'w-20 text-2xl',
             )}
           >
             {entry.lastPoints === null
-              ? '—'
+              ? '0'
               : entry.lastCorrect
                 ? `+${formatNumber(entry.lastPoints, locale)}`
                 : '0'}
@@ -162,7 +151,7 @@ export function Leaderboard({
         <span data-score-me={isMe ? '' : undefined}>
           <AnimatedNumber
             value={isMe ? myShownScore : entry.score}
-            className={cn('w-16 text-right font-display tabular-nums', large && 'w-24 text-2xl')}
+            className={cn('min-w-16 text-right data font-semibold', large && 'min-w-24 text-2xl')}
           />
         </span>
       </motion.li>
@@ -170,13 +159,13 @@ export function Leaderboard({
   };
 
   return (
-    <ol className={cn('flex flex-col gap-2', className)} aria-label={t('label')}>
+    <ol className={cn('flex flex-col border-t border-border', className)} aria-label={t('label')}>
       {visible.map(renderRow)}
       {meHidden && me ? (
         <>
           <li
             aria-hidden="true"
-            className="text-center text-sm leading-none font-bold text-ink-soft"
+            className="border-b border-border py-1 text-center text-sm leading-none text-ink-soft"
           >
             ⋯
           </li>

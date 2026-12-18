@@ -1,6 +1,5 @@
 'use client';
 
-import { LogIn } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
 import { useState } from 'react';
@@ -21,16 +20,15 @@ export function JoinByCode() {
   return (
     <section
       id="join"
-      // A ticket stub: perforated edge on top, the code written into a boxed field.
-      className="bg-grid relative rounded-card border-2 border-dashed border-border-strong/50 bg-card p-5"
+      className="scroll-mt-24 border-t-2 border-border-strong pt-4"
       aria-labelledby="join-heading"
     >
-      <h2 id="join-heading" className="text-lg">
+      <h2 id="join-heading" className="title text-3xl">
         {t('title')}
       </h2>
-      <p className="mt-1 text-sm text-ink-soft">{t('text')}</p>
+      <p className="mt-2 text-ink-soft">{t('text')}</p>
       <form
-        className="mt-4 flex flex-col gap-3"
+        className="mt-6 flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
           if (!isBattleCode(code)) {
@@ -57,18 +55,11 @@ export function JoinByCode() {
             inputMode="numeric"
             autoComplete="off"
             placeholder="123456"
-            className="pl-11 text-center font-display text-2xl tracking-[0.3em] tabular-nums"
-            textClassName="justify-center pl-11 font-display text-2xl tracking-[0.3em] tabular-nums"
+            className="pl-11 text-center font-mono text-2xl tracking-[0.3em] tabular-nums"
+            textClassName="justify-center pl-11 font-mono text-2xl tracking-[0.3em] tabular-nums"
           />
         </Field>
-        <Button
-          type="submit"
-          size="lg"
-          variant="secondary"
-          leftIcon={<LogIn />}
-          loading={busy}
-          fullWidth
-        >
+        <Button type="submit" size="lg" variant="secondary" loading={busy} fullWidth>
           {t('submit')}
         </Button>
       </form>
