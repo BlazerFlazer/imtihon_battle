@@ -54,6 +54,9 @@ export default async function LoginPage({
       ? `https://t.me/${botUsername}/${shortName}`
       : `https://t.me/${botUsername}`
     : null;
+  // Buying PRO: the Mini App does not sell it, so the "open in Telegram" route would be a dead end.
+  const forPayment =
+    nextPath === '/pro' || nextPath.startsWith('/pro/') || nextPath.startsWith('/pro?');
   const devUsers = isDevLoginEnabled() ? await loadDevUsers() : null;
   const t = await getTranslations('login');
 
@@ -90,7 +93,13 @@ export default async function LoginPage({
                 </p>
               )}
 
-              {miniAppUrl ? (
+              {forPayment ? (
+                <p className="rounded-field bg-primary-soft px-4 py-3 text-sm text-pretty">
+                  {t('payNote')}
+                </p>
+              ) : null}
+
+              {miniAppUrl && !forPayment ? (
                 <>
                   <div className="flex items-center gap-3 font-hand text-lg text-ink-soft">
                     <span className="h-0 flex-1 border-t border-dashed border-border-strong/40" />

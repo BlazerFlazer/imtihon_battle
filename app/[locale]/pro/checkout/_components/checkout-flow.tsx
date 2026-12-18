@@ -7,6 +7,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { InkCheck } from '@/components/ink/marks';
 import { IconSwap } from '@/components/motion/icon-swap';
+import { ScrambleText } from '@/components/motion/scramble-text';
 import { SwapText } from '@/components/motion/swap-text';
 import { Button } from '@/components/ui/button';
 import { ApiRequestError } from '@/lib/client/api';
@@ -73,7 +74,13 @@ function formatSize(bytes: number): string {
     : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
+/** "8600123456789012" → "8600 1234 5678 9012". */
+function groupCardNumber(value: string): string {
+  return value.replace(/\D/g, '').replace(/(\d{4})(?=\d)/g, '$1 ');
+}
+
 export function CheckoutFlow({ card, initialPlan }: { card: CardDisplay; initialPlan: ProPlanId }) {
+  const [fullNumber, setFullNumber] = useState<string | null>(null);
   const router = useRouter();
   const apiFetch = useApiFetch();
   const inputId = useId();
@@ -114,6 +121,11 @@ export function CheckoutFlow({ card, initialPlan }: { card: CardDisplay; initial
       method: 'POST',
       body: JSON.stringify({ plan: planId }),
     });
+    // Show the whole number on the card too, so it can be typed into a bank app by hand.
+    request.then(
+      (response) => setFullNumber(response.cardNumber),
+      () => undefined,
+    );
     try {
       // Passing a promise to ClipboardItem keeps the click's permission across the request (Safari).
       if (typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
@@ -221,12 +233,21 @@ export function CheckoutFlow({ card, initialPlan }: { card: CardDisplay; initial
           </div>
           <p
             className="mt-6 text-lg font-bold tracking-[0.04em] whitespace-nowrap tabular-nums min-[400px]:text-xl sm:text-2xl sm:tracking-[0.08em]"
-            aria-label={t('cardLabel', {
-              first: card.masked.slice(0, 4),
-              last: card.masked.slice(-4),
-            })}
+            aria-label={
+              fullNumber
+                ? undefined
+                : t('cardLabel', { first: card.masked.slice(0, 4), last: card.masked.slice(-4) })
+            }
           >
-            {card.masked}
+            {fullNumber ? (
+              <ScrambleText
+                text={groupCardNumber(fullNumber)}
+                durationMs={520}
+                pendingClassName="opacity-70"
+              />
+            ) : (
+              card.masked
+            )}
           </p>
           <p className="mt-1 text-sm font-semibold opacity-80">{card.holder}</p>
         </div>
