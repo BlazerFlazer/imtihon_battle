@@ -36,13 +36,24 @@ export function isDevLoginEnabled(): boolean {
   return process.env.NODE_ENV === 'development' && process.env.DEV_LOGIN === '1';
 }
 
+/** The card type as people write it, mapped to UZCARD / HUMO; anything else stays as is (invalid). */
+function cardType(value: unknown): unknown {
+  if (typeof value !== 'string') return value;
+  const letters = value.toLowerCase().replace(/[^a-zа-яё]/g, '');
+  if (!letters) return undefined;
+  if (letters === 'humo' || letters === 'хумо') return 'HUMO';
+  if (letters === 'uzcard' || letters === 'узкард' || letters === 'узкарт') return 'UZCARD';
+  return value;
+}
+
 const cardEnvSchema = z.object({
   PAYMENT_CARD_NUMBER: z
     .string()
     .transform((value) => value.replace(/[\s-]/g, ''))
     .pipe(z.string().regex(/^\d{16}$/, 'PAYMENT_CARD_NUMBER must have 16 digits')),
   PAYMENT_CARD_HOLDER: z.string().trim().min(2).max(64),
-  PAYMENT_CARD_TYPE: z.enum(['UZCARD', 'HUMO']).default('UZCARD'),
+  // "Uzcard", "uzcard ", "UZ-CARD", "Узкард" mean UZCARD; "Humo", "Хумо" mean HUMO.
+  PAYMENT_CARD_TYPE: z.preprocess(cardType, z.enum(['UZCARD', 'HUMO']).default('UZCARD')),
 });
 export type PaymentCardEnv = z.infer<typeof cardEnvSchema>;
 
