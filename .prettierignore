@@ -5,3 +5,5 @@ next-env.d.ts
 lib/db/generated
 .local-db
 prisma/migrations
+# k6 output, kept as generated
+loadtest/reports

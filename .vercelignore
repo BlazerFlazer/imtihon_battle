@@ -13,3 +13,4 @@ lib/db/generated
 design
 coverage
 *.log
+loadtest

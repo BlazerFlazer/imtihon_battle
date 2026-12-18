@@ -1,18 +1,18 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useLocale } from 'next-intl';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { Locale } from '@/lib/shared/constants';
+import { formatNumber } from '@/lib/shared/format';
 import { cn } from '@/lib/utils';
 
 interface AnimatedNumberProps {
   value: number;
-  /** Format for display; defaults to grouped digits with a narrow space. */
+  /** Format for display; defaults to the page language's digit grouping. */
   format?: (value: number) => string;
   durationMs?: number;
   className?: string;
 }
-
-const defaultFormat = (value: number) =>
-  new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(value);
 
 /** Fast start, soft landing — close to cubic-bezier(0.22, 1, 0.36, 1). */
 const easeOut = (t: number) => 1 - (1 - t) ** 4;
@@ -25,10 +25,13 @@ const easeOut = (t: number) => 1 - (1 - t) ** 4;
  */
 export function AnimatedNumber({
   value,
-  format = defaultFormat,
+  format: customFormat,
   durationMs = 900,
   className,
 }: AnimatedNumberProps) {
+  const locale = useLocale() as Locale;
+  const localeFormat = useCallback((value: number) => formatNumber(value, locale), [locale]);
+  const format = customFormat ?? localeFormat;
   const ref = useRef<HTMLSpanElement>(null);
   const digits = useRef<HTMLSpanElement>(null);
   const shown = useRef(0);

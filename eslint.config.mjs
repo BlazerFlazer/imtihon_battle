@@ -14,6 +14,8 @@ const config = [
       'coverage/**',
       'lib/db/generated/**',
       '.local-db/**',
+      // k6 scripts run in k6, not Node or the browser.
+      'loadtest/**',
     ],
   },
   ...compat.extends('next/core-web-vitals', 'next/typescript'),
