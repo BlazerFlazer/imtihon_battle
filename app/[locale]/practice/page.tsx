@@ -2,6 +2,7 @@ import { ChevronRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
+import { TiltCard } from '@/components/motion/tilt-card';
 import { redirectTo } from '@/lib/i18n/server';
 import { DailyUsagePill } from '@/components/practice/daily-usage-pill';
 import { SubjectIcon } from '@/components/practice/subject-icon';
@@ -81,71 +82,74 @@ export default async function PracticePage() {
                 const href = `/practice/${exam.slug}/${subject.slug}`;
                 return (
                   <li key={subject.id}>
-                    <Link
-                      href={href}
-                      className={cn(
-                        'group relative flex h-full flex-col gap-4 overflow-hidden rounded-[6px] border-2 border-edge bg-card p-5 pl-8 shadow-(--elev-sticker)',
-                        'transition-[box-shadow,translate] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[4px_6px_0_var(--edge)]',
-                        'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
-                      )}
-                    >
-                      {/* Book spine with a row of stitches. */}
-                      <span
-                        aria-hidden="true"
+                    {/* The notebook leans toward the cursor a little (mouse only). */}
+                    <TiltCard max={4} shadow={false} radius="rounded-[6px]">
+                      <Link
+                        href={href}
                         className={cn(
-                          'absolute inset-y-0 left-0 w-4 border-r-2 border-edge',
-                          tone.spine,
+                          'group relative flex h-full flex-col gap-4 overflow-hidden rounded-[6px] border-2 border-edge bg-card p-5 pl-8 shadow-(--elev-sticker)',
+                          'transition-[box-shadow,translate] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-[4px_6px_0_var(--edge)]',
+                          'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
                         )}
                       >
-                        <span className="absolute inset-y-2 left-1/2 border-l-2 border-dashed border-white/70" />
-                      </span>
-                      <div className="flex items-center gap-4">
+                        {/* Book spine with a row of stitches. */}
                         <span
+                          aria-hidden="true"
                           className={cn(
-                            'grid size-14 shrink-0 place-items-center rounded-[6px] border-[1.5px] border-edge',
-                            tone.icon,
+                            'absolute inset-y-0 left-0 w-4 border-r-2 border-edge',
+                            tone.spine,
                           )}
                         >
-                          <SubjectIcon name={subject.icon} className="size-7" />
+                          <span className="absolute inset-y-2 left-1/2 border-l-2 border-dashed border-white/70" />
                         </span>
-                        <div className="min-w-0 flex-1">
-                          <h3 className="text-lg">{localize(subject.title, locale)}</h3>
-                          <p className="text-sm text-ink-soft">
-                            {t('subjectMeta', {
-                              topics: tc('topicsN', { count: subject.topics.length }),
-                              questions: tc('questionsN', { count: questionCount }),
-                            })}
-                          </p>
-                        </div>
-                        <ChevronRight
-                          className="size-5 text-ink-soft transition-transform group-hover:translate-x-0.5"
-                          aria-hidden="true"
-                        />
-                      </div>
-                      {stats.total > 0 ? (
-                        <div className="mt-auto">
-                          <div className="mb-1.5 flex items-baseline justify-between text-ink-soft">
-                            <span className="font-hand text-lg leading-none">
-                              {t('accuracyNote')}
-                            </span>
-                            <span className="text-xs font-bold tabular-nums">
-                              {percent(stats.correct, stats.total)}%
-                            </span>
+                        <div className="flex items-center gap-4">
+                          <span
+                            className={cn(
+                              'grid size-14 shrink-0 place-items-center rounded-[6px] border-[1.5px] border-edge',
+                              tone.icon,
+                            )}
+                          >
+                            <SubjectIcon name={subject.icon} className="size-7" />
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <h3 className="text-lg">{localize(subject.title, locale)}</h3>
+                            <p className="text-sm text-ink-soft">
+                              {t('subjectMeta', {
+                                topics: tc('topicsN', { count: subject.topics.length }),
+                                questions: tc('questionsN', { count: questionCount }),
+                              })}
+                            </p>
                           </div>
-                          <Progress
-                            value={stats.correct}
-                            max={stats.total}
-                            tone="success"
-                            className="h-2"
-                            aria-label={tc('accuracy')}
+                          <ChevronRight
+                            className="size-5 text-ink-soft transition-transform group-hover:translate-x-0.5"
+                            aria-hidden="true"
                           />
                         </div>
-                      ) : (
-                        <p className="mt-auto font-hand text-lg leading-none text-primary-ink">
-                          {t('notStarted')}
-                        </p>
-                      )}
-                    </Link>
+                        {stats.total > 0 ? (
+                          <div className="mt-auto">
+                            <div className="mb-1.5 flex items-baseline justify-between text-ink-soft">
+                              <span className="font-hand text-lg leading-none">
+                                {t('accuracyNote')}
+                              </span>
+                              <span className="text-xs font-bold tabular-nums">
+                                {percent(stats.correct, stats.total)}%
+                              </span>
+                            </div>
+                            <Progress
+                              value={stats.correct}
+                              max={stats.total}
+                              tone="success"
+                              className="h-2"
+                              aria-label={tc('accuracy')}
+                            />
+                          </div>
+                        ) : (
+                          <p className="mt-auto font-hand text-lg leading-none text-primary-ink">
+                            {t('notStarted')}
+                          </p>
+                        )}
+                      </Link>
+                    </TiltCard>
                   </li>
                 );
               })}

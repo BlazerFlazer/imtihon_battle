@@ -300,6 +300,7 @@
     "fixMistakes": "Fix your mistakes",
     "noWeak": "No weak topics yet. Keep taking tests; the app keeps track of your mistakes.",
     "quickTitle": "Quick practice",
+    "quickActions": "Quick actions",
     "catalog": "Catalogue",
     "unlimitedPro": "Unlimited questions with PRO"
   },
@@ -883,6 +884,7 @@
       "name": "Name",
       "slugHint": "for example: algebra",
       "order": "Order",
+      "dragTopic": "Drag to change the order",
       "icon": "Icon (lucide)",
       "proOnly": "PRO only",
       "deleteTitle": "Delete “{name}”?",

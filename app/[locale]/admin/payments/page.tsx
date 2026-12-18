@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { db } from '@/lib/db';
 import { formatDateTime, formatUzs } from '@/lib/shared/format';
 import { REJECT_REASONS, rejectReasonCodeOf, type RejectReasonCode } from '@/lib/shared/payments';
+import { CollapseList } from '@/components/motion/collapse-list';
 import { ReviewButtons } from './_components/review-buttons';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -49,7 +50,7 @@ export default async function AdminPaymentsPage() {
     const name = [payment.user.firstName, payment.user.lastName].filter(Boolean).join(' ');
     const badge = statusBadge[payment.status];
     return (
-      <li
+      <div
         key={payment.id}
         className="flex flex-col gap-4 rounded-card border-2 border-border-strong bg-card p-4 sm:flex-row"
       >
@@ -94,7 +95,7 @@ export default async function AdminPaymentsPage() {
           ) : null}
           {review ? <ReviewButtons id={payment.id} reasons={reasons} /> : null}
         </div>
-      </li>
+      </div>
     );
   };
 
@@ -103,17 +104,21 @@ export default async function AdminPaymentsPage() {
       <h1 className="text-2xl sm:text-[1.75rem]">{t('metaTitle')}</h1>
       <p className="mt-1 text-muted-foreground">{t('intro')}</p>
       <h2 className="mt-6 text-lg">{t('toReview', { count: pending.length })}</h2>
+      {/* A reviewed payment slides out of this list and the rest close up. */}
+      <CollapseList
+        className="mt-3 flex flex-col gap-3"
+        items={pending.map((payment) => ({ key: payment.id, node: card(payment, true) }))}
+      />
       {pending.length === 0 ? (
         <p className="mt-2 rounded-card border-2 border-dashed border-border-strong/40 p-6 text-center font-hand text-xl leading-snug text-primary-ink">
           {t('none')}
         </p>
-      ) : (
-        <ul className="mt-3 flex flex-col gap-3">
-          {pending.map((payment) => card(payment, true))}
-        </ul>
-      )}
+      ) : null}
       <h2 className="mt-8 text-lg">{t('recent')}</h2>
-      <ul className="mt-3 flex flex-col gap-3">{recent.map((payment) => card(payment, false))}</ul>
+      <CollapseList
+        className="mt-3 flex flex-col gap-3"
+        items={recent.map((payment) => ({ key: payment.id, node: card(payment, false) }))}
+      />
     </>
   );
 }

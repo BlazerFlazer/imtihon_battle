@@ -12,7 +12,6 @@ import { useEffect, useState, type PointerEvent, type ReactNode } from 'react';
 import { useInMiniApp } from '@/lib/tma/mini-app';
 import { cn } from '@/lib/utils';
 
-const MAX_TILT = 9;
 const tiltSpring = { stiffness: 260, damping: 22, mass: 0.6 };
 
 /**
@@ -20,7 +19,21 @@ const tiltSpring = { stiffness: 260, damping: 22, mass: 0.6 };
  * follows the pointer across it, and its shadow slides the other way. Leaving springs it back.
  * Off on touch screens, in the Mini App and for reduced motion: there it is a flat card.
  */
-export function TiltCard({ children, className }: { children: ReactNode; className?: string }) {
+export function TiltCard({
+  children,
+  className,
+  max = 9,
+  shadow: withShadow = true,
+  radius = 'rounded-card',
+}: {
+  children: ReactNode;
+  className?: string;
+  /** Largest lean in degrees: 9 for the PRO card, less for cards in a grid. */
+  max?: number;
+  /** Draw the moving hard shadow (off when the card has its own). */
+  shadow?: boolean;
+  radius?: string;
+}) {
   const reduce = useReducedMotion();
   const inMiniApp = useInMiniApp();
   const [canHover, setCanHover] = useState(false);
@@ -38,8 +51,8 @@ export function TiltCard({ children, className }: { children: ReactNode; classNa
   const py = useMotionValue(0.5);
   const sx = useSpring(px, tiltSpring);
   const sy = useSpring(py, tiltSpring);
-  const rotateY = useTransform(sx, [0, 1], [-MAX_TILT, MAX_TILT]);
-  const rotateX = useTransform(sy, [0, 1], [MAX_TILT, -MAX_TILT]);
+  const rotateY = useTransform(sx, [0, 1], [-max, max]);
+  const rotateX = useTransform(sy, [0, 1], [max, -max]);
   const glareX = useTransform(sx, [0, 1], ['0%', '100%']);
   const glareY = useTransform(sy, [0, 1], ['0%', '100%']);
   const shadowX = useTransform(sx, [0, 1], [10, -2]);
@@ -48,7 +61,7 @@ export function TiltCard({ children, className }: { children: ReactNode; classNa
   const shadow = useMotionTemplate`${shadowX}px ${shadowY}px 0 var(--edge)`;
   const [hovering, setHovering] = useState(false);
 
-  if (!enabled) return <div className={className}>{children}</div>;
+  if (!enabled) return <div className={cn('h-full', className)}>{children}</div>;
 
   const move = (event: PointerEvent<HTMLDivElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -62,23 +75,25 @@ export function TiltCard({ children, className }: { children: ReactNode; classNa
   };
 
   return (
-    <div className={cn('[perspective:800px]', className)}>
+    <div className={cn('h-full [perspective:800px]', className)}>
       <motion.div
         onPointerMove={move}
         onPointerEnter={() => setHovering(true)}
         onPointerLeave={leave}
         style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
-        className="relative rounded-card"
+        className={cn('relative h-full', radius)}
       >
-        <motion.div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 rounded-card"
-          style={{ boxShadow: shadow }}
-        />
+        {withShadow ? (
+          <motion.div
+            aria-hidden="true"
+            className={cn('pointer-events-none absolute inset-0 -z-10', radius)}
+            style={{ boxShadow: shadow }}
+          />
+        ) : null}
         {children}
         <motion.div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-card mix-blend-soft-light"
+          className={cn('pointer-events-none absolute inset-0 mix-blend-soft-light', radius)}
           style={{ backgroundImage: glare }}
           animate={{ opacity: hovering ? 1 : 0 }}
           transition={{ duration: 0.2 }}

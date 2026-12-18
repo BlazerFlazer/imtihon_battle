@@ -272,6 +272,7 @@ export function TestRunner({ initial }: { initial: AttemptState }) {
         <AnimatePresence mode="wait" initial={false}>
           <motion.section
             key={question.id}
+            data-test-sheet=""
             aria-labelledby={`q-${question.id}`}
             // The answered sheet slides off to the left into a blur; the next one comes in from
             // the right. Springs, so a fast "Next" turns the motion around instead of queueing.

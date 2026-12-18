@@ -4,7 +4,7 @@ import { Lock, Play, Timer } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { Route } from 'next';
 import { Link, useRouter } from '@/i18n/navigation';
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { DailyLimitPaywall } from '@/components/practice/daily-limit-paywall';
 import { Button } from '@/components/ui/button';
@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/dialog';
 import { Switch } from '@/components/ui/switch';
 import { ApiRequestError } from '@/lib/client/api';
+import { morphIntoSheet } from '@/lib/client/sheet-morph';
 import { useApiFetch } from '@/lib/client/api-context';
 import { PRO_HREF } from '@/lib/routes';
 import { useInMiniApp } from '@/lib/tma/mini-app';
@@ -49,6 +50,7 @@ export function StartTopic({
   const [open, setOpen] = useState(false);
   const [timerEnabled, setTimerEnabled] = useState(false);
   const [starting, setStarting] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const [paywall, setPaywall] = useState(limitReached);
   const t = useTranslations('practice.start');
   const inMiniApp = useInMiniApp();
@@ -79,7 +81,8 @@ export function StartTopic({
         body: JSON.stringify({ topicId, timerEnabled }),
       });
       if (result.resumed) toast(t('resumed'));
-      router.push(`/practice/test/${result.attemptId}`);
+      // The dialog grows into the test's question sheet.
+      morphIntoSheet(dialogRef.current, () => router.push(`/practice/test/${result.attemptId}`));
     } catch (error) {
       if (error instanceof ApiRequestError && error.code === 'DAILY_LIMIT') {
         setPaywall(true);
@@ -98,7 +101,7 @@ export function StartTopic({
         {t('button')}
       </Button>
       <Dialog open={open} onOpenChange={(next) => !starting && setOpen(next)}>
-        <DialogContent className={paywall ? 'max-w-lg' : undefined}>
+        <DialogContent ref={dialogRef} className={paywall ? 'max-w-lg' : undefined}>
           {paywall ? (
             <>
               <DialogTitle className="sr-only">{t('limitTitle')}</DialogTitle>

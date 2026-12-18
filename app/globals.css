@@ -643,7 +643,7 @@
 
 /* Content that replaces a skeleton develops out of a light blur instead of popping in. */
 .animate-unblur {
-  animation: unblur 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: unblur 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 @keyframes unblur {
   from {
@@ -752,6 +752,53 @@
 }
 :root.tma .edge-glow::after {
   display: none;
+}
+
+/* Depth carousel: a horizontal strip that snaps, where the card in the middle is full size and
+   its neighbours shrink and fade back as they scroll away. Driven by scroll position, not time. */
+@utility depth-carousel {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-inline: calc(50% - 4.5rem);
+  margin-inline: -1rem;
+  & > * {
+    flex: 0 0 9rem;
+    scroll-snap-align: center;
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      & > * {
+        animation: depth-card ease-in-out both;
+        animation-timeline: view(inline);
+      }
+    }
+  }
+}
+@keyframes depth-card {
+  0%,
+  100% {
+    transform: scale(0.8);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* The start-test dialog grows into the question sheet (lib/client/sheet-morph.ts). */
+::view-transition-group(test-sheet) {
+  animation-duration: 380ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+::view-transition-old(test-sheet),
+::view-transition-new(test-sheet) {
+  height: 100%;
+  object-fit: cover;
+  animation-duration: 240ms;
 }
 
 /* MoreArrow: "›" grows a tail into "→" and slides a little while its link is hovered. */

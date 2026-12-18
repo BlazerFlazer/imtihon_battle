@@ -4,14 +4,16 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { useState } from 'react';
 import { CheckDraw } from '@/components/motion/check-draw';
+import { AnimatedNumber } from '@/components/ui/animated-number';
 import { Button } from '@/components/ui/button';
 import { DEFAULT_PRO_PLAN_ID, PRO_PLANS, type ProPlanId } from '@/lib/shared/constants';
-import { formatUzs } from '@/lib/shared/format';
+import { currencyLabel, formatUzs } from '@/lib/shared/format';
 import { monthlyPriceUzs, savingsPercent } from '@/lib/shared/pricing';
 import { cn } from '@/lib/utils';
 
 export function PlanPicker({ isPro, pendingId }: { isPro: boolean; pendingId: string | null }) {
   const [selected, setSelected] = useState<ProPlanId>(DEFAULT_PRO_PLAN_ID);
+  const selectedPlan = PRO_PLANS.find((plan) => plan.id === selected) ?? PRO_PLANS[0];
   const t = useTranslations('pro');
   const tc = useTranslations('common');
   const locale = useLocale();
@@ -85,6 +87,16 @@ export function PlanPicker({ isPro, pendingId }: { isPro: boolean; pendingId: st
         ) : (
           <Link href={`/pro/checkout?plan=${selected}`}>
             {isPro ? t('picker.extend') : t('picker.get')}
+            {/* The total rolls to the newly picked plan's price. */}
+            <span aria-hidden="true" className="opacity-80">
+              ·
+            </span>
+            <AnimatedNumber
+              value={selectedPlan.priceUzs}
+              suffix={` ${currencyLabel[locale]}`}
+              fromZero={false}
+              className="tabular-nums"
+            />
           </Link>
         )}
       </Button>

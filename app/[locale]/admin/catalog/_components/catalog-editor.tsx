@@ -1,9 +1,10 @@
 'use client';
 
-import { Crown, EyeOff, Pencil, Plus, Trash2 } from 'lucide-react';
+import { AnimatePresence, Reorder, useDragControls, useReducedMotion } from 'framer-motion';
+import { Crown, EyeOff, GripVertical, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
-import { useState, useTransition } from 'react';
+import { useEffect, useRef, useState, useTransition, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -18,9 +19,10 @@ import {
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import type { ActionResult } from '@/lib/admin/guard';
+import { exit, spring } from '@/lib/motion';
 import type { Locale } from '@/lib/shared/constants';
 import { localize, type LocalizedText } from '@/lib/shared/localized';
-import { deleteCatalogNode, saveCatalogNode } from '../actions';
+import { deleteCatalogNode, reorderTopics, saveCatalogNode } from '../actions';
 import {
   LocalizedFields,
   SwitchField,
@@ -187,9 +189,12 @@ export function CatalogEditor({ exams }: { exams: CatalogExamRow[] }) {
                   ) : null}
                   {actions('subject', subject, exam.id)}
                 </div>
-                <ul className="mt-2 flex flex-col divide-y divide-dashed divide-border">
-                  {subject.topics.map((topic) => (
-                    <li key={topic.id} className="flex min-h-12 items-center gap-2 py-1 pl-3">
+                <TopicList
+                  subjectId={subject.id}
+                  topics={subject.topics}
+                  onReordered={report}
+                  renderRow={(topic) => (
+                    <>
                       <span className="min-w-0 truncate">{title(topic.title)}</span>
                       {topic.isPremium ? (
                         <Badge variant="pro">
@@ -206,9 +211,9 @@ export function CatalogEditor({ exams }: { exams: CatalogExamRow[] }) {
                         {t('catalog.questionsN', { count: topic.questionCount })}
                       </Link>
                       {actions('topic', topic, subject.id)}
-                    </li>
-                  ))}
-                </ul>
+                    </>
+                  )}
+                />
                 <Button
                   size="sm"
                   variant="ghost"
@@ -317,5 +322,118 @@ export function CatalogEditor({ exams }: { exams: CatalogExamRow[] }) {
         </DialogContent>
       </Dialog>
     </div>
+  );
+}
+
+/**
+ * Topics of one subject. Drag a row by its handle: it lifts (scales up, tilts, casts a deeper
+ * shadow) and the others make room; dropping it saves the new order. A deleted topic flushes
+ * red, slides out into a blur, then the rows below close the gap.
+ */
+function TopicList({
+  subjectId,
+  topics,
+  renderRow,
+  onReordered,
+}: {
+  subjectId: string;
+  topics: TopicRow[];
+  renderRow: (topic: TopicRow) => ReactNode;
+  onReordered: (result: ActionResult) => boolean;
+}) {
+  const [order, setOrder] = useState(() => topics.map((topic) => topic.id));
+  const saved = useRef(order);
+  const incoming = topics.map((topic) => topic.id).join(',');
+  useEffect(() => {
+    const ids = incoming ? incoming.split(',') : [];
+    saved.current = ids;
+    setOrder(ids);
+  }, [incoming]);
+
+  const byId = new Map(topics.map((topic) => [topic.id, topic]));
+  const rows = order.map((id) => byId.get(id)).filter((topic): topic is TopicRow => !!topic);
+
+  const commit = () => {
+    if (order.join(',') === saved.current.join(',')) return;
+    const previous = saved.current;
+    saved.current = order;
+    void reorderTopics(subjectId, order).then((result) => {
+      if (!onReordered(result)) {
+        saved.current = previous;
+        setOrder(previous);
+      }
+    });
+  };
+
+  return (
+    <Reorder.Group
+      axis="y"
+      values={order}
+      onReorder={setOrder}
+      className="mt-2 flex flex-col divide-y divide-dashed divide-border"
+    >
+      <AnimatePresence initial={false}>
+        {rows.map((topic) => (
+          <TopicItem key={topic.id} id={topic.id} onDrop={commit}>
+            {renderRow(topic)}
+          </TopicItem>
+        ))}
+      </AnimatePresence>
+    </Reorder.Group>
+  );
+}
+
+function TopicItem({
+  id,
+  onDrop,
+  children,
+}: {
+  id: string;
+  onDrop: () => void;
+  children: ReactNode;
+}) {
+  const t = useTranslations('admin.catalog');
+  const controls = useDragControls();
+  const reduce = useReducedMotion();
+  return (
+    <Reorder.Item
+      value={id}
+      dragListener={false}
+      dragControls={controls}
+      onDragEnd={onDrop}
+      transition={spring.smooth}
+      whileDrag={
+        reduce
+          ? { opacity: 0.85 }
+          : { scale: 1.02, rotate: 0.6, boxShadow: '4px 8px 0 var(--edge)', zIndex: 10 }
+      }
+      exit={
+        reduce
+          ? { opacity: 0, transition: { duration: 0.15 } }
+          : {
+              backgroundColor: [
+                'rgba(229, 72, 77, 0)',
+                'rgba(229, 72, 77, 0.2)',
+                'rgba(229, 72, 77, 0.2)',
+              ],
+              x: [0, 0, 96],
+              opacity: [1, 1, 0],
+              filter: ['blur(0px)', 'blur(0px)', 'blur(4px)'],
+              transition: { ...exit(0.36), times: [0, 0.3, 1] },
+            }
+      }
+      className="relative flex min-h-12 items-center gap-2 rounded-[6px] bg-card py-1 pl-1"
+    >
+      <button
+        type="button"
+        aria-label={t('dragTopic')}
+        title={t('dragTopic')}
+        onPointerDown={(event) => controls.start(event)}
+        className="grid size-8 shrink-0 cursor-grab touch-none place-items-center rounded-[6px] text-muted-foreground hover:bg-muted active:cursor-grabbing"
+      >
+        <GripVertical className="size-4" aria-hidden="true" />
+      </button>
+      {children}
+    </Reorder.Item>
   );
 }

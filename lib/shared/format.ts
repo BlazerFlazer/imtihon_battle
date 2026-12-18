@@ -7,7 +7,7 @@ import { APP_TIMEZONE, type Locale } from './constants';
  */
 export const numberLocale: Record<Locale, string> = { uz: 'ru-RU', ru: 'ru-RU', en: 'en-US' };
 
-const currencyLabel: Record<Locale, string> = { uz: 'soʻm', ru: 'сум', en: 'UZS' };
+export const currencyLabel: Record<Locale, string> = { uz: 'soʻm', ru: 'сум', en: 'UZS' };
 
 /** 35000 → "35 000 soʻm" (narrow no-break space as the group separator). */
 export function formatUzs(amount: number, locale: Locale = 'uz'): string {

@@ -2,10 +2,13 @@
 
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { CheckDraw } from '@/components/motion/check-draw';
+import { useFlights } from '@/components/motion/fly-to';
+import { ScrambleText } from '@/components/motion/scramble-text';
 import { SwapText } from '@/components/motion/swap-text';
 import { blur, duration, exit, spring } from '@/lib/motion';
 import { Clock, SkipForward, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import { useEffect, useRef } from 'react';
 import { MathText } from '@/components/math-text';
 import { AnswerOption, type AnswerState } from '@/components/ui/answer-option';
 import { Button } from '@/components/ui/button';
@@ -58,7 +61,10 @@ export function CountdownSplash({ snapshot, now }: { snapshot: BattleSnapshot; n
           {left}
         </motion.span>
       </AnimatePresence>
-      <p className="font-display text-lg">{t('ready')}</p>
+      {/* "Get ready!" decodes out of noise for each new question. */}
+      <p className="font-display text-lg">
+        <ScrambleText key={question.index} text={t('ready')} durationMs={520} />
+      </p>
     </div>
   );
 }
@@ -226,6 +232,20 @@ function MyResult({ points, correct }: { points: number | null; correct: boolean
   const reduceMotion = useReducedMotion();
   const t = useTranslations('battle.round');
   const locale = useLocale();
+  const flights = useFlights();
+  const verdict = useRef<HTMLParagraphElement>(null);
+  const { launch } = flights;
+  // The points fly from the verdict to my score in the standings below.
+  useEffect(() => {
+    if (correct !== true || !points) return;
+    const timer = setTimeout(() => {
+      const target = document.querySelector('[data-score-me]');
+      if (verdict.current && target) {
+        launch(verdict.current, target, `+${formatNumber(points, locale)}`, () => undefined);
+      }
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [correct, points, locale, launch]);
   const tone =
     correct === true
       ? 'border-ok bg-success-soft text-success-ink'
@@ -233,33 +253,37 @@ function MyResult({ points, correct }: { points: number | null; correct: boolean
         ? 'border-check bg-error-soft text-error-ink'
         : 'border-dashed border-border-strong/50 text-ink-soft';
   return (
-    <motion.p
-      initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 12, filter: blur.soft }}
-      animate={{ opacity: 1, y: 0, filter: blur.none }}
-      transition={reduceMotion ? { duration: duration.base } : spring.smooth}
-      className={cn(
-        // The verdict, written in the margin by the examiner's pen.
-        'flex items-center justify-center gap-2 rounded-card border-2 px-4 py-2.5 font-hand text-[1.75rem] leading-none',
-        tone,
-      )}
-      role="status"
-    >
-      {correct === true ? (
-        <>
-          <CheckDraw size="sm" className="size-7" />
-          {t('correct', { points: formatNumber(points ?? 0, locale) })}
-        </>
-      ) : correct === false ? (
-        <>
-          <X className="size-7" strokeWidth={3} aria-hidden="true" />
-          {t('wrong')}
-        </>
-      ) : (
-        <>
-          <Clock className="size-6" aria-hidden="true" />
-          {t('noAnswer')}
-        </>
-      )}
-    </motion.p>
+    <>
+      {flights.layer}
+      <motion.p
+        ref={verdict}
+        initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 12, filter: blur.soft }}
+        animate={{ opacity: 1, y: 0, filter: blur.none }}
+        transition={reduceMotion ? { duration: duration.base } : spring.smooth}
+        className={cn(
+          // The verdict, written in the margin by the examiner's pen.
+          'flex items-center justify-center gap-2 rounded-card border-2 px-4 py-2.5 font-hand text-[1.75rem] leading-none',
+          tone,
+        )}
+        role="status"
+      >
+        {correct === true ? (
+          <>
+            <CheckDraw size="sm" className="size-7" />
+            {t('correct', { points: formatNumber(points ?? 0, locale) })}
+          </>
+        ) : correct === false ? (
+          <>
+            <X className="size-7" strokeWidth={3} aria-hidden="true" />
+            {t('wrong')}
+          </>
+        ) : (
+          <>
+            <Clock className="size-6" aria-hidden="true" />
+            {t('noAnswer')}
+          </>
+        )}
+      </motion.p>
+    </>
   );
 }

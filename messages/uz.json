@@ -300,6 +300,7 @@
     "fixMistakes": "Xatolar ustida ishlash",
     "noWeak": "Hozircha zaif mavzular yoʻq. Testlarni yechishda davom eting — tizim xatolaringizni kuzatib boradi.",
     "quickTitle": "Tezkor mashq",
+    "quickActions": "Tezkor amallar",
     "catalog": "Katalog",
     "unlimitedPro": "Cheksiz savollar — PRO"
   },
@@ -883,6 +884,7 @@
       "name": "Nomi",
       "slugHint": "masalan: algebra",
       "order": "Tartib",
+      "dragTopic": "Tartibni oʻzgartirish uchun torting",
       "icon": "Ikonka (lucide)",
       "proOnly": "Faqat PRO uchun",
       "deleteTitle": "«{name}» oʻchirilsinmi?",

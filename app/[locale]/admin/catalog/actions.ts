@@ -9,6 +9,7 @@ import {
   type ActionResult,
 } from '@/lib/admin/guard';
 import { catalogNodeSchema, zodMessage, type CatalogNodeInput } from '@/lib/admin/schemas';
+import { z } from 'zod';
 import { db, Prisma } from '@/lib/db';
 import { CATALOG_CACHE_TAG } from '@/lib/practice/catalog';
 
@@ -82,5 +83,29 @@ export async function deleteCatalogNode(
     else await db.topic.delete({ where: { id } });
     refresh();
     return (await getTranslations('admin'))('deleted');
+  });
+}
+
+const reorderSchema = z.object({
+  subjectId: z.string().min(1),
+  topicIds: z.array(z.string().min(1)).min(1).max(500),
+});
+
+/** Drag-and-drop in the catalog: topics of one subject get `order` 0, 1, 2… in the given order. */
+export async function reorderTopics(subjectId: string, topicIds: string[]): Promise<ActionResult> {
+  return adminAction(async () => {
+    const parsed = reorderSchema.safeParse({ subjectId, topicIds });
+    if (!parsed.success) throw new AdminError((await getTranslations('admin.errors'))('invalid'));
+    const owned = await db.topic.count({
+      where: { subjectId: parsed.data.subjectId, id: { in: parsed.data.topicIds } },
+    });
+    if (owned !== parsed.data.topicIds.length || new Set(parsed.data.topicIds).size !== owned) {
+      throw new AdminError((await getTranslations('admin.errors'))('invalid'));
+    }
+    await db.$transaction(
+      parsed.data.topicIds.map((id, order) => db.topic.update({ where: { id }, data: { order } })),
+    );
+    refresh();
+    return (await getTranslations('admin'))('saved');
   });
 }

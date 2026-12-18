@@ -15,6 +15,7 @@ import { AppShell } from '@/components/app-shell';
 import { ClientMessages } from '@/components/client-messages';
 import { Avatar } from '@/components/ui/avatar';
 import { BadgeIcon } from '@/components/badge-icon';
+import { TiltCard } from '@/components/motion/tilt-card';
 import { InkCheck } from '@/components/ink/marks';
 import { ruledRow } from '@/components/paper/panel';
 import { ScoreSheet } from '@/components/paper/score-sheet';
@@ -300,33 +301,42 @@ export default async function ProfilePage() {
         description={t('badgesCount', { earned, total: overview.badges.length })}
         className="mt-4"
       >
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        {/* On phones the badges are a snapping strip with depth; wider screens get the grid. */}
+        <ul className="max-sm:depth-carousel sm:grid sm:grid-cols-3 sm:gap-3 lg:grid-cols-6">
           {overview.badges.map((badge) => {
             const owned = badge.awardedAt !== null;
             return (
               <li key={badge.code} className="flex flex-col items-center gap-2 p-2 text-center">
-                {/* Earned badges are stamped on halftone; the rest are dashed outlines. */}
-                <span
-                  className={cn(
-                    'relative grid size-20 place-items-center rounded-full border-2',
-                    owned
-                      ? 'border-edge bg-card shadow-[2px_2px_0_var(--edge)] odd:-rotate-3'
-                      : 'border-dashed border-border-strong/40',
-                  )}
+                {/* Earned badges are stamped on halftone; the rest are dashed outlines. Earned ones
+                    lean toward the cursor like a coin in the light. */}
+                <TiltCard
+                  max={owned ? 14 : 0}
+                  shadow={false}
+                  radius="rounded-full"
+                  className="size-20"
                 >
-                  {owned ? (
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-1 rounded-full bg-halftone text-primary/25"
-                    />
-                  ) : null}
-                  <span className="relative">
-                    <BadgeIcon code={badge.code} owned={owned} />
+                  <span
+                    className={cn(
+                      'relative grid size-20 place-items-center rounded-full border-2',
+                      owned
+                        ? 'border-edge bg-card shadow-[2px_2px_0_var(--edge)] odd:-rotate-3'
+                        : 'border-dashed border-border-strong/40',
+                    )}
+                  >
+                    {owned ? (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-1 rounded-full bg-halftone text-primary/25"
+                      />
+                    ) : null}
+                    <span className="relative">
+                      <BadgeIcon code={badge.code} owned={owned} />
+                    </span>
+                    {!owned ? (
+                      <Lock className="absolute -right-0.5 -bottom-0.5 size-6 rounded-full border-2 border-border-strong/40 bg-card p-0.5 text-ink-soft" />
+                    ) : null}
                   </span>
-                  {!owned ? (
-                    <Lock className="absolute -right-0.5 -bottom-0.5 size-6 rounded-full border-2 border-border-strong/40 bg-card p-0.5 text-ink-soft" />
-                  ) : null}
-                </span>
+                </TiltCard>
                 <span className="text-sm font-bold">{localize(badge.title, locale)}</span>
                 <span
                   className={cn(

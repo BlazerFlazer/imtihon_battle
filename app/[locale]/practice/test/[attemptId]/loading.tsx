@@ -9,7 +9,10 @@ export default function Loading() {
       aria-busy="true"
     >
       <Skeleton className="h-3 w-full rounded-full" />
-      <div className="flex flex-col gap-4 rounded-card border border-border bg-card py-8 pr-6 pl-14">
+      <div
+        data-test-sheet=""
+        className="flex flex-col gap-4 rounded-card border border-border bg-card py-8 pr-6 pl-14"
+      >
         <Skeleton className="h-6 w-5/6 rounded-full" />
         <Skeleton className="h-6 w-1/2 rounded-full" />
         {Array.from({ length: 4 }, (_, index) => (

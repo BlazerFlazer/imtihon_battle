@@ -16,6 +16,7 @@ import { redirectTo } from '@/lib/i18n/server';
 import { percent } from '@/components/practice/accuracy';
 import { SubjectIcon } from '@/components/practice/subject-icon';
 import { AnimatedNumber } from '@/components/ui/animated-number';
+import { GooeyFab } from '@/components/motion/gooey-fab';
 import { MoreArrow } from '@/components/motion/more-arrow';
 import { RevealText } from '@/components/motion/reveal-text';
 import { AppShell } from '@/components/app-shell';
@@ -176,6 +177,15 @@ export default async function DashboardPage() {
       ) : null}
 
       {/* Battles always sit on the thermal background, as on the landing. */}
+      <GooeyFab
+        label={t('quickActions')}
+        actions={[
+          { href: '/battle', label: t('startBattle'), icon: 'swords' },
+          { href: '/battle#join', label: t('withCode'), icon: 'login' },
+          { href: '/practice', label: t('quickTitle'), icon: 'zap' },
+        ]}
+      />
+
       <section className="mt-5 flex flex-col gap-4 overflow-hidden rounded-card border-2 border-edge bg-thermal p-5 text-foreground shadow-(--elev-sticker) sm:flex-row sm:items-center">
         <Swords className="hidden size-12 shrink-0 sm:block" aria-hidden="true" />
         <div className="min-w-0 flex-1">

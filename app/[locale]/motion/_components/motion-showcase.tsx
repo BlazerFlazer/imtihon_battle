@@ -386,8 +386,31 @@ export function MotionShowcase() {
         <Demo n={9} title="Конфетти из кнопки" where="Победа в батле, PRO, новый уровень, бейдж">
           {() => <ConfettiDemo />}
         </Demo>
+        <Demo
+          n={10}
+          title="Кнопка «+» из жидких чернил"
+          where="Дашборд на телефоне, справа над навигацией"
+        >
+          {() => <p className="text-sm">Откройте дашборд в мобильной ширине и нажмите «+».</p>}
+        </Demo>
         <Demo n={11} title="Стопка аватарок" where="Лобби батла (наведите)">
           {() => <AvatarStack people={PEOPLE} max={5} label="Игроки" />}
+        </Demo>
+        <Demo n={12} title="Карусель с глубиной" where="Бейджи в профиле на телефоне">
+          {() => (
+            <ul className="depth-carousel w-full">
+              {['Birinchi qadam', 'Seriya 7', 'Birinchi gʻalaba', '100 savol', 'Mukammal'].map(
+                (name) => (
+                  <li
+                    key={name}
+                    className="grid h-24 place-items-center rounded-card border-2 border-edge bg-card text-center text-sm font-bold"
+                  >
+                    {name}
+                  </li>
+                ),
+              )}
+            </ul>
+          )}
         </Demo>
         <Demo n={13} title="Скелетон → контент" where="Каталог, профиль, рейтинг, админка">
           {() => <SkeletonDemo />}
@@ -436,10 +459,18 @@ export function MotionShowcase() {
         <Demo n={19} title="Очистка с растворением" where="Код комнаты">
           {() => <DissolveDemo />}
         </Demo>
-        <Demo n={20} title="Удаление со схлопыванием" where="Демо (в админку не внедрено)">
+        <Demo
+          n={20}
+          title="Удаление со схлопыванием"
+          where="Админка: оплаты, жалобы, темы каталога"
+        >
           {() => <DeleteDemo />}
         </Demo>
-        <Demo n={21} title="Перетаскивание с подъёмом" where="Демо (в админку не внедрено)">
+        <Demo
+          n={21}
+          title="Перетаскивание с подъёмом"
+          where="Админка: порядок тем в каталоге (за ручку)"
+        >
           {() => <ReorderDemo />}
         </Demo>
         <Demo n={22} title="Ссылка со стрелкой" where="«Barchasi», «Davom etish» на дашборде">

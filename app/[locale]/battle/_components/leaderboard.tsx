@@ -61,6 +61,20 @@ export function Leaderboard({
   const [moves, setMoves] = useState<Map<string, number>>(() => new Map());
   const previousRanks = useRef(new Map(entries.map((entry) => [entry.userId, entry.rank])));
 
+  // My own score waits for the "+N" flying in from my verdict before it rolls over.
+  const mine = entries.find((entry) => entry.userId === meId);
+  const [myShownScore, setMyShownScore] = useState(mine?.score ?? 0);
+  const myScore = mine?.score ?? 0;
+  const myWaits = showLast && !reduceMotion && mine?.lastCorrect === true;
+  useEffect(() => {
+    if (!myWaits) {
+      setMyShownScore(myScore);
+      return;
+    }
+    const timer = setTimeout(() => setMyShownScore(myScore), 850);
+    return () => clearTimeout(timer);
+  }, [myScore, myWaits]);
+
   useEffect(() => {
     const nextOrder = entries.map((entry) => entry.userId);
     const before = previousRanks.current;
@@ -145,10 +159,12 @@ export function Leaderboard({
                 : '0'}
           </span>
         ) : null}
-        <AnimatedNumber
-          value={entry.score}
-          className={cn('w-16 text-right font-display tabular-nums', large && 'w-24 text-2xl')}
-        />
+        <span data-score-me={isMe ? '' : undefined}>
+          <AnimatedNumber
+            value={isMe ? myShownScore : entry.score}
+            className={cn('w-16 text-right font-display tabular-nums', large && 'w-24 text-2xl')}
+          />
+        </span>
       </motion.li>
     );
   };
