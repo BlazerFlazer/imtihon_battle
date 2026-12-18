@@ -1,8 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { db } from '@/lib/db';
 import { findInviter } from '@/lib/friends/service';
-import { OG_COLORS } from '@/lib/og/brand-mark';
-import { OG_SIZE, OgBody, OgChip, ogImage } from '@/lib/og/sheet';
+import { OG, OG_SIZE, OgBody, OgFacts, OgText, OgTitle, ogImage } from '@/lib/og/arena';
 import { APP_NAME, asClientLocale } from '@/lib/shared/constants';
 import { formatNumber } from '@/lib/shared/format';
 import { currentStreak } from '@/lib/shared/progression';
@@ -48,50 +47,31 @@ export default async function Image({ params }: { params: Promise<Params> | Para
         ]
       : [];
   const initial = name.charAt(0).toUpperCase();
-
   return ogImage(
     <OgBody>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 30 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 32 }}>
         <span
           style={{
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            width: 128,
-            height: 128,
-            borderRadius: 64,
-            border: `4px solid ${OG_COLORS.ink}`,
-            background: OG_COLORS.marker,
-            boxShadow: `5px 5px 0 ${OG_COLORS.ink}`,
-            fontFamily: 'Unbounded',
-            fontSize: 60,
+            width: 120,
+            height: 120,
+            flexShrink: 0,
+            borderRadius: 60,
+            background: OG.lime,
+            color: OG.ink,
+            fontFamily: OG.display,
+            fontWeight: 800,
+            fontSize: 64,
           }}
         >
           {initial}
         </span>
-        <span
-          style={{
-            display: 'flex',
-            fontFamily: 'Unbounded',
-            fontSize: 46,
-            lineHeight: 1.15,
-            letterSpacing: -1,
-            maxWidth: 780,
-          }}
-        >
-          {title}
-        </span>
+        <OgTitle size={68}>{title}</OgTitle>
       </div>
-      <span style={{ display: 'flex', marginTop: 24, fontSize: 28, color: OG_COLORS.inkSoft }}>
-        {text}
-      </span>
-      <div
-        style={{ display: 'flex', flexWrap: 'wrap', gap: 16, marginTop: 'auto', marginBottom: 22 }}
-      >
-        {chips.map((chip) => (
-          <OgChip key={chip}>{chip}</OgChip>
-        ))}
-      </div>
+      <OgText>{text}</OgText>
+      <OgFacts items={chips} />
     </OgBody>,
     [title, text, initial, ...chips],
   );

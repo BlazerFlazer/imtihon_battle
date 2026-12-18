@@ -97,7 +97,7 @@ export function AvatarStack({
         {extra > 0 ? (
           <motion.span
             key="extra"
-            className="absolute top-0 left-0 grid size-11 place-items-center rounded-full border-2 border-edge bg-marker text-xs font-extrabold text-[#1c2340] ring-2 ring-card"
+            className="absolute top-0 left-0 grid size-11 place-items-center rounded-full border-2 border-edge bg-marker text-xs font-extrabold text-primary-foreground ring-2 ring-card"
             animate={{ x: shown.length * step }}
             transition={spring.snappy}
           >

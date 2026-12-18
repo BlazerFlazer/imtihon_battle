@@ -29,15 +29,16 @@ async function googleFont(family: string, weight: Weight, text: string): Promise
 }
 
 /**
- * Unbounded for headings, Manrope for text, Noto Sans as the fallback for glyphs the other two
- * lack (the Uzbek okina ʻ in Manrope). Every character on the card must be in `text`.
+ * The site's fonts: Fira Sans Extra Condensed for the capitals, Golos Text for text, JetBrains
+ * Mono for data, Noto Sans as the fallback for glyphs they lack. Every character on the card
+ * must be in `text`; headline capitals are added here, as the cards set them in upper case.
  */
 export async function ogFonts(text: string): Promise<OgFont[]> {
-  const unique = [...new Set(`${text}0123456789 ·—:%#+-.,!?`)].join('');
+  const unique = [...new Set(`${text}${text.toUpperCase()}0123456789 :%#+-.,!?`)].join('');
   const fonts = await Promise.all([
-    googleFont('Unbounded', 700, unique),
-    googleFont('Manrope', 600, unique),
-    googleFont('Manrope', 800, unique),
+    googleFont('Fira Sans Extra Condensed', 800, unique),
+    googleFont('Golos Text', 600, unique),
+    googleFont('JetBrains Mono', 600, unique),
     googleFont('Noto Sans', 600, unique),
   ]);
   return fonts.filter((font): font is OgFont => font !== null);

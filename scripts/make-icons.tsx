@@ -1,19 +1,39 @@
 /**
- * Renders the app icons from the brand mark (lib/og/brand-mark.tsx) into static files:
- *   app/favicon.ico (16/32/48), app/icon.png, app/apple-icon.png, public/icons/*.png.
+ * Renders the app icons from the brand mark (the initials on lime, as in the site header) into
+ * static files: app/favicon.ico (16/32/48), app/icon.png, app/apple-icon.png, public/icons/*.png.
  * Run after changing the mark: pnpm icons
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { ImageResponse } from 'next/og';
-import { BrandSticker, OG_COLORS, SwordsGlyph } from '../lib/og/brand-mark';
+
+const LIME = '#cff367';
+const INK = '#0b1f15';
+
+/** Fira Sans Extra Condensed ExtraBold, only the two letters of the mark, as TrueType. */
+async function markFont(): Promise<ArrayBuffer> {
+  const css = await (
+    await fetch(
+      'https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@800&text=IB',
+    )
+  ).text();
+  const source = /src: url\((.+?)\) format\('(?:opentype|truetype)'\)/.exec(css)?.[1];
+  if (!source) throw new Error('Font not found');
+  return (await fetch(source)).arrayBuffer();
+}
+
+let font: ArrayBuffer;
 
 async function png(element: React.ReactElement, size: number): Promise<Buffer> {
-  const response = new ImageResponse(element, { width: size, height: size });
+  const response = new ImageResponse(element, {
+    width: size,
+    height: size,
+    fonts: [{ name: 'Fira', data: font, weight: 800, style: 'normal' }],
+  });
   return Buffer.from(await response.arrayBuffer());
 }
 
-/** Transparent square with the tilted sticker inside (room left for the tilt and shadow). */
-const sticker = (size: number) => (
+/** The mark on a transparent square: a lime tile with rounded corners. */
+const mark = (size: number) => (
   <div
     style={{
       width: size,
@@ -21,14 +41,20 @@ const sticker = (size: number) => (
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
+      borderRadius: Math.max(2, Math.round(size / 8)),
+      background: LIME,
+      color: INK,
+      fontFamily: 'Fira',
+      fontSize: Math.round(size * 0.56),
+      lineHeight: 1,
     }}
   >
-    <BrandSticker size={Math.round(size * 0.8)} />
+    IB
   </div>
 );
 
-/** Full-bleed pen blue for maskable and Apple icons (the OS applies its own mask and corners). */
-const fullBleed = (size: number, glyph: number) => (
+/** Full-bleed lime for maskable and Apple icons (the OS applies its own mask and corners). */
+const fullBleed = (size: number, letters: number) => (
   <div
     style={{
       width: size,
@@ -36,10 +62,14 @@ const fullBleed = (size: number, glyph: number) => (
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      background: `linear-gradient(160deg, ${OG_COLORS.pen2} 0%, ${OG_COLORS.pen} 70%)`,
+      background: LIME,
+      color: INK,
+      fontFamily: 'Fira',
+      fontSize: Math.round(size * letters),
+      lineHeight: 1,
     }}
   >
-    <SwordsGlyph size={Math.round(size * glyph)} color={OG_COLORS.paper} />
+    IB
   </div>
 );
 
@@ -68,17 +98,18 @@ function ico(frames: { size: number; data: Buffer }[]): Buffer {
 }
 
 async function main() {
+  font = await markFont();
   mkdirSync('public/icons', { recursive: true });
   const frames = await Promise.all(
-    [16, 32, 48].map(async (size) => ({ size, data: await png(sticker(size), size) })),
+    [16, 32, 48].map(async (size) => ({ size, data: await png(mark(size), size) })),
   );
   writeFileSync('app/favicon.ico', ico(frames));
-  writeFileSync('app/icon.png', await png(sticker(64), 64));
+  writeFileSync('app/icon.png', await png(mark(64), 64));
   writeFileSync('app/apple-icon.png', await png(fullBleed(180, 0.5), 180));
-  writeFileSync('public/icons/icon-192.png', await png(sticker(192), 192));
-  writeFileSync('public/icons/icon-512.png', await png(sticker(512), 512));
-  // Maskable: the glyph stays inside the central 80 % safe zone.
-  writeFileSync('public/icons/maskable-512.png', await png(fullBleed(512, 0.42), 512));
+  writeFileSync('public/icons/icon-192.png', await png(mark(192), 192));
+  writeFileSync('public/icons/icon-512.png', await png(mark(512), 512));
+  // Maskable: the letters stay inside the central 80 % safe zone.
+  writeFileSync('public/icons/maskable-512.png', await png(fullBleed(512, 0.36), 512));
   console.log('icons written');
 }
 
