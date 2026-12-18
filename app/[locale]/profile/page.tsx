@@ -29,6 +29,7 @@ import {
   WEAK_TOPIC_ACCURACY_THRESHOLD,
   WEAK_TOPIC_MIN_ANSWERS,
 } from '@/lib/shared/constants';
+import { WebOnly } from '@/lib/tma/mini-app';
 import { getBattleHistory, getProfileOverview, getTestHistory } from '@/lib/profile/stats';
 import { formatDay, formatNumber, tashkentDateKey } from '@/lib/shared/format';
 import { localize } from '@/lib/shared/localized';
@@ -143,9 +144,11 @@ export default async function ProfilePage() {
               ) : null}
             </div>
             {!me.isPro ? (
-              <Button asChild variant="pro" className="self-start sm:self-center">
-                <Link href={'/pro'}>{tc('getPro')}</Link>
-              </Button>
+              <WebOnly>
+                <Button asChild variant="pro" className="self-start sm:self-center">
+                  <Link href={'/pro'}>{tc('getPro')}</Link>
+                </Button>
+              </WebOnly>
             ) : null}
           </div>
 

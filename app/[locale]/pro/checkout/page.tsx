@@ -8,6 +8,7 @@ import { AppShell } from '@/components/app-shell';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { getCurrentUser } from '@/lib/auth/session';
+import { isMiniApp } from '@/lib/tma/surface';
 import { isProActive } from '@/lib/auth/users';
 import { manualCardProvider } from '@/lib/payments/provider';
 import { getPendingSubmitted } from '@/lib/payments/service';
@@ -30,6 +31,8 @@ export default async function CheckoutPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const plan = parsePlan((await searchParams).plan);
+  // Payments happen on the website only; inside Telegram the PRO page shows the status.
+  if (await isMiniApp()) return redirectTo('/pro');
   const user = await getCurrentUser();
   if (!user) return redirectTo(`/login?next=${encodeURIComponent(`/pro/checkout?plan=${plan}`)}`);
 

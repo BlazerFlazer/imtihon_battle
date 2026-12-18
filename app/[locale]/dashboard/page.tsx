@@ -29,6 +29,7 @@ import { getDailyUsage } from '@/lib/practice/usage';
 import { getResumableAttempt } from '@/lib/profile/dashboard';
 import { getMyPlaces } from '@/lib/progress/leaderboard';
 import { PRO_HREF } from '@/lib/routes';
+import { WebOnly } from '@/lib/tma/mini-app';
 import { formatNumber } from '@/lib/shared/format';
 import { localize } from '@/lib/shared/localized';
 import { currentStreak, levelProgress, streakAtRisk } from '@/lib/shared/progression';
@@ -67,12 +68,10 @@ export default async function DashboardPage() {
   return (
     <AppShell>
       <PageHeader
-        title={
-          t.rich('hello', {
-            name: user.firstName,
-            mark: (chunks) => <span className="mark-marker">{chunks}</span>,
-          })
-        }
+        title={t.rich('hello', {
+          name: user.firstName,
+          mark: (chunks) => <span className="mark-marker">{chunks}</span>,
+        })}
         note={greeting}
       />
 
@@ -100,9 +99,7 @@ export default async function DashboardPage() {
                   className="mt-2 inline-flex items-center gap-1 link-ink text-xs"
                 >
                   <Trophy className="size-3.5" aria-hidden="true" />
-                  {places.week
-                    ? t('weekPlace', { rank: places.week.rank })
-                    : t('joinWeek')}
+                  {places.week ? t('weekPlace', { rank: places.week.rank }) : t('joinWeek')}
                 </Link>
               </>
             ),
@@ -112,9 +109,7 @@ export default async function DashboardPage() {
             label: t('streak'),
             value: tc('days', { count: streak }),
             footer: atRisk ? (
-              <span className="font-bold text-warning-ink">
-                {t('streakRisk')}
-              </span>
+              <span className="font-bold text-warning-ink">{t('streakRisk')}</span>
             ) : (
               <span className="text-ink-soft">
                 {t('longest', { days: tc('days', { count: user.longestStreak }) })}
@@ -187,9 +182,7 @@ export default async function DashboardPage() {
         <Swords className="hidden size-12 shrink-0 sm:block" aria-hidden="true" />
         <div className="min-w-0 flex-1">
           <h2 className="text-lg">{t('battleTitle')}</h2>
-          <p className="text-sm font-medium">
-            {t('battleText')}
-          </p>
+          <p className="text-sm font-medium">{t('battleText')}</p>
         </div>
         <div className="flex flex-col gap-2 min-[400px]:flex-row">
           <Button asChild leftIcon={<Swords />}>
@@ -241,9 +234,7 @@ export default async function DashboardPage() {
               </Button>
             </>
           ) : (
-            <p className="mt-3 text-sm text-ink-soft">
-              {t('noWeak')}
-            </p>
+            <p className="mt-3 text-sm text-ink-soft">{t('noWeak')}</p>
           )}
         </Panel>
 
@@ -282,9 +273,11 @@ export default async function DashboardPage() {
             ))}
           </ul>
           {usage.limit !== null ? (
-            <Button asChild variant="pro" fullWidth className="mt-5">
-              <Link href={PRO_HREF}>{t('unlimitedPro')}</Link>
-            </Button>
+            <WebOnly>
+              <Button asChild variant="pro" fullWidth className="mt-5">
+                <Link href={PRO_HREF}>{t('unlimitedPro')}</Link>
+              </Button>
+            </WebOnly>
           ) : null}
         </Panel>
       </div>

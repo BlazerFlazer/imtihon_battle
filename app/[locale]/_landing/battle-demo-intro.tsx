@@ -12,9 +12,7 @@ export function DemoIntro({ onStart }: { onStart: () => void }) {
   const t = useTranslations('landingDemo');
   return (
     <div className="flex flex-col items-center gap-5 py-10 text-center">
-      <p className="max-w-sm text-lg font-bold text-balance">
-        {t('intro')}
-      </p>
+      <p className="max-w-sm text-lg font-bold text-balance">{t('intro')}</p>
       <Button size="lg" onClick={onStart}>
         {t('start')}
       </Button>

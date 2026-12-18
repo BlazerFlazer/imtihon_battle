@@ -24,13 +24,9 @@ export default function RouteError({
   return (
     <main className="mx-auto grid min-h-[70dvh] w-full max-w-3xl items-center gap-6 px-4 py-10 sm:grid-cols-[1fr_14rem] sm:gap-10">
       <div className="order-2 sm:order-1">
-        <p className="font-hand text-[1.75rem] leading-tight text-primary-ink">
-          {t('error.note')}
-        </p>
+        <p className="font-hand text-[1.75rem] leading-tight text-primary-ink">{t('error.note')}</p>
         <h1 className="mt-2 font-display text-[1.75rem] leading-tight">{t('error.title')}</h1>
-        <p className="mt-3 max-w-prose text-base text-ink-soft">
-          {t('error.text')}
-        </p>
+        <p className="mt-3 max-w-prose text-base text-ink-soft">{t('error.text')}</p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
           <Button leftIcon={<RotateCw />} onClick={reset}>
             {t('retry')}

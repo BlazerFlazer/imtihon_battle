@@ -8,13 +8,10 @@ import { isTelegramAdmin } from './admins';
 import { botLocale, botTranslator } from './i18n';
 import {
   adminPaymentCaption,
-  paymentApprovedText,
-  paymentRejectedText,
   reasonKeyboard,
   reviewKeyboard,
   type InlineKeyboard,
 } from './messages';
-import { notifyUser, paymentLinkKeyboard } from './notify';
 
 type Ctx = CallbackQueryContext<Context>;
 
@@ -126,14 +123,8 @@ async function handle(ctx: Ctx): Promise<void> {
   await ctx.answerCallbackQuery({
     text: approved ? t('bot.payment.proOn') : t('admin.payments.rejectedDone'),
   });
-  const userLocale = botLocale(result.user.language);
-  await notifyUser(
-    result.user,
-    approved
-      ? paymentApprovedText(result.user, userLocale)
-      : paymentRejectedText(result.payment, userLocale),
-    paymentLinkKeyboard(paymentId, userLocale),
-  );
+  // The user sees the outcome on the website: the bot says nothing about payments to users,
+  // as Telegram allows paid digital goods there only for Stars.
 }
 
 export function registerPaymentHandlers(bot: Composer<Context>): void {

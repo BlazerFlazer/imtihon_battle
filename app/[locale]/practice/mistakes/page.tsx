@@ -15,6 +15,7 @@ import { isProActive } from '@/lib/auth/users';
 import { db } from '@/lib/db';
 import { getWeakTopics } from '@/lib/practice/mistakes';
 import { PRO_HREF } from '@/lib/routes';
+import { WebOnly } from '@/lib/tma/mini-app';
 import {
   PRACTICE_RESUME_HOURS,
   TEST_QUESTION_COUNT,
@@ -113,9 +114,11 @@ export default async function MistakesPage() {
                       <p className="text-sm text-ink-soft">{t('proText')}</p>
                     </div>
                   </div>
-                  <Button asChild variant="pro" size="lg" leftIcon={<Crown />}>
-                    <Link href={PRO_HREF}>{t('unlock')}</Link>
-                  </Button>
+                  <WebOnly>
+                    <Button asChild variant="pro" size="lg" leftIcon={<Crown />}>
+                      <Link href={PRO_HREF}>{t('unlock')}</Link>
+                    </Button>
+                  </WebOnly>
                 </div>
               </section>
             )}

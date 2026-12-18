@@ -21,8 +21,3 @@ export function botLocale(saved: string | null | undefined, telegramCode?: strin
   if (telegramCode?.startsWith('en')) return 'en';
   return DEFAULT_LOCALE;
 }
-
-/** Site path in a language: Uzbek has no prefix, the others get /ru or /en. */
-export function localePath(locale: Locale, path: string): string {
-  return locale === DEFAULT_LOCALE ? path : `/${locale}${path}`;
-}

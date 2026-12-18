@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { ApiRequestError } from '@/lib/client/api';
 import { useApiFetch } from '@/lib/client/api-context';
 import { PRO_HREF } from '@/lib/routes';
+import { useInMiniApp } from '@/lib/tma/mini-app';
 import type { StartAttemptResponse } from '@/lib/shared/practice';
 
 export function StartMistakes({ resumable }: { resumable: boolean }) {
@@ -16,6 +17,7 @@ export function StartMistakes({ resumable }: { resumable: boolean }) {
   const apiFetch = useApiFetch();
   const [starting, setStarting] = useState(false);
   const t = useTranslations('mistakes');
+  const inMiniApp = useInMiniApp();
 
   async function start() {
     setStarting(true);
@@ -26,7 +28,7 @@ export function StartMistakes({ resumable }: { resumable: boolean }) {
       });
       router.push(`/practice/test/${result.attemptId}`);
     } catch (error) {
-      if (error instanceof ApiRequestError && error.code === 'PRO_REQUIRED') {
+      if (error instanceof ApiRequestError && error.code === 'PRO_REQUIRED' && !inMiniApp) {
         router.push(PRO_HREF);
         return;
       }

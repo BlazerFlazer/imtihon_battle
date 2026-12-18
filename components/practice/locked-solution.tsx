@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { PRO_HREF } from '@/lib/routes';
 import { Button } from '@/components/ui/button';
+import { WebOnly } from '@/lib/tma/mini-app';
 
 /**
  * Teaser for the PRO step-by-step solution. The real text is never sent to free users,
@@ -26,9 +27,11 @@ export function LockedSolution() {
           <Lock className="size-5" aria-hidden="true" />
         </span>
         <p className="text-sm font-bold">{t('text')}</p>
-        <Button asChild variant="pro" size="sm">
-          <Link href={PRO_HREF}>{t('unlock')}</Link>
-        </Button>
+        <WebOnly>
+          <Button asChild variant="pro" size="sm">
+            <Link href={PRO_HREF}>{t('unlock')}</Link>
+          </Button>
+        </WebOnly>
       </div>
     </div>
   );

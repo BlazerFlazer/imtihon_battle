@@ -23,9 +23,7 @@ export default function NotFound() {
           <h1 className="mt-2 font-display text-[1.75rem] leading-tight sm:text-[2.25rem]">
             {t('notFound.title')}
           </h1>
-          <p className="mt-3 max-w-prose text-base text-ink-soft">
-            {t('notFound.text')}
-          </p>
+          <p className="mt-3 max-w-prose text-base text-ink-soft">{t('notFound.text')}</p>
           <Button asChild className="mt-6">
             <Link href="/">
               <House />

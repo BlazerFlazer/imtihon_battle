@@ -20,6 +20,7 @@ import { Switch } from '@/components/ui/switch';
 import { ApiRequestError } from '@/lib/client/api';
 import { useApiFetch } from '@/lib/client/api-context';
 import { PRO_HREF } from '@/lib/routes';
+import { useInMiniApp } from '@/lib/tma/mini-app';
 import { PRACTICE_SECONDS_PER_QUESTION } from '@/lib/shared/constants';
 import type { StartAttemptResponse } from '@/lib/shared/practice';
 
@@ -50,6 +51,17 @@ export function StartTopic({
   const [starting, setStarting] = useState(false);
   const [paywall, setPaywall] = useState(limitReached);
   const t = useTranslations('practice.start');
+  const inMiniApp = useInMiniApp();
+
+  if (locked && inMiniApp) {
+    // No way to buy inside Telegram: just mark the topic as PRO.
+    return (
+      <span className="inline-flex items-center gap-1.5 text-sm font-bold text-ink-soft">
+        <Lock className="size-4" aria-hidden="true" />
+        PRO
+      </span>
+    );
+  }
 
   if (locked) {
     return (
@@ -71,7 +83,7 @@ export function StartTopic({
     } catch (error) {
       if (error instanceof ApiRequestError && error.code === 'DAILY_LIMIT') {
         setPaywall(true);
-      } else if (error instanceof ApiRequestError && error.code === 'PRO_REQUIRED') {
+      } else if (error instanceof ApiRequestError && error.code === 'PRO_REQUIRED' && !inMiniApp) {
         router.push(PRO_HREF);
       } else {
         toast.error(error instanceof ApiRequestError ? error.message : t('failed'));

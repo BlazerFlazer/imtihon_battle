@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { Brand } from '@/components/brand';
 import { Button } from '@/components/ui/button';
+import { WebOnly } from '@/lib/tma/mini-app';
 import { AUTHOR_TELEGRAM_URL, AUTHOR_TELEGRAM_USERNAME } from '@/lib/shared/constants';
 
 // Ghost-style links: the handwritten underline draws in on hover.
@@ -36,11 +37,13 @@ export function SiteFooter() {
                 {t('nav.leaderboard')}
               </Link>
             </li>
-            <li>
-              <Link href={'/pro'} className={linkClass}>
-                {t('nav.pro')}
-              </Link>
-            </li>
+            <WebOnly>
+              <li>
+                <Link href={'/pro'} className={linkClass}>
+                  {t('nav.pro')}
+                </Link>
+              </li>
+            </WebOnly>
           </ul>
         </nav>
         <div>

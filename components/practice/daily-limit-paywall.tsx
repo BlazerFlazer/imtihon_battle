@@ -7,6 +7,7 @@ import { Link } from '@/i18n/navigation';
 import { PRO_HREF } from '@/lib/routes';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { WebOnly } from '@/lib/tma/mini-app';
 import { FREE_DAILY_QUESTION_LIMIT } from '@/lib/shared/constants';
 import { cn } from '@/lib/utils';
 
@@ -58,23 +59,25 @@ export function DailyLimitPaywall({
         {left === null ? '––:––:––' : formatCountdown(left)}
       </p>
 
-      <div className="mt-6 w-full rounded-card border-2 border-edge bg-card p-5 text-left shadow-(--elev-sticker)">
-        <p className="flex items-center gap-2 font-display">
-          <Crown className="size-5 text-pro-to" aria-hidden="true" />
-          {t('keepGoing')}
-        </p>
-        <ul className="mt-3 flex flex-col gap-2">
-          {perks.map((perk) => (
-            <li key={perk} className="flex items-start gap-2 text-sm">
-              <Check className="mt-0.5 size-4 shrink-0 text-success-ink" aria-hidden="true" />
-              {t(perk)}
-            </li>
-          ))}
-        </ul>
-        <Button asChild variant="pro" size="lg" fullWidth className="mt-5">
-          <Link href={PRO_HREF}>{t('getPro')}</Link>
-        </Button>
-      </div>
+      <WebOnly>
+        <div className="mt-6 w-full rounded-card border-2 border-edge bg-card p-5 text-left shadow-(--elev-sticker)">
+          <p className="flex items-center gap-2 font-display">
+            <Crown className="size-5 text-pro-to" aria-hidden="true" />
+            {t('keepGoing')}
+          </p>
+          <ul className="mt-3 flex flex-col gap-2">
+            {perks.map((perk) => (
+              <li key={perk} className="flex items-start gap-2 text-sm">
+                <Check className="mt-0.5 size-4 shrink-0 text-success-ink" aria-hidden="true" />
+                {t(perk)}
+              </li>
+            ))}
+          </ul>
+          <Button asChild variant="pro" size="lg" fullWidth className="mt-5">
+            <Link href={PRO_HREF}>{t('getPro')}</Link>
+          </Button>
+        </div>
+      </WebOnly>
 
       {onBack ? (
         <Button variant="ghost" className="mt-3" onClick={onBack}>

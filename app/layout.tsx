@@ -5,6 +5,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { Providers } from '@/components/providers';
+import { isMiniApp } from '@/lib/tma/surface';
 import { pickMessages } from '@/lib/i18n/messages';
 import { ogLocale } from '@/lib/i18n/seo';
 import { siteUrl } from '@/lib/i18n/site-url';
@@ -96,7 +97,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         </noscript>
         {/* Only what shared client components need; pages add their own namespaces. */}
         <NextIntlClientProvider messages={pickMessages(messages, ['common', 'errors'])}>
-          <Providers>{children}</Providers>
+          <Providers inMiniApp={await isMiniApp()}>{children}</Providers>
         </NextIntlClientProvider>
       </body>
     </html>

@@ -769,6 +769,11 @@
       "receiptAlt": "Yuborilgan chek",
       "openReceipt": "Chekni ochish",
       "fair": "PRO reytingda ustunlik bermaydi: reyting hamma uchun bir xil hisoblanadi."
+    },
+    "miniApp": {
+      "freeTitle": "Bepul tarif",
+      "freeText": "Kuniga {count} ta savol va asosiy mavzular.",
+      "activeText": "PRO {date} gacha faol."
     }
   },
   "tma": {
@@ -997,13 +1002,13 @@
       "start": "Boshlash va ilovani ochish",
       "battle": "Battle yaratish",
       "stats": "Mening statistikam",
-      "pro": "PRO obuna haqida",
+      "pro": "PRO holati",
       "settings": "Eslatmalar",
       "feedback": "Muallifga yozish",
       "menu": "Ilova"
     },
     "openApp": "Ilovani ochish",
-    "welcome": "{brand} — DTM va IELTSga doʻstlar bilan birga tayyorlaning.\n\n• Mavzular boʻyicha testlar va xatolar ustida ishlash\n• Jonli battlelar: 6 xonali kod bilan xonaga kiring\n• Haftalik reyting, seriya va nishonlar\n\nBuyruqlar: /battle — battle yaratish, /stats — statistikam, /pro — obuna, /settings — eslatmalar, /feedback — muallifga yozish.",
+    "welcome": "{brand} — DTM va IELTSga doʻstlar bilan birga tayyorlaning.\n\n• Mavzular boʻyicha testlar va xatolar ustida ishlash\n• Jonli battlelar: 6 xonali kod bilan xonaga kiring\n• Haftalik reyting, seriya va nishonlar\n\nBuyruqlar: /battle — battle yaratish, /stats — statistikam, /pro — PRO holati, /settings — eslatmalar, /feedback — muallifga yozish.",
     "roomWaiting": "Battle xonasi {code} sizni kutmoqda!",
     "joinBattle": "Battlega kirish",
     "pickSubject": "Qaysi fan boʻyicha battle oʻynaymiz?",
@@ -1028,12 +1033,8 @@
     "openProfile": "Profilni ochish",
     "pro": {
       "free": "Bepul: kuniga {limit} ta savol va asosiy mavzular.",
-      "pro": "PRO: cheksiz savollar, premium mavzular, toʻliq yechimlar va chuqur tahlil.",
-      "fair": "Reytingdagi oʻrin pulga bogʻliq emas: PRO hech qanday XP bermaydi.",
-      "price": "• {plan} — {price}",
-      "how": "Toʻlov karta orqali: chek rasmini yuborasiz, admin tasdiqlaydi."
+      "active": "⭐ PRO {date} gacha faol."
     },
-    "getPro": "PRO olish",
     "feedback": "Gʻoya bormi yoki xato topdingizmi? Loyiha muallifiga toʻgʻridan-toʻgʻri yozing — har bir xabar oʻqiladi.",
     "writeAuthor": "Muallifga yozish",
     "settings": {
@@ -1070,15 +1071,6 @@
       "approve": "✅ Tasdiqlash",
       "reject": "❌ Rad etish",
       "back": "⬅️ Orqaga",
-      "receivedTitle": "Chekingiz qabul qilindi.",
-      "receivedPlan": "{plan} — {amount}.",
-      "receivedText": "Administrator tekshirgach, natijani shu yerda yuboramiz.",
-      "approvedTitle": "PRO faollashtirildi!",
-      "approvedUntil": "Obuna {date}gacha amal qiladi.",
-      "approvedText": "Cheksiz savollar, bosqichma-bosqich yechimlar va «Xatolar ustida ishlash» endi ochiq.",
-      "rejectedTitle": "Toʻlov tasdiqlanmadi.",
-      "rejectedText": "Xato deb hisoblasangiz, @policecoding ga yozing. Qayta toʻlash uchun PRO boʻlimini oching.",
-      "view": "Toʻlovni koʻrish",
       "fileMissing": "⚠️ Chek faylini oʻqib boʻlmadi.",
       "unknown": "Nomaʼlum amal.",
       "adminOnly": "Bu tugmalar faqat administratorlar uchun.",

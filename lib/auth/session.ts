@@ -4,7 +4,7 @@ import { after, type NextRequest, type NextResponse } from 'next/server';
 import { cache } from 'react';
 import { db, type User } from '@/lib/db';
 import { ApiError, forbidden, unauthorized } from '@/lib/api/errors';
-import { SESSION_COOKIE, sessionCookieOptions } from './cookies';
+import { MINI_APP_COOKIE, SESSION_COOKIE, sessionCookieOptions } from './cookies';
 import {
   signSession,
   verifySession,
@@ -72,6 +72,8 @@ export async function setWebSession(
 ): Promise<void> {
   const { token } = await signSession({ userId: user.id, role: user.role, kind: 'web' });
   response.cookies.set(SESSION_COOKIE, token, sessionCookieOptions(WEB_SESSION_MAX_AGE_SECONDS));
+  // A website sign-in: this browser is no longer the Mini App.
+  response.cookies.set(MINI_APP_COOKIE, '', sessionCookieOptions(0));
 }
 
 /**
@@ -85,12 +87,15 @@ export async function setMiniAppWebSession(
 ): Promise<void> {
   const { token } = await signSession({ userId: user.id, role: user.role, kind: 'web' });
   const secure = process.env.NODE_ENV === 'production';
-  response.cookies.set(SESSION_COOKIE, token, {
+  const options = {
     ...sessionCookieOptions(WEB_SESSION_MAX_AGE_SECONDS),
     ...(secure ? { sameSite: 'none' as const, partitioned: true } : {}),
-  });
+  };
+  response.cookies.set(SESSION_COOKIE, token, options);
+  response.cookies.set(MINI_APP_COOKIE, '1', options);
 }
 
 export function clearWebSession(response: NextResponse): void {
   response.cookies.set(SESSION_COOKIE, '', sessionCookieOptions(0));
+  response.cookies.set(MINI_APP_COOKIE, '', sessionCookieOptions(0));
 }

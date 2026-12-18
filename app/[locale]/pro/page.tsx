@@ -12,6 +12,7 @@ import { listPayments } from '@/lib/payments/service';
 import { FREE_DAILY_QUESTION_LIMIT } from '@/lib/shared/constants';
 import { formatDateTime, formatDay, formatUzs } from '@/lib/shared/format';
 import type { PaymentStatus } from '@/lib/shared/payments';
+import { isMiniApp } from '@/lib/tma/surface';
 import { cn } from '@/lib/utils';
 import { PlanPicker } from './_components/plan-picker';
 
@@ -51,10 +52,37 @@ async function CellValue({ value, pro }: { value: Cell; pro?: boolean }) {
   return <span className="font-bold">{value}</span>;
 }
 
+/**
+ * Inside Telegram only the status is shown: Telegram allows paid digital goods in Mini Apps for
+ * Stars alone, so plans, prices and payments live on the website.
+ */
+async function MiniAppStatus({ isPro, proUntil }: { isPro: boolean; proUntil: Date | null }) {
+  const locale = await getLocale();
+  const t = await getTranslations('pro');
+  return (
+    <AppShell>
+      <section className="max-w-3xl overflow-hidden rounded-card border-2 border-edge bg-gradient-pro p-3 shadow-(--elev-sticker)">
+        <div className="relative rounded-[6px] border border-white/60 bg-fluted p-5 text-pro-foreground sm:p-7">
+          <Crown className="absolute top-5 right-5 size-7" aria-hidden="true" />
+          <h1 className="pr-10 font-display text-[1.75rem] leading-[1.15] text-balance">
+            {isPro ? t('titlePro') : t('miniApp.freeTitle')}
+          </h1>
+          <p className="mt-3 text-base font-semibold text-pretty">
+            {isPro && proUntil
+              ? t('miniApp.activeText', { date: formatDay(proUntil, locale) })
+              : t('miniApp.freeText', { count: FREE_DAILY_QUESTION_LIMIT })}
+          </p>
+        </div>
+      </section>
+    </AppShell>
+  );
+}
+
 export default async function ProPage() {
   const user = await getCurrentUser();
   if (!user) return redirectTo('/login?next=/pro');
   const isPro = isProActive(user);
+  if (await isMiniApp()) return <MiniAppStatus isPro={isPro} proUntil={user.proUntil} />;
   const payments = await listPayments(user.id, 5);
   const pending = payments.find((payment) => payment.status === 'PENDING');
   const locale = await getLocale();

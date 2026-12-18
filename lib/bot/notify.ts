@@ -1,31 +1,13 @@
 import 'server-only';
 import { GrammyError, InputFile } from 'grammy';
-import { db, type User } from '@/lib/db';
-import { publicAppUrl } from '@/lib/env.server';
+import { db } from '@/lib/db';
 import { receiptStore } from '@/lib/storage/receipts';
 import type { Locale } from '@/lib/shared/constants';
 import { RECEIPT_TYPES } from '@/lib/shared/payments';
 import { adminChatIds } from './admins';
 import { botApi } from './api';
-import { botLocale, botTranslator, localePath } from './i18n';
-import {
-  adminPaymentCaption,
-  receiptReceivedText,
-  reviewKeyboard,
-  type InlineKeyboard,
-} from './messages';
-
-/** Link button back to the payment's page; only on HTTPS deployments (Telegram refuses others). */
-export function paymentLinkKeyboard(
-  paymentId: string,
-  locale: Locale = 'uz',
-): InlineKeyboard | undefined {
-  const base = publicAppUrl();
-  if (!base) return undefined;
-  const text = botTranslator(locale)('bot.payment.view');
-  const url = `${base}${localePath(locale, `/pro/payments/${paymentId}`)}`;
-  return { inline_keyboard: [[{ text, url }]] };
-}
+import { botLocale, botTranslator } from './i18n';
+import { adminPaymentCaption, reviewKeyboard } from './messages';
 
 /** Saved language of each admin chat (Uzbek for an env-only admin who never signed in). */
 async function adminLocales(chatIds: bigint[]): Promise<Map<bigint, Locale>> {
@@ -34,28 +16,6 @@ async function adminLocales(chatIds: bigint[]): Promise<Map<bigint, Locale>> {
     select: { telegramId: true, language: true },
   });
   return new Map(users.map((user) => [user.telegramId, botLocale(user.language)]));
-}
-
-/** Messages a user; failures (bot blocked, never started) are logged, not thrown. */
-export async function notifyUser(
-  user: Pick<User, 'id' | 'telegramId' | 'isBanned'>,
-  html: string,
-  replyMarkup?: InlineKeyboard,
-): Promise<void> {
-  if (user.isBanned) return;
-  try {
-    await botApi().sendMessage(user.telegramId.toString(), html, {
-      parse_mode: 'HTML',
-      link_preview_options: { is_disabled: true },
-      ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
-    });
-  } catch (error) {
-    if (error instanceof GrammyError && error.error_code === 403) {
-      await db.user.update({ where: { id: user.id }, data: { botStarted: false } });
-      return;
-    }
-    console.warn('[bot] could not message user', user.id, describe(error));
-  }
 }
 
 function describe(error: unknown): string {
@@ -113,11 +73,4 @@ export async function notifyNewReceipt(paymentId: string): Promise<void> {
       console.error('[bot] admin alert failed', chat, describe(error));
     }
   }
-
-  const locale = botLocale(payment.user.language);
-  await notifyUser(
-    payment.user,
-    receiptReceivedText(payment, locale),
-    paymentLinkKeyboard(paymentId, locale),
-  );
 }

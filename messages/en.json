@@ -769,6 +769,11 @@
       "receiptAlt": "Submitted receipt",
       "openReceipt": "Open receipt",
       "fair": "PRO gives no edge on the leaderboard: it’s counted the same for everyone."
+    },
+    "miniApp": {
+      "freeTitle": "Free plan",
+      "freeText": "{count, plural, one {# question} other {# questions}} a day and the core topics.",
+      "activeText": "PRO is active until {date}."
     }
   },
   "tma": {
@@ -997,13 +1002,13 @@
       "start": "Start and open the app",
       "battle": "Create a battle",
       "stats": "My stats",
-      "pro": "About PRO",
+      "pro": "PRO status",
       "settings": "Reminders",
       "feedback": "Message the author",
       "menu": "App"
     },
     "openApp": "Open the app",
-    "welcome": "{brand} — prepare for DTM and IELTS together with friends.\n\n• Topic tests and fixing your mistakes\n• Live battles: join a room with a 6-digit code\n• Weekly leaderboard, streaks and badges\n\nCommands: /battle — create a battle, /stats — my stats, /pro — subscription, /settings — reminders, /feedback — message the author.",
+    "welcome": "{brand} — prepare for DTM and IELTS together with friends.\n\n• Topic tests and fixing your mistakes\n• Live battles: join a room with a 6-digit code\n• Weekly leaderboard, streaks and badges\n\nCommands: /battle — create a battle, /stats — my stats, /pro — PRO status, /settings — reminders, /feedback — message the author.",
     "roomWaiting": "Battle room {code} is waiting for you!",
     "joinBattle": "Join the battle",
     "pickSubject": "Which subject shall we battle in?",
@@ -1028,12 +1033,8 @@
     "openProfile": "Open profile",
     "pro": {
       "free": "Free: {limit} questions a day and the core topics.",
-      "pro": "PRO: unlimited questions, premium topics, full solutions and in-depth analysis.",
-      "fair": "Your leaderboard place doesn’t depend on money: PRO gives no XP.",
-      "price": "• {plan} — {price}",
-      "how": "Pay by card: you send a photo of the receipt and an admin approves it."
+      "active": "⭐ PRO is active until {date}."
     },
-    "getPro": "Get PRO",
     "feedback": "Got an idea or found a bug? Message the project’s author directly — every message is read.",
     "writeAuthor": "Message the author",
     "settings": {
@@ -1070,15 +1071,6 @@
       "approve": "✅ Approve",
       "reject": "❌ Reject",
       "back": "⬅️ Back",
-      "receivedTitle": "Your receipt has been received.",
-      "receivedPlan": "{plan} — {amount}.",
-      "receivedText": "Once the administrator checks it, we’ll send the result here.",
-      "approvedTitle": "PRO is on!",
-      "approvedUntil": "Your subscription runs until {date}.",
-      "approvedText": "Unlimited questions, step-by-step solutions and “Fix your mistakes” are now unlocked.",
-      "rejectedTitle": "Payment not approved.",
-      "rejectedText": "If you think this is a mistake, message @policecoding. To pay again, open the PRO section.",
-      "view": "View payment",
       "fileMissing": "⚠️ Couldn’t read the receipt file.",
       "unknown": "Unknown action.",
       "adminOnly": "These buttons are for administrators only.",

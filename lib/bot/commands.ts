@@ -13,10 +13,9 @@ import {
   AUTHOR_TELEGRAM_URL,
   BATTLE_DEFAULT_QUESTIONS,
   FREE_DAILY_QUESTION_LIMIT,
-  PRO_PLANS,
   type Locale,
 } from '@/lib/shared/constants';
-import { formatDay, formatNumber, formatUzs } from '@/lib/shared/format';
+import { formatDay, formatNumber } from '@/lib/shared/format';
 import { localize, type LocalizedText } from '@/lib/shared/localized';
 import { currentStreak, dateKeyToDate } from '@/lib/shared/progression';
 import { botLocale, botTranslator } from './i18n';
@@ -189,29 +188,17 @@ async function handleStats(ctx: Context) {
   });
 }
 
+/** The PRO status only: no prices or purchase inside Telegram (paid digital goods there are Stars-only). */
 async function handlePro(ctx: Context) {
-  const locale = await localeOf(ctx);
+  if (!ctx.from) return;
+  const user = await db.user.findUnique({ where: { telegramId: BigInt(ctx.from.id) } });
+  const locale = botLocale(user?.language, ctx.from.language_code);
   const t = botTranslator(locale);
-  const prices = PRO_PLANS.map((plan) =>
-    t('bot.pro.price', {
-      plan: t('common.monthsN', { count: plan.months }),
-      price: formatUzs(plan.priceUzs, locale),
-    }),
-  );
-  await ctx.reply(
-    [
-      '<b>Imtihon Battle PRO</b>',
-      '',
-      t('bot.pro.free', { limit: FREE_DAILY_QUESTION_LIMIT }),
-      t('bot.pro.pro'),
-      t('bot.pro.fair'),
-      '',
-      ...prices,
-      '',
-      t('bot.pro.how'),
-    ].join('\n'),
-    { parse_mode: 'HTML', ...keyboard([miniAppButton(t('bot.getPro'), 'pro')]) },
-  );
+  const text =
+    user && isProActive(user) && user.proUntil
+      ? t('bot.pro.active', { date: `<b>${formatDay(user.proUntil, locale)}</b>` })
+      : t('bot.pro.free', { limit: FREE_DAILY_QUESTION_LIMIT });
+  await ctx.reply(text, { parse_mode: 'HTML' });
 }
 
 async function handleFeedback(ctx: Context) {

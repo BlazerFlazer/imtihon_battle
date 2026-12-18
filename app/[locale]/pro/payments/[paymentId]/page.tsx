@@ -7,6 +7,7 @@ import { redirectTo } from '@/lib/i18n/server';
 import { AppShell } from '@/components/app-shell';
 import { Button } from '@/components/ui/button';
 import { getCurrentUser } from '@/lib/auth/session';
+import { isMiniApp } from '@/lib/tma/surface';
 import { isProActive } from '@/lib/auth/users';
 import { getUserPayment } from '@/lib/payments/service';
 import { formatDateTime, formatDay, formatUzs } from '@/lib/shared/format';
@@ -25,6 +26,8 @@ export default async function PaymentStatusPage({
   params: Promise<{ paymentId: string }>;
 }) {
   const { paymentId } = await params;
+  // Payments happen on the website only; inside Telegram the PRO page shows the status.
+  if (await isMiniApp()) return redirectTo('/pro');
   const user = await getCurrentUser();
   if (!user) return redirectTo(`/login?next=/pro/payments/${paymentId}`);
   const payment = await getUserPayment(user.id, paymentId);

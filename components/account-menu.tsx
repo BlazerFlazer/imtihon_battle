@@ -17,6 +17,7 @@ import { DropdownMenu } from 'radix-ui';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Avatar } from '@/components/ui/avatar';
+import { WebOnly } from '@/lib/tma/mini-app';
 import { Badge } from '@/components/ui/badge';
 import { apiFetch, ApiRequestError } from '@/lib/client/api';
 import { AUTHOR_TELEGRAM_URL } from '@/lib/shared/constants';
@@ -96,12 +97,14 @@ export function AccountMenu({ user }: { user: SessionUser }) {
               {t('friends')}
             </Link>
           </DropdownMenu.Item>
-          <DropdownMenu.Item asChild className={itemClass}>
-            <Link href={'/pro'}>
-              <Crown />
-              {t('pro')}
-            </Link>
-          </DropdownMenu.Item>
+          <WebOnly>
+            <DropdownMenu.Item asChild className={itemClass}>
+              <Link href={'/pro'}>
+                <Crown />
+                {t('pro')}
+              </Link>
+            </DropdownMenu.Item>
+          </WebOnly>
           <DropdownMenu.Item
             className={itemClass}
             onSelect={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
