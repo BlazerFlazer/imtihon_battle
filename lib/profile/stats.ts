@@ -1,4 +1,5 @@
 import 'server-only';
+import { HIDDEN_BADGES } from '@/lib/shared/ranking';
 import { db, type User } from '@/lib/db';
 import { isProActive } from '@/lib/auth/users';
 import { activityRange, fillActivity } from '@/lib/shared/activity';
@@ -83,6 +84,10 @@ export async function getProfileOverview(user: User): Promise<ProfileOverview> {
     getWeakTopics(user.id, TOPIC_LIST_SIZE),
     activityCounts(user.id, from),
     db.badge.findMany({
+      // Surprise and secret badges stay hidden until earned.
+      where: {
+        OR: [{ code: { notIn: [...HIDDEN_BADGES] } }, { users: { some: { userId: user.id } } }],
+      },
       orderBy: { order: 'asc' },
       include: { users: { where: { userId: user.id }, select: { awardedAt: true } } },
     }),

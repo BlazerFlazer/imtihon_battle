@@ -10,6 +10,9 @@ export const BADGE_CODES = [
 ] as const;
 export type BadgeCode = (typeof BADGE_CODES)[number];
 
+/** Badges not listed as "still to earn": the rare post-battle one and the secret one. */
+export const HIDDEN_BADGES = ['LUCKY', 'YUZLIK'] as const;
+
 export const STREAK_BADGES: ReadonlyArray<{ code: BadgeCode; days: number }> = [
   { code: 'STREAK_7', days: 7 },
   { code: 'STREAK_30', days: 30 },

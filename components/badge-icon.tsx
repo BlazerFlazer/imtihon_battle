@@ -1,5 +1,15 @@
 import type { ComponentType } from 'react';
-import { Fire, Lightning, Medal, Star, Target, Trophy, type IconProps } from '@/components/icons';
+import {
+  Clover,
+  Fire,
+  Lightning,
+  Medal,
+  SealCheck,
+  Star,
+  Target,
+  Trophy,
+  type IconProps,
+} from '@/components/icons';
 import { cn } from '@/lib/utils';
 
 // Icons instead of the emoji stored with the badge: emoji render differently on every device.
@@ -10,6 +20,8 @@ const icons: Record<string, ComponentType<IconProps>> = {
   STREAK_30: Lightning,
   CORRECT_100: Medal,
   PERFECT_TEST: Star,
+  LUCKY: Clover,
+  YUZLIK: SealCheck,
 };
 
 const sizes = {
