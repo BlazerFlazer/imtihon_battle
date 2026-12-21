@@ -167,7 +167,7 @@ async function handleStats(ctx: Context) {
   const place = (rank: number | undefined) =>
     rank ? `<b>${t('bot.stats.place', { rank })}</b>` : t('bot.stats.noPlace');
   const streakDays = t('common.days', {
-    count: currentStreak(user.streak, user.lastActiveDate),
+    count: currentStreak(user.streak, user.lastActiveDate, undefined, user.lastFreezeWeek),
   });
   const lines = [
     t('bot.stats.title', { name: `<b>${escapeHtml(user.firstName)}</b>` }),

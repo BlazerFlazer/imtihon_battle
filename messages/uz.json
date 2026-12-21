@@ -157,7 +157,9 @@
     "NETWORK": "Internet aloqasini tekshiring va qayta urinib koʻring.",
     "ANSWER_NOT_SENT": "Javob yuborilmadi.",
     "COPY_FAILED": "Nusxalab boʻlmadi. Matnni qoʻlda belgilang.",
-    "LOGIN_FAILED": "Kirib boʻlmadi."
+    "LOGIN_FAILED": "Kirib boʻlmadi.",
+    "NOT_ANSWERED": "Avval savolga javob bering.",
+    "TITLE_NOT_OWNED": "Bu unvon hali sizda yoʻq."
   },
   "landing": {
     "metaTitle": "Imtihon Battle: DTM va IELTSga doʻstlar bilan tayyorgarlik",

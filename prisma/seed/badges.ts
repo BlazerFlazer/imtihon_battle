@@ -68,4 +68,24 @@ export const badges: SeedBadge[] = [
       en: '10 out of 10 in a test',
     },
   },
+  {
+    code: 'LUCKY',
+    icon: '',
+    title: { uz: 'Omadli', ru: 'Везунчик', en: 'Lucky' },
+    description: {
+      uz: 'Battledan keyin kamdan-kam chiqadigan sovgʻa',
+      ru: 'Редкая награда после батла',
+      en: 'A rare reward after a battle',
+    },
+  },
+  {
+    code: 'YUZLIK',
+    icon: '',
+    title: { uz: 'Yuzlik', ru: 'Сотня', en: 'Hundred' },
+    description: {
+      uz: 'Bir haftada roppa-rosa 100 ta toʻgʻri javob',
+      ru: 'Ровно 100 верных ответов за неделю',
+      en: 'Exactly 100 correct answers in one week',
+    },
+  },
 ];

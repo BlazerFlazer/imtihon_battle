@@ -31,6 +31,7 @@ export async function upsertTelegramUser(profile: TelegramProfile): Promise<User
       language: localeFromTelegram(profile.languageCode),
       role: isConfiguredAdmin ? 'ADMIN' : 'STUDENT',
       lastSeenAt: now,
+      onboardingSteps: { create: { step: 'SIGNED_IN' } },
     },
     update: {
       firstName: profile.firstName,
@@ -64,6 +65,6 @@ export function toSessionUser(user: User): SessionUser {
     proUntil: user.proUntil?.toISOString() ?? null,
     xp: user.xp,
     level: user.level,
-    streak: currentStreak(user.streak, user.lastActiveDate),
+    streak: currentStreak(user.streak, user.lastActiveDate, undefined, user.lastFreezeWeek),
   };
 }

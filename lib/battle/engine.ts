@@ -5,6 +5,9 @@ import { isProActive } from '@/lib/auth/users';
 import { db, Prisma, type User } from '@/lib/db';
 import { optionOrder, toDisplayIndex, toOriginalIndex } from '@/lib/practice/shuffle';
 import { activeToday, grantBadges, touchStreak } from '@/lib/progress/achievements';
+import { bumpDailyGoal, completeOnboardingStep } from '@/lib/progress/habits';
+import { rollBattleRewards } from '@/lib/progress/rewards';
+import { grantTitles, isNightInTashkent } from '@/lib/progress/titles';
 import {
   BATTLE_FALLBACK_GRACE_MS,
   BATTLE_MAX_PLAYERS,
@@ -484,11 +487,20 @@ export async function submitBattleAnswer(
           "total" = "TopicStat"."total" + 1,
           "lastWrongAt" = COALESCE(EXCLUDED."lastWrongAt", "TopicStat"."lastWrongAt"),
           "lastAnsweredAt" = EXCLUDED."lastAnsweredAt"`;
+      await bumpDailyGoal(tx, user.id, now, user.dailyGoal);
       // A battle answer keeps the streak going; once a day, so the hot path stays one query lighter.
-      if (!activeToday(user.lastActiveDate, now)) {
-        const streak = await touchStreak(tx, user.id, now);
-        await grantBadges(tx, user.id, now, { streak });
+      const streak = activeToday(user.lastActiveDate, now)
+        ? null
+        : await touchStreak(tx, user.id, now);
+      const night = isNightInTashkent(now);
+      if (streak || night || isCorrect) {
+        await grantTitles(tx, user.id, now, {
+          streak,
+          nightAnswer: night,
+          ...(isCorrect ? { correctInTopicId: question.topicId } : {}),
+        });
       }
+      if (streak) await grantBadges(tx, user.id, now, { streak });
     });
   } catch (error) {
     if (isUniqueViolation(error)) throw new ApiError(409, 'ALREADY_ANSWERED');
@@ -562,11 +574,23 @@ async function finishBattle(code: string, battleId: string, lastIndex: number): 
       const players = await tx.battlePlayer.findMany({ where: { battleId } });
       for (const player of rankPlayers(players)) {
         await tx.battlePlayer.update({ where: { id: player.id }, data: { rank: player.rank } });
+        await completeOnboardingStep(tx, player.userId, 'FIRST_BATTLE');
         await grantBadges(tx, player.userId, now, {
           wonBattle: player.rank === 1 && players.length >= BATTLE_RANKED_MIN_PLAYERS,
           answeredCorrectly: player.correctCount > 0,
+          battleFinished: true,
         });
         const { xp, rankedXp } = battleXp(player.score, player.rank, players.length);
+        // Surprise rewards only where XP counts for the ranking (two or more players).
+        if (rankedXp > 0) {
+          await rollBattleRewards(tx, {
+            userId: player.userId,
+            battleId,
+            battleXp: xp,
+            weekKey,
+            now,
+          });
+        }
         if (xp === 0) continue;
         const user = await tx.user.update({
           where: { id: player.userId },

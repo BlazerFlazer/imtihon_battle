@@ -41,8 +41,8 @@ export default async function DashboardPage() {
     getCatalog(),
     getMyPlaces(user),
   ]);
-  const streak = currentStreak(user.streak, user.lastActiveDate);
-  const atRisk = streakAtRisk(user.streak, user.lastActiveDate);
+  const streak = currentStreak(user.streak, user.lastActiveDate, undefined, user.lastFreezeWeek);
+  const atRisk = streakAtRisk(user.streak, user.lastActiveDate, undefined, user.lastFreezeWeek);
   const locale = await getLocale();
   const t = await getTranslations('dashboard');
   const tc = await getTranslations('common');

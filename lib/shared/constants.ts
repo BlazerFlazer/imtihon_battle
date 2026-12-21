@@ -51,8 +51,12 @@ export const WEAK_TOPIC_MIN_ANSWERS = 5;
 // ── Live battles ───────────────────────────────────────────────────────
 export const BATTLE_CODE_LENGTH = 6;
 export const BATTLE_QUESTION_TIME_MS = 15_000;
+/** Time per question a host may pick in the battle builder. */
+export const BATTLE_MIN_SECONDS_PER_QUESTION = 10;
+export const BATTLE_MAX_SECONDS_PER_QUESTION = 30;
+export const BATTLE_TITLE_MAX_LENGTH = 40;
 export const BATTLE_MIN_QUESTIONS = 5;
-export const BATTLE_MAX_QUESTIONS = 20;
+export const BATTLE_MAX_QUESTIONS = 30;
 export const BATTLE_DEFAULT_QUESTIONS = 10;
 export const BATTLE_MAX_PLAYERS = 100;
 /** Points for a correct answer, plus up to the same amount again for speed. */
@@ -71,6 +75,29 @@ export const BATTLE_FALLBACK_GRACE_MS = 4_000;
 export const BATTLE_RANKED_MIN_PLAYERS = 2;
 /** The podium XP bonus needs at least this many players. */
 export const BATTLE_PODIUM_MIN_PLAYERS = 3;
+
+// ── Habits ─────────────────────────────────────────────────────────────
+/** Daily goal in questions (practice and battles together). */
+export const DAILY_GOAL_DEFAULT = 10;
+export const DAILY_GOAL_MIN = 5;
+export const DAILY_GOAL_MAX = 50;
+/** Streak lengths with a one-time full-screen moment and a title. */
+export const STREAK_MILESTONES = [7, 30, 100] as const;
+/** After a ranked battle each player has a 1 in N chance of double XP. */
+export const REWARD_BONUS_ODDS = 4;
+/** …and a 1 in N chance of the rare LUCKY badge. */
+export const REWARD_LUCKY_ODDS = 20;
+/** Correct answers in one week that earn the secret YUZLIK badge. */
+export const YUZLIK_WEEKLY_CORRECT = 100;
+/** A correct battle answer faster than this counts towards the "Tezkor" title. */
+export const QUICK_ANSWER_MS = 3_000;
+/** Tashkent hours that count as night for the "Tungi boyqush" title: 23:00–04:59. */
+export const NIGHT_HOURS = [23, 0, 1, 2, 3, 4] as const;
+/** The newcomer gift, opened after the first finished test: days of PRO, no payment, no renewal. */
+export const NEWCOMER_GIFT_PRO_DAYS = 3;
+/** Avatar frame colours a player can pick in the profile. */
+export const AVATAR_FRAMES = ['forest', 'lime', 'fuchsia', 'ink'] as const;
+export type AvatarFrame = (typeof AVATAR_FRAMES)[number];
 
 // ── Locales ────────────────────────────────────────────────────────────
 export const LOCALES = ['uz', 'ru', 'en'] as const;

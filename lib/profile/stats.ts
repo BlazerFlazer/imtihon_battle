@@ -140,7 +140,7 @@ export async function getProfileOverview(user: User): Promise<ProfileOverview> {
       xp: user.xp,
       levelCurrent: progress.current,
       levelNeeded: progress.needed,
-      streak: currentStreak(user.streak, user.lastActiveDate),
+      streak: currentStreak(user.streak, user.lastActiveDate, undefined, user.lastFreezeWeek),
       longestStreak: user.longestStreak,
       isPro: isProActive(user),
       proUntil: user.proUntil?.toISOString() ?? null,

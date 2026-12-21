@@ -84,18 +84,52 @@ function toDateKey(value: Date | string | null): string | null {
   return typeof value === 'string' ? value.slice(0, 10) : value.toISOString().slice(0, 10);
 }
 
+/** Monday (YYYY-MM-DD) of the week containing the day `key`. */
+export function weekStartOfKey(key: string): string {
+  const date = dateKeyToDate(key);
+  const offset = (date.getUTCDay() + 6) % 7; // Monday = 0
+  date.setUTCDate(date.getUTCDate() - offset);
+  return date.toISOString().slice(0, 10);
+}
+
+/**
+ * The missed days between the last active day and today that streak freezes would cover, or
+ * null when they cannot: each week has one freeze, and freezes are used in date order, so every
+ * missed day needs a week of its own after `lastFreezeWeek`. Empty when nothing was missed.
+ */
+export function freezeCover(
+  lastActive: Date | string | null,
+  today: string,
+  lastFreezeWeek: Date | string | null = null,
+): string[] | null {
+  const last = toDateKey(lastActive);
+  if (!last) return null;
+  const missed: string[] = [];
+  for (let day = shiftDateKey(last, 1); day < today; day = shiftDateKey(day, 1)) {
+    missed.push(day);
+    if (missed.length > 7) return null;
+  }
+  let usedWeek = toDateKey(lastFreezeWeek);
+  for (const day of missed) {
+    const week = weekStartOfKey(day);
+    if (usedWeek !== null && week <= usedWeek) return null;
+    usedWeek = week;
+  }
+  return missed;
+}
+
 /**
  * The streak as it stands today. The stored number is only updated on activity, so a run that
- * ended before yesterday reads as 0 without a nightly job.
+ * ended reads as 0 without a nightly job. Days a weekly freeze can still cover keep it alive.
  */
 export function currentStreak(
   streak: number,
   lastActiveDate: Date | string | null,
   now: Date = new Date(),
+  lastFreezeWeek: Date | string | null = null,
 ): number {
-  const last = toDateKey(lastActiveDate);
-  if (!last) return 0;
-  return last >= shiftDateKey(tashkentDateKey(now), -1) ? streak : 0;
+  if (!toDateKey(lastActiveDate)) return 0;
+  return freezeCover(lastActiveDate, tashkentDateKey(now), lastFreezeWeek) ? streak : 0;
 }
 
 /** True when the user has a streak going but has not been active yet today. */
@@ -103,9 +137,21 @@ export function streakAtRisk(
   streak: number,
   lastActiveDate: Date | string | null,
   now: Date = new Date(),
+  lastFreezeWeek: Date | string | null = null,
 ): boolean {
   const last = toDateKey(lastActiveDate);
-  return currentStreak(streak, lastActiveDate, now) > 0 && last !== tashkentDateKey(now);
+  return (
+    currentStreak(streak, lastActiveDate, now, lastFreezeWeek) > 0 && last !== tashkentDateKey(now)
+  );
+}
+
+/** Whether this week's freeze is still unused (a missed day this week would be covered). */
+export function freezeAvailable(
+  lastFreezeWeek: Date | string | null,
+  now: Date = new Date(),
+): boolean {
+  const used = toDateKey(lastFreezeWeek);
+  return used === null || used < tashkentWeekStartKey(now);
 }
 
 /** Next Monday 00:00 in Tashkent: when the weekly ranking starts over. */

@@ -69,6 +69,27 @@ enum ReportStatus {
   DISMISSED
 }
 
+enum ThemePreference {
+  SYSTEM
+  LIGHT
+  DARK
+}
+
+enum RewardKind {
+  /// The battle's XP once more: double XP for that battle (counts for the ranking too).
+  BONUS_XP
+  /// The rare LUCKY badge.
+  LUCKY_BADGE
+}
+
+enum OnboardingStepKind {
+  SIGNED_IN
+  EXAM_CHOSEN
+  FIRST_TEST
+  FIRST_BATTLE
+  FRIEND_INVITED
+}
+
 // ───────────────────────────── Users ─────────────────────────────
 
 model User {
@@ -96,6 +117,8 @@ model User {
   longestStreak  Int       @default(0)
   /// Last calendar day (Asia/Tashkent) with practice or a battle.
   lastActiveDate DateTime? @db.Date
+  /// Monday of the week whose streak freeze was used last (freezes are used in date order).
+  lastFreezeWeek DateTime? @db.Date
   /// Updated (throttled) on authenticated requests; "online now" = seen in the last few minutes.
   lastSeenAt     DateTime?
 
@@ -104,8 +127,21 @@ model User {
 
   /// True once the user has started the bot, so it may message them.
   botStarted           Boolean @default(false)
-  notifyDailyQuestion  Boolean @default(false)
+  notifyDailyQuestion  Boolean @default(true)
   notifyStreakReminder Boolean @default(true)
+
+  /// Questions per day the user aims for (practice and battles together).
+  dailyGoal       Int             @default(10)
+  soundEnabled    Boolean         @default(false)
+  theme           ThemePreference @default(SYSTEM)
+  /// The exam the user prepares for (DTM, IELTS); picked in "Profilingni tugat".
+  preferredExamId String?
+  /// Title shown under the name: one of the user's own UserTitle codes.
+  titleCode       String?
+  /// Avatar frame colour key (see lib/shared/profile-style.ts).
+  avatarFrame     String?
+  /// When the newcomer gift (3 days of PRO) was opened; null = not yet.
+  giftClaimedAt   DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -125,6 +161,14 @@ model User {
   friends          Friendship[]     @relation("FriendshipUser")
   friendOf         Friendship[]     @relation("FriendshipFriend")
   loginRequests    LoginRequest[]
+  streakFreezes    StreakFreeze[]
+  dailyGoals       DailyGoal[]
+  rewards          Reward[]
+  titles           UserTitle[]
+  questionRatings  QuestionRating[]
+  onboardingSteps  OnboardingStep[]
+  customBattles    CustomBattle[]
+  preferredExam    Exam?            @relation(fields: [preferredExamId], references: [id], onDelete: SetNull)
 
   @@index([rankedXp(sort: Desc)])
   @@index([createdAt])
@@ -158,6 +202,7 @@ model Exam {
   updatedAt   DateTime @updatedAt
 
   subjects Subject[]
+  users    User[]
 
   @@index([isPublished, order])
 }
@@ -174,9 +219,10 @@ model Subject {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  exam    Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
-  topics  Topic[]
-  battles Battle[]
+  exam          Exam           @relation(fields: [examId], references: [id], onDelete: Cascade)
+  topics        Topic[]
+  battles       Battle[]
+  customBattles CustomBattle[]
 
   @@unique([examId, slug])
   @@index([examId, order])
@@ -195,11 +241,12 @@ model Topic {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  subject    Subject       @relation(fields: [subjectId], references: [id], onDelete: Cascade)
-  questions  Question[]
-  topicStats TopicStat[]
-  attempts   TestAttempt[]
-  battles    Battle[]
+  subject       Subject        @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  questions     Question[]
+  topicStats    TopicStat[]
+  attempts      TestAttempt[]
+  battles       Battle[]
+  customBattles CustomBattle[]
 
   @@unique([subjectId, slug])
   @@index([subjectId, order])
@@ -230,6 +277,7 @@ model Question {
   battleAnswers BattleAnswer[]
   reports       QuestionReport[]
   dailyFeatures DailyQuestion[]
+  ratings       QuestionRating[]
 
   @@index([topicId, isPublished])
 }
@@ -350,15 +398,27 @@ model Battle {
   /// Index of the last question whose answer was revealed (question_ended); -1 before the first.
   revealedIndex     Int          @default(-1)
   revealedAt        DateTime?
+  /// Room name from the battle builder; null = the subject or topic name.
+  title             String?
+  /// Time per question; 15 s unless the host chose otherwise in the builder.
+  questionTimeMs    Int          @default(15000)
+  /// The builder preset this room was started from.
+  customBattleId    String?
+  /// "Meni yeng!": a room replaying the question set of this finished battle.
+  sourceBattleId    String?
   createdAt         DateTime     @default(now())
   startedAt         DateTime?
   finishedAt        DateTime?
 
-  host    User           @relation("BattleHost", fields: [hostId], references: [id], onDelete: Cascade)
-  subject Subject        @relation(fields: [subjectId], references: [id], onDelete: Cascade)
-  topic   Topic?         @relation(fields: [topicId], references: [id], onDelete: SetNull)
-  players BattlePlayer[]
-  answers BattleAnswer[]
+  host         User           @relation("BattleHost", fields: [hostId], references: [id], onDelete: Cascade)
+  subject      Subject        @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  topic        Topic?         @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  players      BattlePlayer[]
+  answers      BattleAnswer[]
+  rewards      Reward[]
+  customBattle CustomBattle?  @relation(fields: [customBattleId], references: [id], onDelete: SetNull)
+  sourceBattle Battle?        @relation("BattleRematch", fields: [sourceBattleId], references: [id], onDelete: SetNull)
+  rematches    Battle[]       @relation("BattleRematch")
 
   @@index([status, createdAt])
   @@index([hostId, createdAt(sort: Desc)])
@@ -401,6 +461,7 @@ model BattleAnswer {
   /// Rejects a second answer to the same question (double taps, retries).
   @@unique([battleId, userId, questionIndex])
   @@index([battleId, questionIndex])
+  @@index([userId, createdAt])
 }
 
 // ───────────────────────────── Badges ────────────────────────────
@@ -422,7 +483,7 @@ model Badge {
 model UserBadge {
   userId    String
   badgeId   String
-  awardedAt DateTime @default(now())
+  awardedAt DateTime  @default(now())
   /// Set once the user has seen the "new badge" celebration.
   seenAt    DateTime?
 
@@ -514,4 +575,129 @@ model LoginRequest {
 
   @@index([expiresAt])
   @@index([userId])
+}
+
+// ───────────────────────────── Habits ────────────────────────────
+
+/// A missed day covered by the weekly streak freeze: one per Tashkent week (Monday start),
+/// used automatically when the user comes back, so one missed day does not end the streak.
+model StreakFreeze {
+  userId    String
+  /// The missed day the freeze covered.
+  date      DateTime @db.Date
+  /// Monday of that day's week; unique per user, so a week has at most one freeze.
+  weekStart DateTime @db.Date
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, date])
+  @@unique([userId, weekStart])
+}
+
+/// Progress towards the daily goal: questions answered in practice and battles that day.
+model DailyGoal {
+  userId    String
+  date      DateTime  @db.Date
+  /// The goal as it was that day (User.dailyGoal can change later).
+  target    Int
+  progress  Int       @default(0)
+  reachedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, date])
+}
+
+/// A surprise reward after a battle, rolled on the server. Game rewards only (XP, badges).
+model Reward {
+  id        String     @id @default(cuid())
+  userId    String
+  kind      RewardKind
+  battleId  String?
+  xp        Int        @default(0)
+  createdAt DateTime   @default(now())
+  /// Set once the reward card has been shown.
+  seenAt    DateTime?
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  battle Battle? @relation(fields: [battleId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, battleId, kind])
+  @@index([userId, seenAt])
+}
+
+/// Titles earned by real activity. Names and descriptions live in the translations
+/// (profile.titles.<code>); the conditions are in lib/progress/titles.ts.
+model Title {
+  code      String   @id
+  /// How much of the activity the title needs (answers, days).
+  threshold Int
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  users UserTitle[]
+}
+
+model UserTitle {
+  userId    String
+  titleCode String
+  /// For per-subject titles ("Matematika jangchisi"); empty for the rest.
+  subjectId String    @default("")
+  awardedAt DateTime  @default(now())
+  /// Set once the "new title" stamp has been shown.
+  seenAt    DateTime?
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title Title @relation(fields: [titleCode], references: [code], onDelete: Cascade)
+
+  @@id([userId, titleCode, subjectId])
+  @@index([userId, seenAt])
+}
+
+/// "Savol qanchalik foydali?" after an answer: 1–5 stars, plus an optional difficulty 1–5.
+model QuestionRating {
+  userId     String
+  questionId String
+  usefulness Int?
+  difficulty Int?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@id([userId, questionId])
+  @@index([questionId])
+}
+
+/// "Profilingni tugat": steps the user has really done, recorded when they happen.
+model OnboardingStep {
+  userId      String
+  step        OnboardingStepKind
+  completedAt DateTime           @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, step])
+}
+
+/// A battle built by a player ("Oʻz battling"): rooms can be started from it again and again.
+model CustomBattle {
+  id                 String   @id @default(cuid())
+  ownerId            String
+  title              String
+  subjectId          String
+  topicId            String?
+  questionCount      Int
+  secondsPerQuestion Int
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  owner   User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  subject Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  topic   Topic?   @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  battles Battle[]
+
+  @@index([ownerId, updatedAt(sort: Desc)])
 }

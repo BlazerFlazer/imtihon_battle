@@ -1,3 +1,4 @@
+import type { DailyGoalView } from './habits';
 import type { Locale } from './constants';
 import type { LocalizedText } from './localized';
 
@@ -82,6 +83,8 @@ export interface AnswerResponse {
     streak: number | null;
     /** Badges this answer has just earned (shown by the badge celebration). */
     newBadges: number;
+    /** Today's goal after this answer; `reachedNow` only on the answer that reached it. */
+    goal: DailyGoalView & { reachedNow: boolean };
   };
 }
 

@@ -2,6 +2,7 @@ import 'server-only';
 import { randomInt } from 'node:crypto';
 import { ApiError, notFound } from '@/lib/api/errors';
 import { isProActive } from '@/lib/auth/users';
+import { completeOnboardingStep } from '@/lib/progress/habits';
 import { db, Prisma, type User } from '@/lib/db';
 import { battleDisplayName } from '@/lib/shared/battle';
 import { FRIEND_LIMIT } from '@/lib/shared/constants';
@@ -112,6 +113,8 @@ export async function acceptInvite(user: User, code: string): Promise<InviterVie
   const inviter = await findInviter(code);
   if (!inviter) throw notFound();
   await befriend(user.id, inviter.userId);
+  // The step belongs to the one who invited: their link brought a friend in.
+  await completeOnboardingStep(db, inviter.userId, 'FRIEND_INVITED');
   return inviter;
 }
 
@@ -153,6 +156,7 @@ export async function listFriends(user: User, now: Date = new Date()): Promise<F
           proUntil: true,
           streak: true,
           lastActiveDate: true,
+          lastFreezeWeek: true,
           weeklyXp: {
             where: { weekStart: dateKeyToDate(tashkentWeekStartKey(now)) },
             select: { xp: true },
@@ -168,7 +172,7 @@ export async function listFriends(user: User, now: Date = new Date()): Promise<F
       photoUrl: friend.photoUrl,
       level: friend.level,
       isPro: isProActive(friend, now),
-      streak: currentStreak(friend.streak, friend.lastActiveDate, now),
+      streak: currentStreak(friend.streak, friend.lastActiveDate, now, friend.lastFreezeWeek),
       weeklyXp: friend.weeklyXp[0]?.xp ?? 0,
     }))
     .sort((a, b) => b.weeklyXp - a.weeklyXp || a.name.localeCompare(b.name));

@@ -34,11 +34,20 @@ const userSelect = {
   proUntil: true,
   streak: true,
   lastActiveDate: true,
+  lastFreezeWeek: true,
 } as const;
 
 type RankedUser = Pick<
   User,
-  'id' | 'firstName' | 'lastName' | 'photoUrl' | 'level' | 'proUntil' | 'streak' | 'lastActiveDate'
+  | 'id'
+  | 'firstName'
+  | 'lastName'
+  | 'photoUrl'
+  | 'level'
+  | 'proUntil'
+  | 'streak'
+  | 'lastActiveDate'
+  | 'lastFreezeWeek'
 >;
 
 function toEntry(user: RankedUser, xp: number, rank: number, now: Date): RankingEntry {
@@ -49,7 +58,7 @@ function toEntry(user: RankedUser, xp: number, rank: number, now: Date): Ranking
     photoUrl: user.photoUrl,
     level: user.level,
     isPro: isProActive(user, now),
-    streak: currentStreak(user.streak, user.lastActiveDate, now),
+    streak: currentStreak(user.streak, user.lastActiveDate, now, user.lastFreezeWeek),
     xp,
   };
 }

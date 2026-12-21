@@ -157,7 +157,9 @@
     "NETWORK": "Check your internet connection and try again.",
     "ANSWER_NOT_SENT": "Your answer wasn’t sent.",
     "COPY_FAILED": "Couldn’t copy. Select the text by hand.",
-    "LOGIN_FAILED": "Couldn’t sign in."
+    "LOGIN_FAILED": "Couldn’t sign in.",
+    "NOT_ANSWERED": "Answer the question first.",
+    "TITLE_NOT_OWNED": "You have not earned this title yet."
   },
   "landing": {
     "metaTitle": "Imtihon Battle: prepare for DTM and IELTS with friends",

@@ -19,6 +19,8 @@ import type {
   StartAttemptResponse,
 } from '@/lib/shared/practice';
 import { activeToday, grantBadges, touchStreak } from '@/lib/progress/achievements';
+import { bumpDailyGoal, completeOnboardingStep, getDailyGoal } from '@/lib/progress/habits';
+import { isNightInTashkent } from '@/lib/progress/titles';
 import { levelForXp, practiceAnswerXp, tashkentWeekStartKey } from '@/lib/shared/progression';
 import { optionOrder, toDisplayIndex, toOriginalIndex } from './shuffle';
 import { getDailyUsage, usageInfo } from './usage';
@@ -349,9 +351,13 @@ export async function submitAnswer(
       const streak = activeToday(user.lastActiveDate, now)
         ? null
         : await touchStreak(tx, user.id, now);
+      const goal = await bumpDailyGoal(tx, user.id, now, user.dailyGoal);
+      if (finished) await completeOnboardingStep(tx, user.id, 'FIRST_TEST');
       const newBadges = await grantBadges(tx, user.id, now, {
         streak,
         answeredCorrectly: isCorrect,
+        ...(isCorrect ? { correctInTopicId: topicId } : {}),
+        nightAnswer: isNightInTashkent(now),
         ...(finished
           ? { finishedTest: { correct: updatedAttempt.correctCount, total: totalQuestions } }
           : {}),
@@ -373,6 +379,7 @@ export async function submitAnswer(
           leveledUp: level > updatedUser.level,
           streak: streak ?? null,
           newBadges,
+          goal,
         },
       };
     });
@@ -428,6 +435,7 @@ async function idempotentReplay(
       leveledUp: false,
       streak: null,
       newBadges: 0,
+      goal: { ...(await getDailyGoal(user)), reachedNow: false },
     },
   };
 }

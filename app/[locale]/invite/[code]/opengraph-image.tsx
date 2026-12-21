@@ -29,6 +29,7 @@ export default async function Image({ params }: { params: Promise<Params> | Para
           xp: true,
           streak: true,
           lastActiveDate: true,
+          lastFreezeWeek: true,
           _count: { select: { badges: true } },
         },
       })
@@ -42,7 +43,14 @@ export default async function Image({ params }: { params: Promise<Params> | Para
       ? [
           tc('levelN', { level: inviter.level }),
           `${formatNumber(stats.xp, locale)} XP`,
-          tc('streakDays', { count: currentStreak(stats.streak, stats.lastActiveDate) }),
+          tc('streakDays', {
+            count: currentStreak(
+              stats.streak,
+              stats.lastActiveDate,
+              undefined,
+              stats.lastFreezeWeek,
+            ),
+          }),
           t('badgesN', { count: stats._count.badges }),
         ]
       : [];
