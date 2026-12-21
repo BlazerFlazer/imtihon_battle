@@ -124,7 +124,8 @@
       "star": "{count, plural, one {# звезда} few {# звезды} many {# звёзд} other {# звезды}}",
       "saved": "Спасибо, оценка сохранена",
       "failed": "Не удалось сохранить оценку."
-    }
+    },
+    "streakLabel": "Серия: {count, plural, one {# день} few {# дня} many {# дней} other {# дня}}"
   },
   "errors": {
     "BAD_REQUEST": "Некорректный запрос.",
@@ -518,7 +519,9 @@
       "optional": "(необязательно)",
       "placeholder": "Коротко опишите, что не так",
       "send": "Отправить"
-    }
+    },
+    "crowd": "{percent}% ответили правильно",
+    "crowdBased": "По {total} ответам"
   },
   "mistakes": {
     "metaTitle": "Работа над ошибками",
@@ -626,7 +629,14 @@
       "correct": "Верно! +{points}",
       "wrong": "Неверный ответ",
       "noAnswer": "Вы не ответили",
-      "timeLeft": "Осталось {seconds} с"
+      "timeLeft": "Осталось {seconds} с",
+      "go": "Поехали!",
+      "combo": "Комбо ×{x}",
+      "comboNext": "Следующий верный ответ: баллы ×{x}",
+      "comboLost": "Комбо прервано",
+      "whoAnswered": "Кто уже ответил",
+      "playerAnswered": "{name}: ответил(а)",
+      "playerWaiting": "{name}: думает"
     },
     "results": {
       "shareMe": "Занял(а) {rank}-е место из {players} в батле по предмету «{subject}» в Imtihon Battle: {score} баллов! Попробуй и ты:",
@@ -640,7 +650,25 @@
       "table": "Итоговая таблица",
       "share": "Поделиться результатом",
       "newBattle": "Новый батл",
-      "home": "Главная"
+      "home": "Главная",
+      "fastest": "Самый быстрый ответ: {seconds} с",
+      "bestCombo": "Лучшее комбо: {count} подряд",
+      "levelLeft": "Уровень {level}. До следующего {xp} XP",
+      "rewardTitle": "Подарок за батл",
+      "rewardTap": "Нажмите, чтобы открыть",
+      "rewardBonus": "Двойной XP: +{xp}",
+      "rewardBonusNote": "Засчитан и в недельный рейтинг.",
+      "rewardLucky": "Редкий значок: LUCKY",
+      "rewardLuckyNote": "Выпадает примерно в одном батле из 20.",
+      "beatMe": "Обыграй меня!",
+      "beatMeHint": "Новая живая комната с теми же вопросами.",
+      "beatMeText": "Набрал(а) {score} баллов в батле «{subject}» в Imtihon Battle. Обыграй меня на тех же вопросах:",
+      "shareTelegram": "Поделиться в Telegram",
+      "saveImage": "Сохранить картинку",
+      "rematchFailed": "Не удалось открыть комнату. Попробуйте ещё раз.",
+      "statPoints": "Баллы",
+      "statCorrect": "Верно",
+      "statXp": "XP"
     },
     "opponents": {
       "failed": "Не удалось добавить.",
@@ -1249,7 +1277,11 @@
     "battleLive": "Батл идёт",
     "inviteTitle": "{name} приглашает вас в друзья",
     "inviteText": "Узнайте вместе, кто впереди в недельном рейтинге.",
-    "badgesN": "{count, plural, one {# значок} few {# значка} many {# значков} other {# значка}}"
+    "badgesN": "{count, plural, one {# значок} few {# значка} many {# значков} other {# значка}}",
+    "cardPlace": "{rank}-е место",
+    "cardCorrect": "{correct}/{total} верно",
+    "cardPlayers": "{count, plural, one {# игрок} few {# игрока} many {# игроков} other {# игрока}}",
+    "cardStreak": "Серия: {count, plural, one {# день} few {# дня} many {# дней} other {# дня}}"
   },
   "legal": {
     "updated": "Обновлено: {date}",

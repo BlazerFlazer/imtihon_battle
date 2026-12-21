@@ -16,11 +16,14 @@ import {
   BATTLE_QUESTION_TIME_MS,
   BATTLE_RANKED_MIN_PLAYERS,
   BATTLE_REVEAL_MS,
+  BATTLE_START_LEAD_MS,
 } from '@/lib/shared/constants';
 import {
   battleDisplayName,
   battlePhase,
   battlePoints,
+  comboMultiplier,
+  comboRun,
   rankPlayers,
   type BattleAnswerAccepted,
   type BattleCreated,
@@ -139,6 +142,24 @@ async function buildLeaderboard(battle: BattleWithPlayers): Promise<LeaderboardE
         })
       : [];
   const lastByUser = new Map(last.map((answer) => [answer.userId, answer]));
+  // Each player's correct answers so far, for the combo (a handful of rows per player).
+  const correct =
+    battle.revealedIndex >= 0
+      ? await db.battleAnswer.findMany({
+          where: {
+            battleId: battle.id,
+            isCorrect: true,
+            questionIndex: { lte: battle.revealedIndex },
+          },
+          select: { userId: true, questionIndex: true },
+        })
+      : [];
+  const correctByUser = new Map<string, Set<number>>();
+  for (const row of correct) {
+    const set = correctByUser.get(row.userId) ?? new Set<number>();
+    set.add(row.questionIndex);
+    correctByUser.set(row.userId, set);
+  }
   return rankPlayers(battle.players).map((player) => {
     const answer = lastByUser.get(player.userId);
     return {
@@ -150,6 +171,7 @@ async function buildLeaderboard(battle: BattleWithPlayers): Promise<LeaderboardE
       rank: player.rank,
       lastPoints: answer ? answer.points : null,
       lastCorrect: answer ? answer.isCorrect : null,
+      combo: comboRun(correctByUser.get(player.userId) ?? new Set(), battle.revealedIndex),
     };
   });
 }
@@ -170,16 +192,14 @@ export async function getBattleSnapshot(user: User, code: string): Promise<Battl
 
   let question: BattleQuestionView | null = null;
   let reveal: BattleReveal | null = null;
-  let answerCount = 0;
+  let answeredIds: string[] = [];
   let myAnswer: BattleSnapshot['myAnswer'] = null;
   const index = battle.currentIndex;
   if (battle.status === 'IN_PROGRESS' && index >= 0) {
     const row = await loadQuestion(battle.questionIds[index]);
     if (row) {
       question = toQuestionView(battle, row, index);
-      answerCount = await db.battleAnswer.count({
-        where: { battleId: battle.id, questionIndex: index },
-      });
+      answeredIds = await answeredBy(battle.id, index);
       if (me) {
         const mine = await db.battleAnswer.findUnique({
           where: {
@@ -217,7 +237,8 @@ export async function getBattleSnapshot(user: User, code: string): Promise<Battl
     currentIndex: battle.currentIndex,
     players: battle.players.map((player) => toPlayerView(player, battle.hostId)),
     question,
-    answerCount,
+    answerCount: answeredIds.length,
+    answeredIds,
     myAnswer,
     reveal,
     revealedAt: battle.revealedAt?.toISOString() ?? null,
@@ -255,34 +276,84 @@ export async function createBattle(user: User, input: CreateBattleInput): Promis
   });
   if (available < BATTLE_MIN_QUESTIONS) throw new ApiError(409, 'NOT_ENOUGH_QUESTIONS');
 
+  await assertLobbyQuota(user.id);
+  return allocateBattle({
+    hostId: user.id,
+    subjectId: subject.id,
+    topicId: input.topicId,
+    questionCount: Math.min(input.questionCount, available),
+    ...(input.hostPlays ? { players: { create: { userId: user.id } } } : {}),
+  });
+}
+
+async function assertLobbyQuota(userId: string): Promise<void> {
   const openLobbies = await db.battle.count({
     where: {
-      hostId: user.id,
+      hostId: userId,
       status: 'LOBBY',
       createdAt: { gte: new Date(Date.now() - 3 * 3600_000) },
     },
   });
   if (openLobbies >= MAX_OPEN_LOBBIES) throw new ApiError(429, 'TOO_MANY_BATTLES');
+}
 
+/** Creates a lobby under a fresh random 6-digit code. */
+async function allocateBattle(
+  data: Omit<Prisma.BattleUncheckedCreateInput, 'code'>,
+): Promise<BattleCreated> {
   for (let attempt = 0; attempt < 10; attempt += 1) {
     const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
     try {
-      await db.battle.create({
-        data: {
-          code,
-          hostId: user.id,
-          subjectId: subject.id,
-          topicId: input.topicId,
-          questionCount: Math.min(input.questionCount, available),
-          ...(input.hostPlays ? { players: { create: { userId: user.id } } } : {}),
-        },
-      });
+      await db.battle.create({ data: { ...data, code } });
       return { code };
     } catch (error) {
       if (!isUniqueViolation(error)) throw error;
     }
   }
   throw new Error('Could not allocate a battle code');
+}
+
+/**
+ * "Meni yeng!": a new live room with the same topic and the same questions as a finished
+ * battle, hosted (and played) by someone who took part. Asking twice gives the same open room.
+ */
+export async function rematchBattle(user: User, code: string): Promise<BattleCreated> {
+  const source = await db.battle.findUnique({
+    where: { code },
+    select: {
+      id: true,
+      status: true,
+      hostId: true,
+      subjectId: true,
+      topicId: true,
+      questionIds: true,
+      title: true,
+      questionTimeMs: true,
+      players: { where: { userId: user.id }, select: { id: true } },
+    },
+  });
+  if (!source) throw notFound();
+  if (source.hostId !== user.id && source.players.length === 0) throw forbidden();
+  if (source.status !== 'FINISHED' || source.questionIds.length === 0) {
+    throw new ApiError(409, 'BATTLE_CLOSED');
+  }
+  const open = await db.battle.findFirst({
+    where: { hostId: user.id, status: 'LOBBY', sourceBattleId: source.id },
+    select: { code: true },
+  });
+  if (open) return { code: open.code };
+  await assertLobbyQuota(user.id);
+  return allocateBattle({
+    hostId: user.id,
+    subjectId: source.subjectId,
+    topicId: source.topicId,
+    questionCount: source.questionIds.length,
+    questionIds: source.questionIds,
+    title: source.title,
+    questionTimeMs: source.questionTimeMs,
+    sourceBattleId: source.id,
+    players: { create: { userId: user.id } },
+  });
 }
 
 export async function joinBattle(user: User, code: string): Promise<void> {
@@ -356,8 +427,18 @@ function sample<T>(items: T[], count: number): T[] {
   return copy.slice(0, count);
 }
 
-function questionWindow(now: Date) {
-  const startsAt = new Date(now.getTime() + BATTLE_QUESTION_LEAD_MS);
+/** Who has answered question `index` (ids only; what they chose stays on the server). */
+async function answeredBy(battleId: string, index: number): Promise<string[]> {
+  const rows = await db.battleAnswer.findMany({
+    where: { battleId, questionIndex: index },
+    select: { userId: true },
+    orderBy: { createdAt: 'asc' },
+  });
+  return rows.map((row) => row.userId);
+}
+
+function questionWindow(now: Date, lead: number = BATTLE_QUESTION_LEAD_MS) {
+  const startsAt = new Date(now.getTime() + lead);
   return {
     questionStartedAt: startsAt,
     deadline: new Date(startsAt.getTime() + BATTLE_QUESTION_TIME_MS),
@@ -383,6 +464,7 @@ export async function startBattle(user: User, code: string): Promise<void> {
       subjectId: true,
       topicId: true,
       questionCount: true,
+      questionIds: true,
       _count: { select: { players: true } },
     },
   });
@@ -397,10 +479,12 @@ export async function startBattle(user: User, code: string): Promise<void> {
     where: eligibleQuestions(battle.subjectId, battle.topicId),
     select: { id: true },
   });
-  const questionIds = sample(
-    pool.map((question) => question.id),
-    battle.questionCount,
-  );
+  const ids = pool.map((question) => question.id);
+  // A "Meni yeng!" room replays its set in the same order (minus anything unpublished since).
+  const eligible = new Set(ids);
+  const preset = battle.questionIds.filter((id) => eligible.has(id));
+  const questionIds =
+    preset.length >= BATTLE_MIN_QUESTIONS ? preset : sample(ids, battle.questionCount);
   if (questionIds.length < BATTLE_MIN_QUESTIONS) throw new ApiError(409, 'NOT_ENOUGH_QUESTIONS');
 
   const now = new Date();
@@ -413,7 +497,8 @@ export async function startBattle(user: User, code: string): Promise<void> {
       startedAt: now,
       currentIndex: 0,
       revealedIndex: -1,
-      ...questionWindow(now),
+      // The first question waits longer: "3, 2, 1, BOSHLA!" on every screen.
+      ...questionWindow(now, BATTLE_START_LEAD_MS),
     },
   });
   if (started.count > 0) await announceQuestion(code);
@@ -461,7 +546,22 @@ export async function submitBattleAnswer(
   const original = toOriginalIndex(orderFor(battle.id, question.id), input.selectedIndex);
   const isCorrect = original === question.correctIndex;
   const timeMs = now.getTime() - battle.questionStartedAt.getTime();
-  const points = battlePoints(isCorrect, timeMs);
+  // Combo: a correct answer that makes 3 (or 5) in a row is worth ×2 (or ×3).
+  let multiplier = 1;
+  if (isCorrect) {
+    const before = await db.battleAnswer.findMany({
+      where: {
+        battleId: battle.id,
+        userId: user.id,
+        isCorrect: true,
+        questionIndex: { lt: input.index },
+      },
+      select: { questionIndex: true },
+    });
+    const run = comboRun(new Set(before.map((row) => row.questionIndex)), input.index - 1) + 1;
+    multiplier = comboMultiplier(run);
+  }
+  const points = battlePoints(isCorrect, timeMs) * multiplier;
 
   try {
     await db.$transaction(async (tx) => {
@@ -507,11 +607,10 @@ export async function submitBattleAnswer(
     throw error;
   }
 
-  const count = await db.battleAnswer.count({
-    where: { battleId: battle.id, questionIndex: input.index },
-  });
+  const answered = await answeredBy(battle.id, input.index);
+  const count = answered.length;
   await publishBattleEvents(code, [
-    { type: 'answer_count', index: input.index, count, total: battle._count.players },
+    { type: 'answer_count', index: input.index, count, total: battle._count.players, answered },
   ]);
   // Everyone has answered: no need to wait for the timer.
   if (count >= battle._count.players) await revealQuestion(code, battle.id, input.index);

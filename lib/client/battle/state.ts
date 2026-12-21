@@ -30,6 +30,7 @@ export function applyBattleEvent(state: BattleSnapshot, event: BattleEvent): Bat
         currentIndex: question.index,
         question,
         answerCount: 0,
+        answeredIds: [],
         myAnswer: null,
         reveal: null,
         revealedAt: null,
@@ -38,7 +39,7 @@ export function applyBattleEvent(state: BattleSnapshot, event: BattleEvent): Bat
     }
     case 'answer_count':
       if (event.index !== state.currentIndex || event.count <= state.answerCount) return state;
-      return { ...state, answerCount: event.count };
+      return { ...state, answerCount: event.count, answeredIds: event.answered };
     case 'question_ended':
       if (event.reveal.index !== state.currentIndex || state.phase === 'reveal') return state;
       return { ...state, phase: 'reveal', reveal: event.reveal, revealedAt: event.revealedAt };

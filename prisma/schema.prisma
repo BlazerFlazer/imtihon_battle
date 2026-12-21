@@ -462,6 +462,8 @@ model BattleAnswer {
   @@unique([battleId, userId, questionIndex])
   @@index([battleId, questionIndex])
   @@index([userId, createdAt])
+  /// "62% answered correctly" and the hardest question of the week read answers by question.
+  @@index([questionId])
 }
 
 // ───────────────────────────── Badges ────────────────────────────

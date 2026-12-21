@@ -40,8 +40,10 @@ export function Mashal({
   return (
     <svg
       viewBox="0 0 48 64"
-      role="img"
-      aria-label={label}
+      // Without a label it is decoration inside something that says the streak already.
+      role={label ? 'img' : undefined}
+      aria-label={label || undefined}
+      aria-hidden={label ? undefined : true}
       className={cn('mashal shrink-0 overflow-visible text-foreground', className)}
       data-stage={stage}
       data-dim={dim || undefined}

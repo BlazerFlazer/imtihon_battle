@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { getCurrentUser } from '@/lib/auth/session';
 import { toSessionUser } from '@/lib/auth/users';
 import { AccountMenu } from './account-menu';
+import { HeaderMashal } from './header-mashal';
+import { currentStreak, streakAtRisk } from '@/lib/shared/progression';
 
 export async function SiteHeader({ showLogin = true }: { showLogin?: boolean }) {
   const user = await getCurrentUser();
@@ -21,6 +23,22 @@ export async function SiteHeader({ showLogin = true }: { showLogin?: boolean }) 
           <Brand />
         </Link>
         <div className="flex items-center gap-2">
+          {user ? (
+            <HeaderMashal
+              streak={currentStreak(
+                user.streak,
+                user.lastActiveDate,
+                undefined,
+                user.lastFreezeWeek,
+              )}
+              atRisk={streakAtRisk(
+                user.streak,
+                user.lastActiveDate,
+                undefined,
+                user.lastFreezeWeek,
+              )}
+            />
+          ) : null}
           <LanguageSwitcher signedIn={Boolean(user)} />
           {user ? (
             <AccountMenu user={toSessionUser(user)} />

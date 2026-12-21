@@ -124,7 +124,8 @@
       "star": "{count} yulduz",
       "saved": "Rahmat, bahoingiz saqlandi",
       "failed": "Bahoni saqlab boʻlmadi."
-    }
+    },
+    "streakLabel": "Seriya: {count} kun"
   },
   "errors": {
     "BAD_REQUEST": "Soʻrov notoʻgʻri tuzilgan.",
@@ -518,7 +519,9 @@
       "optional": "(ixtiyoriy)",
       "placeholder": "Nima notoʻgʻri ekanini qisqacha yozing",
       "send": "Yuborish"
-    }
+    },
+    "crowd": "{percent}% toʻgʻri javob berdi",
+    "crowdBased": "{total} ta javob asosida"
   },
   "mistakes": {
     "metaTitle": "Xatolar ustida ishlash",
@@ -626,7 +629,14 @@
       "correct": "Toʻgʻri! +{points} ball",
       "wrong": "Notoʻgʻri javob",
       "noAnswer": "Javob bermadingiz",
-      "timeLeft": "Qolgan vaqt: {seconds} soniya"
+      "timeLeft": "Qolgan vaqt: {seconds} soniya",
+      "go": "Boshla!",
+      "combo": "Kombo ×{x}",
+      "comboNext": "Keyingi toʻgʻri javob: ball ×{x}",
+      "comboLost": "Kombo uzildi",
+      "whoAnswered": "Javob berganlar",
+      "playerAnswered": "{name}: javob berdi",
+      "playerWaiting": "{name}: oʻylayapti"
     },
     "results": {
       "shareMe": "Imtihon Battle'da {subject} boʻyicha battleda {players} kishidan {rank}-oʻrinni oldim: {score} ball! Sen ham sinab koʻr:",
@@ -640,7 +650,25 @@
       "table": "Yakuniy jadval",
       "share": "Natijani ulashish",
       "newBattle": "Yangi battle",
-      "home": "Bosh sahifa"
+      "home": "Bosh sahifa",
+      "fastest": "Eng tez javobingiz: {seconds} s",
+      "bestCombo": "Eng uzun kombo: ketma-ket {count} ta",
+      "levelLeft": "{level}-daraja. Keyingisigacha {xp} XP",
+      "rewardTitle": "Batl uchun sovgʻa",
+      "rewardTap": "Ochish uchun bosing",
+      "rewardBonus": "Ikki baravar XP: +{xp}",
+      "rewardBonusNote": "Haftalik reytingga ham qoʻshildi.",
+      "rewardLucky": "Kamyob nishon: LUCKY",
+      "rewardLuckyNote": "Taxminan 20 batldan birida tushadi.",
+      "beatMe": "Meni yeng!",
+      "beatMeHint": "Xuddi shu savollar bilan yangi jonli xona.",
+      "beatMeText": "Imtihon Battle’da «{subject}» batlida {score} ball oldim. Xuddi shu savollarda meni yeng:",
+      "shareTelegram": "Telegramda ulashish",
+      "saveImage": "Rasmni saqlash",
+      "rematchFailed": "Xona ochilmadi. Qayta urinib koʻring.",
+      "statPoints": "Ball",
+      "statCorrect": "Toʻgʻri",
+      "statXp": "XP"
     },
     "opponents": {
       "failed": "Qoʻshib boʻlmadi.",
@@ -1249,7 +1277,11 @@
     "battleLive": "Battle davom etmoqda",
     "inviteTitle": "{name} sizni doʻst sifatida taklif qilmoqda",
     "inviteText": "Haftalik reytingda kim oldinda boʻlishini birga koʻring.",
-    "badgesN": "{count} ta nishon"
+    "badgesN": "{count} ta nishon",
+    "cardPlace": "{rank}-oʻrin",
+    "cardCorrect": "{correct}/{total} toʻgʻri",
+    "cardPlayers": "{count} ishtirokchi",
+    "cardStreak": "Seriya: {count} kun"
   },
   "legal": {
     "updated": "Yangilangan: {date}",

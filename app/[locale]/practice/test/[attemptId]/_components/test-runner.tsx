@@ -28,6 +28,8 @@ import type { AnswerResponse, AttemptState, PracticeQuestion } from '@/lib/share
 import { cn } from '@/lib/utils';
 import { QuestionTimer } from './question-timer';
 import { ReportDialog } from './report-dialog';
+import { AnswerCrowd } from './answer-crowd';
+import { QuestionRating } from '@/components/question-rating';
 import { ResultsView } from './results-view';
 import { SolutionText } from './solution-text';
 
@@ -120,6 +122,10 @@ export function TestRunner({ initial }: { initial: AttemptState }) {
           xpEarned: result.attempt.xpEarned,
         });
         setUsage(result.usage);
+        // Mashʼal in the Mini App header flares with every answer.
+        window.dispatchEvent(
+          new CustomEvent('ib:answered', { detail: { streak: result.user.streak } }),
+        );
         const earned = result.answer.xpAwarded;
         const pickedIndex = choice ?? result.answer.correctIndex;
         if (earned > 0) {
@@ -345,6 +351,7 @@ export function TestRunner({ initial }: { initial: AttemptState }) {
 
             {answered ? (
               <div className="mt-10 flex flex-col gap-8">
+                <AnswerCrowd key={question.id} questionId={question.id} />
                 <section className="border-t-2 border-border-strong pt-4">
                   <h2 className="title text-xl">{t('explanation')}</h2>
                   <div className="mt-2 text-base">
@@ -361,7 +368,8 @@ export function TestRunner({ initial }: { initial: AttemptState }) {
                 ) : answered.fullSolutionLocked ? (
                   <LockedSolution />
                 ) : null}
-                <div>
+                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-4">
+                  <QuestionRating key={question.id} questionId={question.id} />
                   <ReportDialog questionId={question.id} />
                 </div>
               </div>

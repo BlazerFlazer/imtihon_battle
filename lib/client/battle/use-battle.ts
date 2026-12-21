@@ -212,6 +212,8 @@ export function useBattle({ initial, realtime, userId, drive = true }: UseBattle
       );
       try {
         await post('answer', { index, selectedIndex });
+        // Mashʼal in the Mini App header flares with every answer.
+        window.dispatchEvent(new CustomEvent('ib:answered', { detail: { streak: null } }));
       } catch (error) {
         if (error instanceof ApiRequestError && error.code === 'ALREADY_ANSWERED') {
           void refresh();

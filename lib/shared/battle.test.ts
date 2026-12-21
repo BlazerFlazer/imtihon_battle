@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { battleDisplayName, battlePhase, battlePoints, isBattleCode, rankPlayers } from './battle';
+import {
+  battleDisplayName,
+  battlePhase,
+  battlePoints,
+  comboMultiplier,
+  comboRun,
+  isBattleCode,
+  longestRun,
+  rankPlayers,
+} from './battle';
 import { battleXp } from './progression';
 
 test('points: base for a correct answer plus a speed bonus that reaches 0 at the deadline', () => {
@@ -62,4 +71,22 @@ test('codes and display names', () => {
   assert.ok(!isBattleCode('12345a'));
   assert.equal(battleDisplayName('Jasur', 'Toʻxtayev'), 'Jasur T.');
   assert.equal(battleDisplayName('Ali', null), 'Ali');
+});
+
+test('combo: ×2 from three correct in a row, ×3 from five', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 9].map(comboMultiplier), [1, 1, 1, 2, 2, 3, 3]);
+});
+
+test('combo run: counts back from the last question; a miss or a gap ends it', () => {
+  assert.equal(comboRun(new Set([0, 1, 2]), 2), 3);
+  assert.equal(comboRun(new Set([0, 2, 3]), 3), 2);
+  assert.equal(comboRun(new Set([0, 1]), 2), 0);
+  assert.equal(comboRun(new Set(), -1), 0);
+});
+
+test('longest run of correct answers', () => {
+  assert.equal(longestRun([]), 0);
+  assert.equal(longestRun([4]), 1);
+  assert.equal(longestRun([0, 1, 3, 4, 5, 8]), 3);
+  assert.equal(longestRun([2, 1, 0, 1]), 3);
 });

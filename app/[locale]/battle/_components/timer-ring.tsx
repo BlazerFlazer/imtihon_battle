@@ -65,8 +65,13 @@ export function TimerRing({
           )}
         />
       </svg>
+      {/* The last five seconds: each new number lands a size bigger, then settles. */}
       <span
-        className={cn('data text-[1.5em] leading-none font-semibold', urgent && 'text-error-ink')}
+        key={urgent ? seconds : 'calm'}
+        className={cn(
+          'data text-[1.5em] leading-none font-semibold',
+          urgent && 'timer-tick text-error-ink',
+        )}
       >
         {seconds}
       </span>

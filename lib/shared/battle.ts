@@ -1,5 +1,7 @@
 import {
   BATTLE_BASE_POINTS,
+  BATTLE_COMBO_X2_AT,
+  BATTLE_COMBO_X3_AT,
   BATTLE_CODE_LENGTH,
   BATTLE_MAX_SPEED_BONUS,
   BATTLE_QUESTION_TIME_MS,
@@ -48,6 +50,8 @@ export interface LeaderboardEntry {
   /** Points from the last revealed question; null if the player did not answer it. */
   lastPoints: number | null;
   lastCorrect: boolean | null;
+  /** Correct answers in a row up to the last revealed question (the combo). */
+  combo: number;
 }
 
 export interface MyBattleAnswer {
@@ -72,6 +76,8 @@ export interface BattleSnapshot {
   players: BattlePlayerView[];
   question: BattleQuestionView | null;
   answerCount: number;
+  /** Players who have answered the open question. */
+  answeredIds: string[];
   myAnswer: MyBattleAnswer | null;
   reveal: BattleReveal | null;
   revealedAt: string | null;
@@ -84,7 +90,14 @@ export type BattleEvent =
   | { type: 'player_joined'; player: BattlePlayerView }
   | { type: 'player_left'; userId: string }
   | { type: 'question_started'; question: BattleQuestionView }
-  | { type: 'answer_count'; index: number; count: number; total: number }
+  | {
+      type: 'answer_count';
+      index: number;
+      count: number;
+      total: number;
+      /** Who has answered (never what): the live check marks on the avatars. */
+      answered: string[];
+    }
   | { type: 'question_ended'; reveal: BattleReveal; revealedAt: string }
   | { type: 'leaderboard'; index: number; entries: LeaderboardEntry[] }
   | { type: 'game_over'; entries: LeaderboardEntry[] }
@@ -116,6 +129,47 @@ export function battlePoints(
   if (!isCorrect) return 0;
   const elapsed = Math.min(Math.max(elapsedMs, 0), limitMs);
   return BATTLE_BASE_POINTS + Math.round(BATTLE_MAX_SPEED_BONUS * (1 - elapsed / limitMs));
+}
+
+/** The points multiplier for a correct answer that makes a run of `run` correct in a row. */
+export function comboMultiplier(run: number): 1 | 2 | 3 {
+  if (run >= BATTLE_COMBO_X3_AT) return 3;
+  if (run >= BATTLE_COMBO_X2_AT) return 2;
+  return 1;
+}
+
+/**
+ * Correct answers in a row ending at question `last`, counting back. A wrong answer or a
+ * question left unanswered ends the run. `correct` holds the indices answered correctly.
+ */
+export function comboRun(correct: ReadonlySet<number>, last: number): number {
+  let run = 0;
+  for (let index = last; index >= 0 && correct.has(index); index -= 1) run += 1;
+  return run;
+}
+
+/** The longest run of consecutive indices in `correct`. */
+export function longestRun(correct: Iterable<number>): number {
+  const sorted = [...new Set(correct)].sort((a, b) => a - b);
+  let best = 0;
+  let run = 0;
+  sorted.forEach((index, i) => {
+    run = i > 0 && sorted[i - 1] === index - 1 ? run + 1 : 1;
+    best = Math.max(best, run);
+  });
+  return best;
+}
+
+/** My own numbers for the final screen of a finished battle. */
+export interface MyBattleSummary {
+  /** The fastest correct answer, ms; null without a correct answer. */
+  fastestMs: number | null;
+  bestCombo: number;
+  /** My level after this battle and the XP still needed for the next one. */
+  level: number;
+  xpToNext: number;
+  /** The surprise after a ranked battle, if one fell to me (shown once). */
+  rewards: { id: string; kind: 'BONUS_XP' | 'LUCKY_BADGE'; xp: number; seen: boolean }[];
 }
 
 export interface RankablePlayer {

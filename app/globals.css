@@ -614,6 +614,70 @@
   animation-duration: 200ms;
 }
 
+/* Battle, last five seconds: each number lands a size bigger. */
+.timer-tick {
+  animation: timer-tick 320ms var(--ease-out-soft);
+}
+@keyframes timer-tick {
+  from {
+    transform: scale(1.45);
+  }
+}
+/* Battle, time up without an answer: the question goes dark from the top down. */
+.time-out {
+  position: relative;
+}
+.time-out::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--background);
+  opacity: 0.7;
+  transform-origin: top;
+  animation: time-out 650ms ease-in both;
+}
+@keyframes time-out {
+  from {
+    transform: scaleY(0);
+  }
+}
+/* A check mark landing on an avatar. */
+.check-pop {
+  animation: check-pop 260ms var(--ease-out-soft);
+}
+@keyframes check-pop {
+  from {
+    transform: scale(0);
+  }
+  70% {
+    transform: scale(1.25);
+  }
+}
+/* Combo: the points shake once; a broken combo falls away. */
+.combo-shake {
+  animation: combo-shake 420ms ease-in-out 250ms;
+}
+@keyframes combo-shake {
+  20%,
+  60% {
+    transform: translateX(-4px) rotate(-1deg);
+  }
+  40%,
+  80% {
+    transform: translateX(4px) rotate(1deg);
+  }
+}
+.combo-fall {
+  animation: combo-fall 900ms ease-in 400ms both;
+}
+@keyframes combo-fall {
+  to {
+    transform: translateY(48px) rotate(9deg);
+    opacity: 0;
+  }
+}
+
 /* A forest panel on a page that is itself dark: a ruled frame keeps it a separate block. */
 :is(.site-dark, .tg-dark) .forest-panel {
   box-shadow: inset 0 0 0 2px var(--border);
@@ -771,6 +835,11 @@
     opacity: 0;
   }
 }
+@keyframes fade-out-only {
+  to {
+    opacity: 0;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .reveal-word {
@@ -801,6 +870,9 @@
   .tooltip-grow[data-state] {
     animation: fade-only 120ms ease-out;
   }
+  .timer-tick,
+  .check-pop,
+  .combo-shake,
   .reveal-bar,
   .mashal-flame,
   .mashal-flare,
@@ -812,6 +884,12 @@
   .draw-check {
     animation: none;
     stroke-dashoffset: 0;
+  }
+  .time-out::after {
+    animation: fade-only 650ms ease-in both;
+  }
+  .combo-fall {
+    animation: fade-out-only 900ms ease-in 400ms both;
   }
 }
 

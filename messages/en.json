@@ -124,7 +124,8 @@
       "star": "{count, plural, one {# star} other {# stars}}",
       "saved": "Thanks, your rating is saved",
       "failed": "Could not save the rating."
-    }
+    },
+    "streakLabel": "Streak: {count, plural, one {# day} other {# days}}"
   },
   "errors": {
     "BAD_REQUEST": "The request is malformed.",
@@ -518,7 +519,9 @@
       "optional": "(optional)",
       "placeholder": "Briefly say what’s wrong",
       "send": "Send"
-    }
+    },
+    "crowd": "{percent}% answered correctly",
+    "crowdBased": "Based on {total} answers"
   },
   "mistakes": {
     "metaTitle": "Fix your mistakes",
@@ -626,7 +629,14 @@
       "correct": "Correct! +{points} points",
       "wrong": "Wrong answer",
       "noAnswer": "You didn’t answer",
-      "timeLeft": "{seconds} s left"
+      "timeLeft": "{seconds} s left",
+      "go": "Go!",
+      "combo": "Combo ×{x}",
+      "comboNext": "Next correct answer: points ×{x}",
+      "comboLost": "Combo broken",
+      "whoAnswered": "Who has answered",
+      "playerAnswered": "{name}: answered",
+      "playerWaiting": "{name}: thinking"
     },
     "results": {
       "shareMe": "I came #{rank} of {players} in a {subject} battle on Imtihon Battle with {score} points! Give it a try:",
@@ -640,7 +650,25 @@
       "table": "Final table",
       "share": "Share the result",
       "newBattle": "New battle",
-      "home": "Home"
+      "home": "Home",
+      "fastest": "Your fastest answer: {seconds} s",
+      "bestCombo": "Best combo: {count} in a row",
+      "levelLeft": "Level {level}. {xp} XP to the next",
+      "rewardTitle": "A gift for this battle",
+      "rewardTap": "Tap to open",
+      "rewardBonus": "Double XP: +{xp}",
+      "rewardBonusNote": "It counts for the weekly ranking too.",
+      "rewardLucky": "Rare badge: LUCKY",
+      "rewardLuckyNote": "It drops in about one battle in 20.",
+      "beatMe": "Beat me!",
+      "beatMeHint": "A new live room with the same questions.",
+      "beatMeText": "I scored {score} in a “{subject}” battle on Imtihon Battle. Beat me on the same questions:",
+      "shareTelegram": "Share on Telegram",
+      "saveImage": "Save image",
+      "rematchFailed": "Couldn’t open the room. Try again.",
+      "statPoints": "Points",
+      "statCorrect": "Correct",
+      "statXp": "XP"
     },
     "opponents": {
       "failed": "Couldn’t add.",
@@ -1249,7 +1277,11 @@
     "battleLive": "Battle in progress",
     "inviteTitle": "{name} invites you to be friends",
     "inviteText": "Find out together who’s ahead on the weekly leaderboard.",
-    "badgesN": "{count, plural, one {# badge} other {# badges}}"
+    "badgesN": "{count, plural, one {# badge} other {# badges}}",
+    "cardPlace": "#{rank}",
+    "cardCorrect": "{correct}/{total} correct",
+    "cardPlayers": "{count, plural, one {# player} other {# players}}",
+    "cardStreak": "Streak: {count, plural, one {# day} other {# days}}"
   },
   "legal": {
     "updated": "Updated {date}",

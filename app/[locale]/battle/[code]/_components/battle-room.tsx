@@ -15,6 +15,7 @@ import { JoinView } from './join-view';
 import { LobbyView } from './lobby-view';
 import { ResultsView } from './results-view';
 import { CountdownSplash, RoundView } from './round-view';
+import { StartCountdown } from './start-countdown';
 
 interface BattleRoomProps {
   initial: BattleSnapshot;
@@ -46,10 +47,6 @@ export function BattleRoom({
   const phase = livePhase(snapshot, now);
   const participant = snapshot.isPlayer || snapshot.isHost;
   const live = phase === 'countdown' || phase === 'question' || phase === 'reveal';
-  // The winner's results get the gradient too: the victory screen.
-  const won =
-    phase === 'finished' &&
-    snapshot.leaderboard.find((entry) => entry.userId === userId)?.rank === 1;
 
   let content;
   if (phase === 'cancelled') {
@@ -88,7 +85,13 @@ export function BattleRoom({
       />
     );
   } else if (phase === 'countdown') {
-    content = <CountdownSplash snapshot={snapshot} now={now} />;
+    // The very first question gets the full-screen "3, 2, 1, Boshla!".
+    content =
+      snapshot.question?.index === 0 ? (
+        <StartCountdown startsAt={snapshot.question.startsAt} now={now} />
+      ) : (
+        <CountdownSplash snapshot={snapshot} now={now} />
+      );
   } else {
     content = (
       <>
@@ -126,7 +129,8 @@ export function BattleRoom({
       code={snapshot.code}
       playerCount={snapshot.players.length}
       connection={connection}
-      stage={live || won ? 'live' : 'calm'}
+      // Every player's final screen is a bright one: the gradient, whatever the place.
+      stage={live || phase === 'finished' ? 'live' : 'calm'}
     >
       {content}
       {/* Mounted once the game is over: the final standings may have earned a badge. */}

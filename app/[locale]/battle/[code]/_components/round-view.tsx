@@ -7,19 +7,27 @@ import { SwapText } from '@/components/motion/swap-text';
 import { duration, exit, spring } from '@/lib/motion';
 import { Check, Clock, X } from '@/components/icons';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { MathText } from '@/components/math-text';
 import { AnswerOption, type AnswerState } from '@/components/ui/answer-option';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import type { BattlePhase, BattleSnapshot } from '@/lib/shared/battle';
-import { ANSWER_LETTERS, BATTLE_REVEAL_MS, type Locale } from '@/lib/shared/constants';
+import { comboMultiplier, type BattlePhase, type BattleSnapshot } from '@/lib/shared/battle';
+import {
+  ANSWER_LETTERS,
+  BATTLE_COMBO_X2_AT,
+  BATTLE_REVEAL_MS,
+  type Locale,
+} from '@/lib/shared/constants';
+import { useHaptics } from '@/lib/haptics/context';
 import { formatNumber } from '@/lib/shared/format';
 import { localize } from '@/lib/shared/localized';
 import { cn } from '@/lib/utils';
 import { useTelegramMainButton } from '@/lib/tma/main-button';
 import { Leaderboard } from '../../_components/leaderboard';
 import { TimerRing } from '../../_components/timer-ring';
+import { AnsweredStrip } from './answered-strip';
+import { ComboNext, ComboVerdict } from './combo';
 
 function optionState(snapshot: BattleSnapshot, phase: BattlePhase, index: number): AnswerState {
   const mine = snapshot.myAnswer?.selectedIndex;
@@ -94,6 +102,24 @@ export function RoundView({
     snapshot.myAnswer === null &&
     now < Date.parse(question.deadline);
   const optionCount = question?.options.length ?? 0;
+  const haptics = useHaptics();
+  const me = snapshot.leaderboard.find((entry) => entry.userId === meId);
+  const combo = me?.combo ?? 0;
+  // The run as it stood while the question was open, to tell a broken combo at the reveal.
+  const comboBefore = useRef(combo);
+  if (phase === 'question') comboBefore.current = combo;
+  const answered = useMemo(() => {
+    const ids = new Set(snapshot.answeredIds);
+    if (snapshot.myAnswer) ids.add(meId);
+    return ids;
+  }, [snapshot.answeredIds, snapshot.myAnswer, meId]);
+
+  // The last five seconds tick in the hand too (Mini App), while an answer is still possible.
+  const secondsLeft = question ? Math.ceil((Date.parse(question.deadline) - now) / 1000) : 0;
+  const urgentTick = canAnswer && secondsLeft >= 1 && secondsLeft <= 5 ? secondsLeft : 0;
+  useEffect(() => {
+    if (urgentTick > 0) haptics.impact('light');
+  }, [urgentTick, haptics]);
 
   // Keyboard: 1–4 or A–D answers, the same keys as in practice tests.
   useEffect(() => {
@@ -133,18 +159,28 @@ export function RoundView({
   if (!question) return null;
   const revealed = phase === 'reveal' && snapshot.reveal !== null;
   const total = snapshot.players.length;
-  const me = snapshot.leaderboard.find((entry) => entry.userId === meId);
   const isLast = question.index + 1 >= question.total;
+  // Time ran out with no answer from me: the question goes dark from the top down.
+  const timedOut =
+    phase === 'question' &&
+    snapshot.isPlayer &&
+    snapshot.myAnswer === null &&
+    now >= Date.parse(question.deadline);
+  const nextMultiplier = comboMultiplier(combo + 1);
+  const paidMultiplier = me?.lastCorrect ? comboMultiplier(combo) : 1;
   const revealLeft = snapshot.revealedAt
     ? Math.max(0, Date.parse(snapshot.revealedAt) + BATTLE_REVEAL_MS - now)
     : BATTLE_REVEAL_MS;
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-4 rounded-sm bg-background p-4">
+      <div className="relative flex items-center gap-4 overflow-hidden rounded-sm bg-background p-4">
         <div className="min-w-0 flex-1">
-          <p className="data text-lg font-semibold">
+          <p className="flex flex-wrap items-center gap-3 data text-lg font-semibold">
             {question.index + 1}/{question.total}
+            {!revealed && snapshot.isPlayer && nextMultiplier > 1 ? (
+              <ComboNext multiplier={nextMultiplier} />
+            ) : null}
           </p>
           <Progress
             value={question.index + (revealed ? 1 : 0)}
@@ -153,8 +189,11 @@ export function RoundView({
             aria-label={t('progress')}
           />
           <p className="mt-2 text-sm text-ink-soft" aria-live="polite">
-            {t('answered', { count: snapshot.answerCount, total })}
+            {t('answered', { count: Math.max(snapshot.answerCount, answered.size), total })}
           </p>
+          {!revealed && total > 1 ? (
+            <AnsweredStrip players={snapshot.players} answered={answered} />
+          ) : null}
         </div>
         {revealed ? (
           <span
@@ -168,47 +207,49 @@ export function RoundView({
         )}
       </div>
 
-      <section className="rounded-sm bg-background p-4 sm:p-6">
-        <h2 className="font-sans text-xl leading-snug font-semibold tracking-normal text-pretty normal-case sm:text-[1.75rem]">
-          <MathText text={localize(question.text, locale)} />
-        </h2>
-        {question.imageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element -- question images come from storage with unknown sizes
-          <img
-            src={question.imageUrl}
-            alt=""
-            className="mt-4 max-h-72 w-full rounded-xs bg-white object-contain"
-          />
-        ) : null}
-      </section>
+      <div className={cn('flex flex-col gap-4', timedOut && 'time-out')}>
+        <section className="rounded-sm bg-background p-4 sm:p-6">
+          <h2 className="font-sans text-xl leading-snug font-semibold tracking-normal text-pretty normal-case sm:text-[1.75rem]">
+            <MathText text={localize(question.text, locale)} />
+          </h2>
+          {question.imageUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- question images come from storage with unknown sizes
+            <img
+              src={question.imageUrl}
+              alt=""
+              className="mt-4 max-h-72 w-full rounded-xs bg-white object-contain"
+            />
+          ) : null}
+        </section>
 
-      <div className="grid gap-2 sm:grid-cols-2">
-        {question.options.map((option, index) => {
-          const count = snapshot.reveal?.counts[index] ?? 0;
-          return (
-            <AnswerOption
-              key={index}
-              letter={ANSWER_LETTERS[index] ?? 'A'}
-              state={optionState(snapshot, phase, index)}
-              disabled={!canAnswer}
-              onSelect={() => onAnswer(index)}
-            >
-              <span className="flex items-center gap-3">
-                <span className="flex-1">
-                  <MathText text={localize(option, locale)} />
-                </span>
-                {revealed ? (
-                  <span
-                    className="rounded-xs border-2 border-current px-2 py-0.5 data text-sm font-semibold"
-                    aria-label={t('picked', { count })}
-                  >
-                    {count}
+        <div className="grid gap-2 sm:grid-cols-2">
+          {question.options.map((option, index) => {
+            const count = snapshot.reveal?.counts[index] ?? 0;
+            return (
+              <AnswerOption
+                key={index}
+                letter={ANSWER_LETTERS[index] ?? 'A'}
+                state={optionState(snapshot, phase, index)}
+                disabled={!canAnswer}
+                onSelect={() => onAnswer(index)}
+              >
+                <span className="flex items-center gap-3">
+                  <span className="flex-1">
+                    <MathText text={localize(option, locale)} />
                   </span>
-                ) : null}
-              </span>
-            </AnswerOption>
-          );
-        })}
+                  {revealed ? (
+                    <span
+                      className="rounded-xs border-2 border-current px-2 py-0.5 data text-sm font-semibold"
+                      aria-label={t('picked', { count })}
+                    >
+                      {count}
+                    </span>
+                  ) : null}
+                </span>
+              </AnswerOption>
+            );
+          })}
+        </div>
       </div>
 
       {!revealed && snapshot.isPlayer ? (
@@ -220,7 +261,17 @@ export function RoundView({
       {revealed ? (
         <>
           {snapshot.isPlayer ? (
-            <MyResult points={me?.lastPoints ?? null} correct={me?.lastCorrect ?? null} />
+            <>
+              <MyResult
+                points={me?.lastPoints ?? null}
+                correct={me?.lastCorrect ?? null}
+                multiplier={paidMultiplier}
+              />
+              <ComboVerdict
+                multiplier={paidMultiplier}
+                broken={me?.lastCorrect !== true && comboBefore.current >= BATTLE_COMBO_X2_AT}
+              />
+            </>
           ) : null}
           {snapshot.reveal?.explanation ? (
             <p className="rounded-sm bg-background px-4 py-3">
@@ -250,7 +301,15 @@ export function RoundView({
   );
 }
 
-function MyResult({ points, correct }: { points: number | null; correct: boolean | null }) {
+function MyResult({
+  points,
+  correct,
+  multiplier,
+}: {
+  points: number | null;
+  correct: boolean | null;
+  multiplier: number;
+}) {
   const reduceMotion = useReducedMotion();
   const t = useTranslations('battle.round');
   const locale = useLocale();
@@ -282,7 +341,11 @@ function MyResult({ points, correct }: { points: number | null; correct: boolean
         initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={reduceMotion ? { duration: duration.base } : spring.bouncy}
-        className={cn('flex items-center gap-3 rounded-sm px-4 py-4 title text-3xl', tone)}
+        className={cn(
+          'flex items-center gap-3 rounded-sm px-4 py-4 title text-3xl',
+          tone,
+          multiplier > 1 && 'combo-shake',
+        )}
         role="status"
       >
         {correct === true ? (

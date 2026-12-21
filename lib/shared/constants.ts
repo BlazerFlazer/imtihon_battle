@@ -64,6 +64,11 @@ export const BATTLE_BASE_POINTS = 500;
 export const BATTLE_MAX_SPEED_BONUS = 500;
 /** Pause between "question N" appearing and the timer starting, so every screen starts together. */
 export const BATTLE_QUESTION_LEAD_MS = 2_500;
+/** Before the first question: room for "3, 2, 1, BOSHLA!" on every screen. */
+export const BATTLE_START_LEAD_MS = 4_000;
+/** Correct answers in a row that double (×2) and triple (×3) a question's points. */
+export const BATTLE_COMBO_X2_AT = 3;
+export const BATTLE_COMBO_X3_AT = 5;
 /** How long the answer and leaderboard stay up before the host's screen moves on by itself. */
 export const BATTLE_REVEAL_MS = 7_000;
 /**
@@ -134,4 +139,6 @@ export const PERFECT_TEST_MIN_QUESTIONS = TEST_QUESTION_COUNT;
 export const WEEKLY_QUESTION_DAYS = 7;
 export const WEEKLY_QUESTION_MIN_ANSWERS = 5;
 /** "Hozir onlayn" appears from this many people: alone, it would only count you. */
+/** "62% answered correctly" after an answer needs at least this many answers behind it. */
+export const QUESTION_STATS_MIN_ANSWERS = 10;
 export const ONLINE_MIN_SHOWN = 2;
