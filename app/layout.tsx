@@ -10,6 +10,7 @@ import { pickMessages } from '@/lib/i18n/messages';
 import { ogLocale } from '@/lib/i18n/seo';
 import { siteUrl } from '@/lib/i18n/site-url';
 import { APP_NAME } from '@/lib/shared/constants';
+import { THEME_SCRIPT } from '@/lib/client/theme';
 import { cn } from '@/lib/utils';
 import './globals.css';
 
@@ -81,6 +82,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const t = await getTranslations('common');
   return (
     <html lang={locale} className={cn(fontVariables, inMiniApp && 'tma')} suppressHydrationWarning>
+      <head>
+        {/* Before the first paint: the site follows the system (or the saved) theme. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-dvh">
         {/* First stop of the Tab key: jumps over the header to the page's <main id="main">. */}
         <a

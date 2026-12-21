@@ -129,3 +129,9 @@ export const LEADERBOARD_SIZE = 50;
 export const LEADERBOARD_CACHE_SECONDS = 60;
 /** A test counts as perfect with every answer right and at least this many questions. */
 export const PERFECT_TEST_MIN_QUESTIONS = TEST_QUESTION_COUNT;
+
+/** "Haftaning eng qiyin savoli": answers over this many days, and at least this many of them. */
+export const WEEKLY_QUESTION_DAYS = 7;
+export const WEEKLY_QUESTION_MIN_ANSWERS = 5;
+/** "Hozir onlayn" appears from this many people: alone, it would only count you. */
+export const ONLINE_MIN_SHOWN = 2;

@@ -17,7 +17,7 @@
  * Radii: 0 for sections and tables, 4px for fields and buttons, 8px at most for separate objects.
  */
 /* Dark screens, and every screen of the Mini App when Telegram itself is dark (`tg-dark`). */
-@custom-variant dark (&:where(.dark, .dark *, .tg-dark, .tg-dark *));
+@custom-variant dark (&:where(.dark, .dark *, .tg-dark, .tg-dark *, .site-dark, .site-dark *));
 /* Inside the Telegram Mini App: the same system, tighter. The server sets `tma` on <html>. */
 @custom-variant tma (&:where(.tma, .tma *));
 
@@ -107,11 +107,17 @@
 }
 
 /* ───────────────────────────── Tokens: dark screens ────────────────────── */
+/* `site-dark` on <html>: the website's dark theme (system or chosen in settings). */
+:root.site-dark {
+  color-scheme: dark;
+}
 /* In the Mini App a dark Telegram theme turns the white study screens forest too: high
    contrast on #04321E, never Telegram's grey-black. */
 .dark,
 .tg-dark,
-.tg-dark .light {
+.tg-dark .light,
+.site-dark,
+.site-dark .light {
   --background: var(--forest);
   --foreground: #ffffff;
   /* Secondary text: 8.6:1 on forest. */
@@ -608,6 +614,107 @@
   animation-duration: 200ms;
 }
 
+/* A forest panel on a page that is itself dark: a ruled frame keeps it a separate block. */
+:is(.site-dark, .tg-dark) .forest-panel {
+  box-shadow: inset 0 0 0 2px var(--border);
+}
+
+/* A share drawn as a thin bar that fills from the left once. */
+.reveal-bar {
+  transform-origin: left center;
+  animation: reveal-bar 700ms var(--ease-out-soft) 200ms both;
+}
+@keyframes reveal-bar {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* A goal bar's last stretch pulses once; the resume bar's next segment blinks softly. */
+.goal-tail {
+  transform-origin: left center;
+  animation: goal-tail 900ms var(--ease-out-soft) 400ms 1 both;
+}
+@keyframes goal-tail {
+  0% {
+    transform: scaleX(0);
+  }
+  55% {
+    transform: scaleX(1.06);
+    filter: brightness(1.12);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+.resume-gap {
+  animation: resume-gap 1.6s ease-in-out 600ms 3;
+}
+@keyframes resume-gap {
+  50% {
+    background-color: var(--lime);
+  }
+}
+/* The daily goal reached: the bar flashes and a check draws itself. */
+.goal-burst {
+  animation: goal-burst 520ms var(--ease-out-soft) both;
+}
+@keyframes goal-burst {
+  0% {
+    transform: scaleY(1);
+  }
+  40% {
+    transform: scaleY(2.2);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+.draw-check {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: draw-check 360ms var(--ease-out-soft) var(--draw-delay, 0ms) forwards;
+}
+@keyframes draw-check {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Mashʼal: the flame sways from its base while lit; dimmer on a day not yet practised. */
+.mashal-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: mashal-sway 2.8s ease-in-out infinite alternate;
+}
+.mashal[data-dim] .mashal-flame {
+  opacity: 0.45;
+}
+.mashal-flare {
+  animation:
+    mashal-flare 520ms var(--ease-out-soft),
+    mashal-sway 2.8s ease-in-out 520ms infinite alternate;
+}
+@keyframes mashal-sway {
+  from {
+    transform: rotate(-2.5deg) scaleY(0.97);
+  }
+  to {
+    transform: rotate(2.5deg) scaleY(1.03);
+  }
+}
+@keyframes mashal-flare {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.28, 1.36);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 /* Accordion: the panel opens to its measured height, its lines arrive one after another. */
 .accordion-panel[data-state='open'] {
   animation: accordion-down 280ms var(--ease-out-soft);
@@ -693,6 +800,18 @@
   }
   .tooltip-grow[data-state] {
     animation: fade-only 120ms ease-out;
+  }
+  .reveal-bar,
+  .mashal-flame,
+  .mashal-flare,
+  .goal-tail,
+  .resume-gap,
+  .goal-burst {
+    animation: none;
+  }
+  .draw-check {
+    animation: none;
+    stroke-dashoffset: 0;
   }
 }
 

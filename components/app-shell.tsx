@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react';
 import { BottomNav, SidebarNav } from '@/components/app-nav';
 import { BadgeCelebration } from '@/components/badge-celebration';
+import { PresencePing } from '@/components/presence-ping';
+import { ThemeSync } from '@/components/theme-sync';
+import { getCurrentUser } from '@/lib/auth/session';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { cn } from '@/lib/utils';
@@ -9,7 +12,7 @@ import { cn } from '@/lib/utils';
  * Signed-in layout: header, a ruled sidebar on desktop, a tab bar on mobile. Study screens are
  * white; battle screens pass `tone="dark"` and the whole page turns forest.
  */
-export function AppShell({
+export async function AppShell({
   children,
   className,
   tone = 'light',
@@ -18,6 +21,8 @@ export function AppShell({
   className?: string;
   tone?: 'light' | 'dark';
 }) {
+  // Cached per request: the page has usually loaded the user already.
+  const user = await getCurrentUser();
   return (
     <div className={cn('flex min-h-dvh flex-col bg-background text-foreground', tone)}>
       <SiteHeader />
@@ -45,6 +50,12 @@ export function AppShell({
       </div>
       <BottomNav />
       <BadgeCelebration />
+      {user ? (
+        <>
+          <PresencePing />
+          <ThemeSync theme={user.theme} />
+        </>
+      ) : null}
     </div>
   );
 }

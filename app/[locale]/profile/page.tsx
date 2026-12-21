@@ -26,6 +26,10 @@ import { cn } from '@/lib/utils';
 import { ActivityHeatmap } from './_components/activity-heatmap';
 import { DeleteAccount } from './_components/delete-account';
 import { HistoryTabs } from './_components/history-tabs';
+import { SettingsPanel } from './_components/settings-panel';
+import { Mashal } from '@/components/mashal';
+import { settingsView } from '@/lib/profile/settings';
+import { streakAtRisk } from '@/lib/shared/progression';
 import { SubjectAccuracyChart } from './_components/subject-accuracy-chart';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -115,7 +119,13 @@ export default async function ProfilePage() {
         </div>
         <div>
           <dt className="text-sm text-ink-soft">{t('streak')}</dt>
-          <dd className="mt-1 flex items-baseline gap-2">
+          <dd className="mt-1 flex items-end gap-2">
+            <Mashal
+              streak={me.streak}
+              dim={streakAtRisk(user.streak, user.lastActiveDate, undefined, user.lastFreezeWeek)}
+              label={t('streak')}
+              className="h-10 w-7.5"
+            />
             <span className="data text-3xl font-semibold">{me.streak}</span>
             <span>{tc('daysUnit', { count: me.streak })}</span>
           </dd>
@@ -285,6 +295,12 @@ export default async function ProfilePage() {
           </a>
         </Button>
       </section>
+
+      <Panel title={t('settings')} className="mt-12">
+        <ClientMessages namespaces={['profile', 'dashboard']}>
+          <SettingsPanel initial={settingsView(user)} />
+        </ClientMessages>
+      </Panel>
 
       {/* Inside Telegram the next launch signs in again and would start a new account at once. */}
       <WebOnly>
