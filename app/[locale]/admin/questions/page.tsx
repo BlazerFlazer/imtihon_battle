@@ -1,6 +1,8 @@
 import { EyeSlash, Plus } from '@/components/icons';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { RatingStars } from '@/components/ui/rating-stars';
+import { ratingStats } from '@/lib/practice/ratings';
 import { Link } from '@/i18n/navigation';
 import { MathText } from '@/components/math-text';
 import { Badge } from '@/components/ui/badge';
@@ -59,6 +61,7 @@ export default async function AdminQuestionsPage({
       },
     }),
   ]);
+  const ratings = await ratingStats(questions.map((question) => question.id));
   const topicLabel = new Map(topics.map((item) => [item.id, item.label]));
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const link = (next: number) =>
@@ -123,6 +126,17 @@ export default async function AdminQuestionsPage({
                 {question.isPremium ? <Badge variant="pro">PRO</Badge> : null}
                 {!question.isPublished ? (
                   <EyeSlash className="size-4" aria-label={t('hidden')} />
+                ) : null}
+                {ratings.get(question.id)?.usefulness ? (
+                  <RatingStars
+                    readOnly
+                    size="sm"
+                    value={ratings.get(question.id)!.usefulness}
+                    label={t('questions.rating', {
+                      value: ratings.get(question.id)!.usefulness!.toFixed(1),
+                      count: ratings.get(question.id)!.count,
+                    })}
+                  />
                 ) : null}
                 {question._count.reports > 0 ? (
                   <Badge variant="error">

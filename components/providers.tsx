@@ -12,7 +12,7 @@ export function Providers({ children, inMiniApp }: { children: ReactNode; inMini
     <MiniAppProvider initial={inMiniApp}>
       {/* "user" makes every Framer Motion animation honour prefers-reduced-motion. */}
       <MotionConfig reducedMotion="user">
-        <TooltipProvider delayDuration={300}>
+        <TooltipProvider delayDuration={400} skipDelayDuration={200}>
           <TelegramBridge>
             {children}
             <Toaster />

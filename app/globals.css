@@ -276,6 +276,7 @@
   --animate-overlay-out: overlay-out 120ms ease-in;
   --animate-dialog-in: dialog-in 180ms var(--ease-out-soft);
   --animate-dialog-out: dialog-out 120ms ease-in;
+  --animate-dialog-grow: dialog-grow 240ms var(--ease-out-soft);
   --animate-pop-in: pop-in 140ms var(--ease-out-soft);
   --animate-draw: draw 420ms var(--ease-out-soft) both;
   --animate-wipe: wipe 360ms var(--ease-out-soft) both;
@@ -304,6 +305,15 @@
     from {
       opacity: 0;
       transform: scale(0.96);
+    }
+  }
+  @keyframes dialog-grow {
+    from {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+    40% {
+      opacity: 1;
     }
   }
   @keyframes dialog-out {
@@ -598,6 +608,57 @@
   animation-duration: 200ms;
 }
 
+/* Accordion: the panel opens to its measured height, its lines arrive one after another. */
+.accordion-panel[data-state='open'] {
+  animation: accordion-down 280ms var(--ease-out-soft);
+}
+.accordion-panel[data-state='closed'] {
+  animation: accordion-up 200ms var(--ease-out-soft);
+}
+.accordion-panel[data-state='open'] .accordion-stagger > * {
+  animation: menu-item-in 240ms var(--ease-out-soft) both;
+}
+.accordion-panel[data-state='open'] .accordion-stagger > :nth-child(2) {
+  animation-delay: 40ms;
+}
+.accordion-panel[data-state='open'] .accordion-stagger > :nth-child(3) {
+  animation-delay: 80ms;
+}
+.accordion-panel[data-state='open'] .accordion-stagger > :nth-child(n + 4) {
+  animation-delay: 120ms;
+}
+@keyframes accordion-down {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+  }
+}
+@keyframes accordion-up {
+  from {
+    height: var(--radix-accordion-content-height);
+  }
+  to {
+    height: 0;
+  }
+}
+
+/* Tooltip: grows out of the element it explains; it leaves at once. */
+.tooltip-grow {
+  transform-origin: var(--radix-tooltip-content-transform-origin);
+}
+.tooltip-grow[data-state='delayed-open'],
+.tooltip-grow[data-state='instant-open'] {
+  animation: tooltip-in 160ms var(--ease-out-soft);
+}
+@keyframes tooltip-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
 @keyframes fade-only {
   from {
     opacity: 0;
@@ -615,6 +676,23 @@
   }
   .text-shimmer {
     animation: none;
+  }
+  .animate-dialog-in,
+  .animate-dialog-grow,
+  .animate-pop-in {
+    animation-name: fade-only;
+  }
+  .animate-dialog-out {
+    animation-name: overlay-out;
+  }
+  .accordion-panel[data-state] {
+    animation: none;
+  }
+  .accordion-panel[data-state='open'] .accordion-stagger > * {
+    animation: fade-only 160ms ease-out both;
+  }
+  .tooltip-grow[data-state] {
+    animation: fade-only 120ms ease-out;
   }
 }
 

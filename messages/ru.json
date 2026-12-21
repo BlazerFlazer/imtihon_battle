@@ -118,7 +118,13 @@
     },
     "close": "Закрыть",
     "daysUnit": "{count, plural, one {день} few {дня} many {дней} other {дня}}",
-    "skipToContent": "Перейти к содержимому"
+    "skipToContent": "Перейти к содержимому",
+    "rating": {
+      "label": "Насколько полезен вопрос?",
+      "star": "{count, plural, one {# звезда} few {# звезды} many {# звёзд} other {# звезды}}",
+      "saved": "Спасибо, оценка сохранена",
+      "failed": "Не удалось сохранить оценку."
+    }
   },
   "errors": {
     "BAD_REQUEST": "Некорректный запрос.",
@@ -982,7 +988,8 @@
       "short": "Краткое пояснение (для всех)",
       "full": "Полное решение (только PRO, необязательно)",
       "difficulty": "Сложность",
-      "proOnly": "Только PRO"
+      "proOnly": "Только PRO",
+      "rating": "Оценка {value}, {count, plural, one {# голос} few {# голоса} many {# голосов} other {# голоса}}"
     },
     "import": {
       "metaTitle": "Импорт",

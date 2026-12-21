@@ -118,7 +118,13 @@
     },
     "close": "Close",
     "daysUnit": "{count, plural, one {day} other {days}}",
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "rating": {
+      "label": "How useful was this question?",
+      "star": "{count, plural, one {# star} other {# stars}}",
+      "saved": "Thanks, your rating is saved",
+      "failed": "Could not save the rating."
+    }
   },
   "errors": {
     "BAD_REQUEST": "The request is malformed.",
@@ -982,7 +988,8 @@
       "short": "Short explanation (for everyone)",
       "full": "Full solution (PRO only, optional)",
       "difficulty": "Difficulty",
-      "proOnly": "PRO only"
+      "proOnly": "PRO only",
+      "rating": "Rated {value}, {count, plural, one {# vote} other {# votes}}"
     },
     "import": {
       "metaTitle": "Import",

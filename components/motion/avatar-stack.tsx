@@ -43,7 +43,10 @@ export function AvatarStack({
     <div
       role="group"
       aria-label={label}
-      className={cn('relative h-11', className)}
+      className={cn(
+        'relative h-11 rounded-full outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring focus-visible:outline-solid',
+        className,
+      )}
       style={{ width: (count - 1) * step + 44 }}
       onPointerEnter={() => setOpen(true)}
       onPointerLeave={() => {
@@ -51,7 +54,14 @@ export function AvatarStack({
         setHovered(null);
       }}
       onClick={() => setOpen((value) => !value)}
+      tabIndex={0}
+      onFocus={() => setOpen(true)}
+      onBlur={() => {
+        setOpen(false);
+        setHovered(null);
+      }}
     >
+      <span className="sr-only">{people.map((person) => person.name).join(', ')}</span>
       <AnimatePresence initial={false}>
         {shown.map((person, index) => {
           const distance = hovered === null ? null : Math.abs(hovered - index);
@@ -59,7 +69,7 @@ export function AvatarStack({
           return (
             <motion.div
               key={person.id}
-              className="absolute top-0 left-0 rounded-full ring-2 ring-card"
+              className="absolute top-0 left-0 rounded-full ring-2 ring-background"
               style={{ zIndex: hovered === index ? 50 : shown.length - index }}
               initial={
                 reduce ? { opacity: 0 } : { opacity: 0, x: index * step + 48, filter: blur.soft }
@@ -81,7 +91,7 @@ export function AvatarStack({
               <AnimatePresence>
                 {hovered === index ? (
                   <motion.span
-                    className="pointer-events-none absolute -top-8 left-1/2 rounded-[6px] border-2 border-edge bg-card px-2 py-0.5 text-xs font-bold whitespace-nowrap shadow-[2px_2px_0_var(--edge)]"
+                    className="pointer-events-none absolute -top-8 left-1/2 rounded-xs bg-foreground px-2 py-0.5 text-xs font-bold whitespace-nowrap text-background"
                     initial={{ opacity: 0, y: 4, x: '-50%', scale: 0.9 }}
                     animate={{ opacity: 1, y: 0, x: '-50%', scale: 1 }}
                     exit={{ opacity: 0, y: 2, x: '-50%', transition: { duration: 0.1 } }}
@@ -97,7 +107,7 @@ export function AvatarStack({
         {extra > 0 ? (
           <motion.span
             key="extra"
-            className="absolute top-0 left-0 grid size-11 place-items-center rounded-full border-2 border-edge bg-marker text-xs font-extrabold text-primary-foreground ring-2 ring-card"
+            className="absolute top-0 left-0 grid size-11 place-items-center rounded-full border-2 border-forest bg-lime data text-xs font-bold text-forest ring-2 ring-background"
             animate={{ x: shown.length * step }}
             transition={spring.snappy}
           >

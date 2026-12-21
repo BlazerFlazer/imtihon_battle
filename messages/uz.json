@@ -118,7 +118,13 @@
     },
     "close": "Yopish",
     "daysUnit": "{count, plural, other {kun}}",
-    "skipToContent": "Asosiy qismga oʻtish"
+    "skipToContent": "Asosiy qismga oʻtish",
+    "rating": {
+      "label": "Savol qanchalik foydali?",
+      "star": "{count} yulduz",
+      "saved": "Rahmat, bahoingiz saqlandi",
+      "failed": "Bahoni saqlab boʻlmadi."
+    }
   },
   "errors": {
     "BAD_REQUEST": "Soʻrov notoʻgʻri tuzilgan.",
@@ -982,7 +988,8 @@
       "short": "Qisqa izoh (hamma uchun)",
       "full": "Toʻliq yechim (faqat PRO, ixtiyoriy)",
       "difficulty": "Qiyinlik",
-      "proOnly": "Faqat PRO"
+      "proOnly": "Faqat PRO",
+      "rating": "Baho {value}, {count} ta"
     },
     "import": {
       "metaTitle": "Import",

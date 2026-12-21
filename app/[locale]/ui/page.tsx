@@ -7,6 +7,7 @@ import { ButtonsSection } from './_sections/buttons';
 import { DataSection } from './_sections/data';
 import { FeedbackSection } from './_sections/feedback';
 import { FormsSection } from './_sections/forms';
+import { GesturesSection } from './_sections/gestures';
 import { PaletteSection } from './_sections/palette';
 import { TypeSection } from './_sections/type';
 
@@ -23,6 +24,7 @@ const nav = [
   { id: 'tables', label: 'Таблицы и цифры' },
   { id: 'answers', label: 'Варианты ответа' },
   { id: 'feedback', label: 'Метки и окна' },
+  { id: 'gestures', label: 'Жесты и выбор' },
 ] as const;
 
 /**
@@ -96,6 +98,7 @@ export default async function UiKitPage() {
             <DataSection />
             <AnswersSection />
             <FeedbackSection />
+            <GesturesSection />
           </div>
         </main>
       </div>

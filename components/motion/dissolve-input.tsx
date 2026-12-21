@@ -1,8 +1,8 @@
 'use client';
 
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { X } from 'lucide-react';
-import { useState, type InputHTMLAttributes } from 'react';
+import { X } from '@/components/icons';
+import { useState, type InputHTMLAttributes, type Ref } from 'react';
 import { Input } from '@/components/ui/input';
 import { useHaptics } from '@/lib/haptics/context';
 import { cn } from '@/lib/utils';
@@ -21,6 +21,8 @@ export function DissolveInput({
   textClassName,
   ...props
 }: Omit<InputHTMLAttributes<HTMLInputElement>, 'value'> & {
+  /** React 19 passes it through as a prop, down to the input. */
+  ref?: Ref<HTMLInputElement>;
   value: string;
   onClear: () => void;
   clearLabel: string;
