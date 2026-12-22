@@ -8,7 +8,7 @@ import { useApiFetch } from '@/lib/client/api-context';
 import type { BattleEvent, BattleSnapshot } from '@/lib/shared/battle';
 import { battleChannelName, type BattleRealtimeConfig } from '@/lib/shared/battle-realtime';
 import { BATTLE_FALLBACK_GRACE_MS, BATTLE_REVEAL_MS } from '@/lib/shared/constants';
-import { applyBattleEvent, livePhase, progressRank } from './state';
+import { applyBattleEvent, livePhase, mergeSnapshot } from './state';
 
 export type ConnectionState = 'connecting' | 'live' | 'reconnecting';
 
@@ -61,7 +61,7 @@ export function useBattle({ initial, realtime, userId, drive = true }: UseBattle
       const next = await apiFetch<BattleSnapshot>(`/api/battle/${code}`);
       const receivedAt = Date.now();
       setOffset(Date.parse(next.serverNow) - (sentAt + receivedAt) / 2);
-      setSnapshot((current) => (progressRank(next) >= progressRank(current) ? next : current));
+      setSnapshot((current) => mergeSnapshot(current, next));
     } catch {
       // The next event, reconnect or poll tries again.
     }

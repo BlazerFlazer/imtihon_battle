@@ -2,7 +2,11 @@ import 'server-only';
 import { unstable_cache } from 'next/cache';
 import { db, type User } from '@/lib/db';
 import { ApiError } from '@/lib/api/errors';
-import { WEEKLY_QUESTION_DAYS, WEEKLY_QUESTION_MIN_ANSWERS } from '@/lib/shared/constants';
+import {
+  PRACTICE_RESUME_HOURS,
+  WEEKLY_QUESTION_DAYS,
+  WEEKLY_QUESTION_MIN_ANSWERS,
+} from '@/lib/shared/constants';
 import type { WeeklyQuestionView } from '@/lib/shared/habits';
 import type { LocalizedText } from '@/lib/shared/localized';
 import type { StartAttemptResponse } from '@/lib/shared/practice';
@@ -67,6 +71,19 @@ export const weeklyQuestion = unstable_cache(findWeeklyQuestion, ['weekly-questi
 export async function startWeeklyAttempt(user: User): Promise<StartAttemptResponse> {
   const weekly = await weeklyQuestion();
   if (!weekly) throw new ApiError(404, 'NOT_FOUND');
+  // Opened before and left unanswered: go back to it instead of piling up empty attempts.
+  const unfinished = await db.testAttempt.findFirst({
+    where: {
+      userId: user.id,
+      mode: 'TOPIC',
+      finishedAt: null,
+      questionIds: { equals: [weekly.questionId] },
+      startedAt: { gte: new Date(Date.now() - PRACTICE_RESUME_HOURS * 3600_000) },
+    },
+    orderBy: { startedAt: 'desc' },
+    select: { id: true },
+  });
+  if (unfinished) return { attemptId: unfinished.id, resumed: true };
   const usage = await getDailyUsage(user);
   if (usage.remaining === 0) throw new ApiError(403, 'DAILY_LIMIT');
   const question = await db.question.findUnique({

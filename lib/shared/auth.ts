@@ -69,8 +69,10 @@ export interface ApiErrorBody {
  * Where to go after login. Only same-site paths are allowed, so `?next=` can't become an open redirect.
  */
 export function safeNextPath(next: string | null | undefined, fallback = '/'): string {
-  if (!next || !next.startsWith('/') || next.startsWith('//') || next.startsWith('/\\'))
-    return fallback;
+  if (!next || !next.startsWith('/') || next.startsWith('//')) return fallback;
+  // Browsers drop tabs and newlines from an address and read "\" as "/": "/<tab>/evil.com" is a
+  // link to evil.com. No path of ours has any of them.
+  if (/[\u0000-\u001f\u007f\\]/.test(next)) return fallback;
   if (next.startsWith('/login') || next.startsWith('/api/')) return fallback;
   return next;
 }

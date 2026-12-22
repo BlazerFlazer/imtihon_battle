@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { Link } from '@/i18n/navigation';
+import { getPathname, Link } from '@/i18n/navigation';
 import { Avatar } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -59,7 +59,10 @@ export default async function AdminUsersPage({
     <>
       <h1 className="title text-[2.5rem] text-balance sm:text-4xl">{t('users.metaTitle')}</h1>
       <p className="mt-1 text-ink-soft">{t('total', { count: total })}</p>
-      <form className="mt-4 flex flex-col gap-2 sm:flex-row" action="/admin/users">
+      <form
+        className="mt-4 flex flex-col gap-2 sm:flex-row"
+        action={getPathname({ href: '/admin/users', locale })}
+      >
         <input
           name="q"
           defaultValue={search}

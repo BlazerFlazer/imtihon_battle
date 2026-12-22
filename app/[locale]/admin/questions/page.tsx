@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { RatingStars } from '@/components/ui/rating-stars';
 import { ratingStats } from '@/lib/practice/ratings';
-import { Link } from '@/i18n/navigation';
+import { getPathname, Link } from '@/i18n/navigation';
 import { MathText } from '@/components/math-text';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -83,7 +83,10 @@ export default async function AdminQuestionsPage({
         </Button>
       </div>
 
-      <form className="mt-4 flex flex-col gap-2 sm:flex-row" action="/admin/questions">
+      <form
+        className="mt-4 flex flex-col gap-2 sm:flex-row"
+        action={getPathname({ href: '/admin/questions', locale })}
+      >
         <select
           name="topic"
           defaultValue={topic}

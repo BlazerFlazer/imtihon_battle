@@ -59,7 +59,14 @@ export async function getProfileOverview(user: User): Promise<ProfileOverview> {
     }),
     db.testAttempt.count({ where: { userId: user.id, finishedAt: { not: null } } }),
     db.battlePlayer.count({ where: { userId: user.id, battle: { status: 'FINISHED' } } }),
-    db.battlePlayer.count({ where: { userId: user.id, rank: 1, battle: { status: 'FINISHED' } } }),
+    // First place counts as a win only against someone, like the FIRST_WIN badge.
+    db.battlePlayer.count({
+      where: {
+        userId: user.id,
+        rank: 1,
+        battle: { status: 'FINISHED', players: { some: { userId: { not: user.id } } } },
+      },
+    }),
     db.topicStat.findMany({
       where: { userId: user.id, total: { gt: 0 } },
       include: {

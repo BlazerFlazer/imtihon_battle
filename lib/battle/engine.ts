@@ -603,6 +603,15 @@ export async function submitBattleAnswer(
 
   try {
     await db.$transaction(async (tx) => {
+      // The question may be revealed while this answer is on its way. The shared lock makes the
+      // reveal wait for answers being saved, and an answer that comes second is refused: saved
+      // after the scores were added, it would never count.
+      const open = await tx.$queryRaw<{ id: string }[]>`
+        SELECT "id" FROM "Battle"
+        WHERE "id" = ${battle.id} AND "status" = 'IN_PROGRESS'
+          AND "currentIndex" = ${input.index} AND "revealedIndex" < ${input.index}
+        FOR SHARE`;
+      if (open.length === 0) throw new ApiError(409, 'QUESTION_CLOSED');
       // The unique (battleId, userId, questionIndex) index refuses a second answer.
       await tx.battleAnswer.create({
         data: {

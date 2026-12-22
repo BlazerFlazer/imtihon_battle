@@ -30,3 +30,17 @@ test('places 11 to 20 with the XP that passes 10th place', () => {
   assert.equal(near.at(-1)?.place, 20);
   assert.deepEqual(nearTopTen(rows.slice(0, 9)), []);
 });
+
+test('players tied on XP share a place, as in the ranking', () => {
+  // Rows 9 to 11 are tied at the 9th place: nobody there is below the top 10.
+  const xp = [100, 90, 80, 70, 60, 50, 40, 30, 20, 20, 20, 10, 10, 5];
+  const near = nearTopTen(xp.map((value) => ({ xp: value })));
+  assert.deepEqual(
+    near.map(({ place, gap }) => ({ place, gap })),
+    [
+      { place: 12, gap: 11 },
+      { place: 12, gap: 11 },
+      { place: 14, gap: 16 },
+    ],
+  );
+});

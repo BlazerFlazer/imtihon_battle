@@ -84,7 +84,7 @@ export async function startTopicAttempt(
   if (topic.isPremium && !isPro) throw new ApiError(403, 'PRO_REQUIRED');
 
   if (!options.restart) {
-    const unfinished = await db.testAttempt.findFirst({
+    const recent = await db.testAttempt.findMany({
       where: {
         userId: user.id,
         topicId,
@@ -93,8 +93,11 @@ export async function startTopicAttempt(
         startedAt: { gte: new Date(Date.now() - PRACTICE_RESUME_HOURS * 3600_000) },
       },
       orderBy: { startedAt: 'desc' },
-      select: { id: true },
+      take: 10,
+      select: { id: true, questionIds: true },
     });
+    // The question of the week is a one-question attempt of the same topic: not this test.
+    const unfinished = recent.find((attempt) => attempt.questionIds.length > 1);
     if (unfinished) return { attemptId: unfinished.id, resumed: true };
   }
 
@@ -280,6 +283,8 @@ export async function submitAnswer(
   // The question's own topic: MISTAKES attempts span several topics.
   const topicId = question.topicId;
   const totalQuestions = attempt.questionIds.length;
+  const answeredIds = new Set(attempt.answers.map((answer) => answer.questionId));
+  const otherIds = attempt.questionIds.filter((id) => id !== question.id && !answeredIds.has(id));
 
   try {
     return await db.$transaction(async (tx) => {
@@ -319,7 +324,10 @@ export async function submitAnswer(
         },
         select: { answeredCount: true, correctCount: true, xpEarned: true },
       });
-      const finished = updatedAttempt.answeredCount >= totalQuestions;
+      // Questions an admin deleted since the start can never be answered: do not wait for them.
+      const finished =
+        updatedAttempt.answeredCount >= totalQuestions ||
+        (await tx.question.count({ where: { id: { in: otherIds } } })) === 0;
       if (finished)
         await tx.testAttempt.update({ where: { id: attempt.id }, data: { finishedAt: now } });
 

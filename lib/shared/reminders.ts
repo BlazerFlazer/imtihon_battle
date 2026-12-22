@@ -1,4 +1,5 @@
 import { shiftDateKey, weekStartOfKey } from './progression';
+import { competitionRanks } from './ranking';
 
 /** Places just under the top 10 that the weekly reminder goes to. */
 export const TOURNAMENT_REMINDER_PLACES = { from: 11, to: 20 } as const;
@@ -29,18 +30,20 @@ export function monthGoal(lastMonthQuestions: number): number {
 
 /**
  * Players placed 11th to 20th in the weekly ranking (rows sorted by XP, highest first), each
- * with the XP they need to pass 10th place.
+ * with the XP they need to pass 10th place. Ties share a place, as in the ranking itself.
  */
 export function nearTopTen<T extends { xp: number }>(
   rows: T[],
 ): { row: T; place: number; gap: number }[] {
   const tenth = rows[9];
   if (!tenth) return [];
+  const places = competitionRanks(rows.map((row) => row.xp));
   return rows
-    .slice(TOURNAMENT_REMINDER_PLACES.from - 1, TOURNAMENT_REMINDER_PLACES.to)
+    .slice(0, TOURNAMENT_REMINDER_PLACES.to)
     .map((row, index) => ({
       row,
-      place: TOURNAMENT_REMINDER_PLACES.from + index,
+      place: places[index] ?? index + 1,
       gap: tenth.xp - row.xp + 1,
-    }));
+    }))
+    .filter(({ place }) => place >= TOURNAMENT_REMINDER_PLACES.from);
 }

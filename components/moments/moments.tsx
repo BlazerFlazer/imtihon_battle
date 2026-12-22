@@ -69,7 +69,10 @@ export function Moments() {
         queued.current.add(key);
         return true;
       });
-      if (fresh.length) setQueue((current) => [...current, ...fresh]);
+      if (fresh.length === 0) return;
+      // New titles arrived after the last ones were marked: mark again once one is on screen.
+      if (fresh.some((moment) => moment.kind !== 'gift')) titlesMarked.current = false;
+      setQueue((current) => [...current, ...fresh]);
     } catch {
       // A missed celebration is not worth an error message.
     }

@@ -8,6 +8,23 @@ export function progressRank(snapshot: BattleSnapshot): number {
   return statusRank[snapshot.status] * 10_000 + (snapshot.currentIndex + 1) * 2 + revealed;
 }
 
+/**
+ * Takes a snapshot fetched from the server. An older one is ignored. One of the same moment may
+ * have left the server before my answer (or someone else's) arrived, so it never takes those back.
+ */
+export function mergeSnapshot(current: BattleSnapshot, next: BattleSnapshot): BattleSnapshot {
+  const ahead = progressRank(next) - progressRank(current);
+  if (ahead < 0) return current;
+  if (ahead > 0 || next.currentIndex !== current.currentIndex) return next;
+  const fewer = next.answerCount < current.answerCount;
+  return {
+    ...next,
+    myAnswer: next.myAnswer ?? current.myAnswer,
+    answerCount: fewer ? current.answerCount : next.answerCount,
+    answeredIds: fewer ? current.answeredIds : next.answeredIds,
+  };
+}
+
 /** Applies one channel event to the local state. Stale or repeated events change nothing. */
 export function applyBattleEvent(state: BattleSnapshot, event: BattleEvent): BattleSnapshot {
   switch (event.type) {

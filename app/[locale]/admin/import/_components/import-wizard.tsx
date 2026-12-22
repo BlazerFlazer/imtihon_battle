@@ -78,7 +78,6 @@ export function ImportWizard({ topicPaths }: { topicPaths: { path: string; label
         setChecks(null);
         setRows([]);
         setFileName(null);
-        if (inputRef.current) inputRef.current.value = '';
       } else toast.error(result.error);
     });
 
@@ -104,7 +103,12 @@ export function ImportWizard({ topicPaths }: { topicPaths: { path: string; label
           accept=".csv,.xlsx,text/csv"
           className="sr-only"
           aria-label={t('file')}
-          onChange={(event) => onFile(event.target.files?.[0])}
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            // Cleared, so picking the same file again after fixing it is a change too.
+            event.target.value = '';
+            onFile(file);
+          }}
         />
       </div>
 

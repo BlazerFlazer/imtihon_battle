@@ -22,6 +22,8 @@ export async function giftAvailable(user: Pick<User, 'id' | 'giftClaimedAt'>): P
 export async function claimGift(user: User, now = new Date()): Promise<{ proUntil: string }> {
   if (!(await giftAvailable(user))) throw new ApiError(409, 'GIFT_NOT_AVAILABLE');
   return db.$transaction(async (tx) => {
+    // Row lock: a payment approved at this very moment extends PRO before or after, never lost.
+    await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${user.id} FOR UPDATE`;
     const fresh = await tx.user.findUniqueOrThrow({
       where: { id: user.id },
       select: { proUntil: true, giftClaimedAt: true },

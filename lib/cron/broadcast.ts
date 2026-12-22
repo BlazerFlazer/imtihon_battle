@@ -16,13 +16,30 @@ export function assertCron(request: Request): void {
 const GAP_MS = 40;
 // Leave headroom under the function's maxDuration.
 const BUDGET_MS = 50_000;
+const MAX_RETRY_AFTER_SECONDS = 5;
 
 export interface BroadcastResult {
   sent: number;
   failed: number;
   blocked: number;
-  /** Recipients left when the time budget ran out (sent on the next run). */
+  /** Recipients left when the time budget ran out; they miss this message. */
   remaining: number;
+}
+
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Sends once more after the pause Telegram asks for (429), so that recipient is not skipped. */
+async function sendPaced(send: () => Promise<unknown>): Promise<void> {
+  try {
+    await send();
+  } catch (error) {
+    if (!(error instanceof GrammyError) || error.error_code !== 429) throw error;
+    const seconds = error.parameters.retry_after ?? 1;
+    // A long ban would outlast the function: count this one as failed and move on.
+    if (seconds > MAX_RETRY_AFTER_SECONDS) throw error;
+    await pause(seconds * 1000);
+    await send();
+  }
 }
 
 /**
@@ -41,22 +58,19 @@ export async function broadcast<T extends { id: string; telegramId: bigint }>(
       break;
     }
     try {
-      await send(recipient);
+      await sendPaced(() => send(recipient));
       result.sent += 1;
     } catch (error) {
       if (error instanceof GrammyError && error.error_code === 403) {
         result.blocked += 1;
-        await db.user.update({ where: { id: recipient.id }, data: { botStarted: false } });
-      } else if (error instanceof GrammyError && error.error_code === 429) {
-        const wait = (error.parameters.retry_after ?? 1) * 1000;
-        await new Promise((resolve) => setTimeout(resolve, wait));
-        result.failed += 1;
+        // updateMany: the account may have been deleted since the list was read.
+        await db.user.updateMany({ where: { id: recipient.id }, data: { botStarted: false } });
       } else {
         result.failed += 1;
         console.error('[cron] send failed', error);
       }
     }
-    await new Promise((resolve) => setTimeout(resolve, GAP_MS));
+    await pause(GAP_MS);
   }
   return result;
 }

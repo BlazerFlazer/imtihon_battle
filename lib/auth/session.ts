@@ -33,7 +33,8 @@ async function loadActiveUser(claims: SessionClaims | null): Promise<User | null
   const lastSeen = user.lastSeenAt?.getTime() ?? 0;
   if (Date.now() - lastSeen > LAST_SEEN_THROTTLE_MS) {
     // After the response is sent, so presence tracking never slows a request down.
-    after(() => db.user.update({ where: { id: user.id }, data: { lastSeenAt: new Date() } }));
+    // updateMany: the request itself may have deleted the account.
+    after(() => db.user.updateMany({ where: { id: user.id }, data: { lastSeenAt: new Date() } }));
   }
   return user;
 }
@@ -52,6 +53,21 @@ export async function requireAdmin(request: NextRequest): Promise<User> {
   const user = await requireUser(request);
   if (user.role !== 'ADMIN') throw forbidden();
   return user;
+}
+
+/**
+ * Removes the Mini App's session cookies. A partitioned cookie is a different cookie from the
+ * plain one of the same name, so clearing the plain one leaves the player signed in. Must come
+ * last: `response.cookies.set` rewrites the header and keeps one cookie per name.
+ */
+function dropMiniAppCookies(response: NextResponse): void {
+  if (process.env.NODE_ENV !== 'production') return;
+  for (const name of [SESSION_COOKIE, MINI_APP_COOKIE]) {
+    response.headers.append(
+      'Set-Cookie',
+      `${name}=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=None; Partitioned`,
+    );
+  }
 }
 
 /** Signed-in website user for Server Components (null when signed out or banned). Cached per request. */
@@ -74,6 +90,7 @@ export async function setWebSession(
   response.cookies.set(SESSION_COOKIE, token, sessionCookieOptions(WEB_SESSION_MAX_AGE_SECONDS));
   // A website sign-in: this browser is no longer the Mini App.
   response.cookies.set(MINI_APP_COOKIE, '', sessionCookieOptions(0));
+  dropMiniAppCookies(response);
 }
 
 /**
@@ -98,4 +115,5 @@ export async function setMiniAppWebSession(
 export function clearWebSession(response: NextResponse): void {
   response.cookies.set(SESSION_COOKIE, '', sessionCookieOptions(0));
   response.cookies.set(MINI_APP_COOKIE, '', sessionCookieOptions(0));
+  dropMiniAppCookies(response);
 }
