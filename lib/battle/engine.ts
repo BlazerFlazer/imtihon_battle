@@ -1,4 +1,5 @@
 import 'server-only';
+import { after } from 'next/server';
 import { randomInt } from 'node:crypto';
 import { ApiError, forbidden, notFound } from '@/lib/api/errors';
 import { isProActive } from '@/lib/auth/users';
@@ -8,6 +9,7 @@ import { activeToday, grantBadges, touchStreak } from '@/lib/progress/achievemen
 import { bumpDailyGoal, completeOnboardingStep } from '@/lib/progress/habits';
 import { rollBattleRewards } from '@/lib/progress/rewards';
 import { grantTitles, isNightInTashkent } from '@/lib/progress/titles';
+import { notifyBattleLeavers } from './notify';
 import {
   BATTLE_FALLBACK_GRACE_MS,
   BATTLE_MAX_PLAYERS,
@@ -750,6 +752,17 @@ async function finishBattle(code: string, battleId: string, lastIndex: number): 
   if (!finished) return;
   const battle = await loadBattle(code);
   await publishBattleEvents(code, [{ type: 'game_over', entries: await buildLeaderboard(battle) }]);
+  // After the response: players who left hear in the bot how it ended.
+  const notify = () =>
+    notifyBattleLeavers(battleId, lastIndex).catch((error: unknown) =>
+      console.error('[battle] leaver notice failed', error),
+    );
+  try {
+    after(notify);
+  } catch {
+    // Outside a request (scripts): just send.
+    await notify();
+  }
 }
 
 /**

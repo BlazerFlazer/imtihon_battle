@@ -907,7 +907,9 @@
     "frame_forest": "Forest",
     "frame_lime": "Lime",
     "frame_fuchsia": "Fuchsia",
-    "frame_ink": "Ink"
+    "frame_ink": "Ink",
+    "setRating": "Ranking in the bot",
+    "setRatingHint": "Sunday evening if you are close to the top 10, Mondays and the 1st, and the result of a battle you left early."
   },
   "pro": {
     "metaTitle": "PRO subscription",
@@ -1299,8 +1301,9 @@
     "settings": {
       "ask": "Which messages would you like to get?",
       "daily": "Question of the day (daily at 09:00)",
-      "streak": "Streak reminder (20:00)",
-      "saved": "Saved"
+      "streak": "Streak reminder (19:00)",
+      "saved": "Saved",
+      "rating": "Ranking and battle results"
     },
     "daily": {
       "title": "Question of the day",
@@ -1308,7 +1311,7 @@
       "right": "Correct!",
       "wrong": "Wrong. The correct answer: {letter}"
     },
-    "streakReminder": "{name}, your {streak}-day streak ends at midnight tonight. Take one short test: 5 minutes is enough.",
+    "streakReminder": "{name}, your streak is {streak, plural, one {# day} other {# days}}. One question today is enough.",
     "practice": "Practise",
     "friends": {
       "added": "You and {name} are now friends! See who’s ahead on the weekly leaderboard on the website or in the app.",
@@ -1336,7 +1339,13 @@
       "pickReason": "Choose a reason",
       "proOn": "PRO is on ✅",
       "failed": "Something went wrong. Try again."
-    }
+    },
+    "openRating": "Open the ranking",
+    "battleResults": "See the results",
+    "tournament": "{name}, the weekly ranking closes tonight at midnight. You are in place {place}, {gap} XP short of the top 10.",
+    "newWeek": "{name}, a new week. The ranking is back at zero. Be the first!",
+    "newMonth": "{name}, a new month. Last month you answered {questions, plural, one {# question} other {# questions}}, {accuracy}% right. Goal for this month: {goal} questions.",
+    "battleLeft": "{name}, battle {code} is over. You finished {place} of {players}. Who beat you? See the results."
   },
   "og": {
     "homeTitle": "Prepare for DTM and IELTS with friends",

@@ -907,7 +907,9 @@
     "frame_forest": "Oʻrmon",
     "frame_lime": "Laym",
     "frame_fuchsia": "Fuksiya",
-    "frame_ink": "Siyoh"
+    "frame_ink": "Siyoh",
+    "setRating": "Reyting xabarlari botda",
+    "setRatingHint": "Yakshanba kechqurun top-10 ga yaqin boʻlsang, dushanba va oy boshida, battldan erta chiqsang natija."
   },
   "pro": {
     "metaTitle": "PRO obuna",
@@ -1299,8 +1301,9 @@
     "settings": {
       "ask": "Qaysi xabarlarni olishni xohlaysiz?",
       "daily": "Kun savoli (har kuni 09:00)",
-      "streak": "Seriya eslatmasi (20:00)",
-      "saved": "Saqlandi"
+      "streak": "Seriya eslatmasi (19:00)",
+      "saved": "Saqlandi",
+      "rating": "Reyting va battl natijalari"
     },
     "daily": {
       "title": "Kun savoli",
@@ -1308,7 +1311,7 @@
       "right": "Toʻgʻri!",
       "wrong": "Notoʻgʻri. Toʻgʻri javob: {letter}"
     },
-    "streakReminder": "{name}, {streak} kunlik seriyangiz bugun yarim tunda uziladi. Bitta qisqa test yeching, 5 daqiqa kifoya.",
+    "streakReminder": "{name}, seriyang {streak} kun. Bugun bitta savol yetarli.",
     "practice": "Mashq qilish",
     "friends": {
       "added": "Siz endi {name} bilan doʻstsiz! Haftalik reytingda kim oldinda ekanini saytda yoki ilovada koʻring.",
@@ -1336,7 +1339,13 @@
       "pickReason": "Sababni tanlang",
       "proOn": "PRO yoqildi ✅",
       "failed": "Xatolik yuz berdi. Qayta urinib koʻring."
-    }
+    },
+    "openRating": "Reytingni ochish",
+    "battleResults": "Natijalarni koʻrish",
+    "tournament": "{name}, haftalik reyting bugun 24:00 da yopiladi. Sen {place}-oʻrindasan, top-10 ga {gap} XP yetmayapti.",
+    "newWeek": "{name}, yangi hafta. Reyting nolga tushdi. Birinchi boʻl!",
+    "newMonth": "{name}, yangi oy. Oʻtgan oyda {questions} ta savol yechding, {accuracy}% toʻgʻri. Bu oy uchun maqsad: {goal} ta savol.",
+    "battleLeft": "{name}, {code} battli tugadi. Sen {players} kishidan {place}-oʻrinni egalloding. Seni kim yengdi? Natijalarni koʻr."
   },
   "og": {
     "homeTitle": "DTM va IELTSga doʻstlar bilan tayyorlaning",

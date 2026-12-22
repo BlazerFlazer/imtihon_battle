@@ -32,6 +32,7 @@ interface Settings {
   theme: ThemeChoice;
   notifyDailyQuestion: boolean;
   notifyStreakReminder: boolean;
+  notifyRating: boolean;
   /** The chosen title's key ("QUICK", "SUBJECT_WARRIOR:<subjectId>"). */
   titleCode: string | null;
   avatarFrame: string | null;
@@ -122,6 +123,16 @@ export function SettingsPanel({
         <Switch
           checked={settings.notifyStreakReminder}
           onCheckedChange={(value) => save({ notifyStreakReminder: value })}
+        />
+      </label>
+      <label className={cn(rowClass, 'cursor-pointer')}>
+        <span>
+          <span className="block font-semibold">{t('setRating')}</span>
+          <span className="block text-sm text-ink-soft">{t('setRatingHint')}</span>
+        </span>
+        <Switch
+          checked={settings.notifyRating}
+          onCheckedChange={(value) => save({ notifyRating: value })}
         />
       </label>
 

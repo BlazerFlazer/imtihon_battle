@@ -11,6 +11,7 @@ export interface SettingsInput {
   theme?: ThemePreference;
   notifyDailyQuestion?: boolean;
   notifyStreakReminder?: boolean;
+  notifyRating?: boolean;
   preferredExamId?: string;
   titleKey?: string | null;
   avatarFrame?: AvatarFrame | null;
@@ -22,6 +23,7 @@ export interface SettingsView {
   theme: ThemePreference;
   notifyDailyQuestion: boolean;
   notifyStreakReminder: boolean;
+  notifyRating: boolean;
   preferredExamId: string | null;
   titleCode: string | null;
   avatarFrame: string | null;
@@ -34,6 +36,7 @@ export function settingsView(user: User): SettingsView {
     theme: user.theme,
     notifyDailyQuestion: user.notifyDailyQuestion,
     notifyStreakReminder: user.notifyStreakReminder,
+    notifyRating: user.notifyRating,
     preferredExamId: user.preferredExamId,
     titleCode: user.titleCode,
     avatarFrame: user.avatarFrame,

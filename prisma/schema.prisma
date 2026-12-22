@@ -129,6 +129,8 @@ model User {
   botStarted           Boolean @default(false)
   notifyDailyQuestion  Boolean @default(true)
   notifyStreakReminder Boolean @default(true)
+  /// Weekly tournament, Monday and new-month messages, and "who beat you" after a battle.
+  notifyRating         Boolean @default(true)
 
   /// Questions per day the user aims for (practice and battles together).
   dailyGoal       Int             @default(10)

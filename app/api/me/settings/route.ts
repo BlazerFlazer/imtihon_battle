@@ -13,6 +13,7 @@ const bodySchema = z
     theme: z.enum(['SYSTEM', 'LIGHT', 'DARK']),
     notifyDailyQuestion: z.boolean(),
     notifyStreakReminder: z.boolean(),
+    notifyRating: z.boolean(),
     preferredExamId: cuidSchema,
     /** "CODE" or "CODE:subjectId"; null clears it. */
     titleKey: z.string().max(80).nullable(),

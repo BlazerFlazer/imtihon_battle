@@ -111,7 +111,7 @@ Everything runs on Vercel; Supabase provides the database, Realtime and Storage.
 
 6. **Admin.** The Telegram user in `ADMIN_TELEGRAM_ID` becomes an admin on their next sign-in and receives payment receipts in the bot.
 
-The daily question goes out at 09:00 and streak reminders at 20:00, Tashkent time (Vercel Cron, protected by `CRON_SECRET`).
+The daily question goes out at 09:00 and streak reminders at 19:00; on Sundays at 21:00 players in 11th to 20th place hear how far the top 10 is; on Mondays and on the 1st at 10:00 a new week or month starts (last month's numbers and a goal). Players who leave a battle early hear how it ended. All Tashkent time (Vercel Cron, protected by `CRON_SECRET`).
 
 ## Feedback
 

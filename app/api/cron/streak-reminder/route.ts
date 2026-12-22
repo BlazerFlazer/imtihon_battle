@@ -4,7 +4,7 @@ import { sendStreakReminders } from '@/lib/cron/jobs';
 
 export const maxDuration = 60;
 
-/** Vercel Cron, 15:00 UTC = 20:00 Tashkent. */
+/** Vercel Cron, 14:00 UTC = 19:00 Tashkent. */
 export const GET = apiRoute(async (request) => {
   assertCron(request);
   return noStoreJson(await sendStreakReminders());

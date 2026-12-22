@@ -210,7 +210,7 @@ async function handleFeedback(ctx: Context) {
 }
 
 function settingsKeyboard(
-  user: Pick<User, 'notifyDailyQuestion' | 'notifyStreakReminder' | 'language'>,
+  user: Pick<User, 'notifyDailyQuestion' | 'notifyStreakReminder' | 'notifyRating' | 'language'>,
 ) {
   const t = botTranslator(botLocale(user.language));
   return {
@@ -227,6 +227,12 @@ function settingsKeyboard(
           callback_data: 'st:sr',
         },
       ],
+      [
+        {
+          text: `${user.notifyRating ? '✅' : '⬜️'} ${t('bot.settings.rating')}`,
+          callback_data: 'st:rt',
+        },
+      ],
     ],
   };
 }
@@ -240,7 +246,7 @@ async function handleSettings(ctx: Context) {
   });
 }
 
-async function handleSettingsToggle(ctx: Context, key: 'dq' | 'sr') {
+async function handleSettingsToggle(ctx: Context, key: 'dq' | 'sr' | 'rt') {
   if (!ctx.from) return;
   const user = await accountFor(ctx.from);
   const updated = await db.user.update({
@@ -248,7 +254,9 @@ async function handleSettingsToggle(ctx: Context, key: 'dq' | 'sr') {
     data:
       key === 'dq'
         ? { notifyDailyQuestion: !user.notifyDailyQuestion, botStarted: true }
-        : { notifyStreakReminder: !user.notifyStreakReminder, botStarted: true },
+        : key === 'sr'
+          ? { notifyStreakReminder: !user.notifyStreakReminder, botStarted: true }
+          : { notifyRating: !user.notifyRating, botStarted: true },
   });
   await ctx.answerCallbackQuery({
     text: botTranslator(botLocale(updated.language))('bot.settings.saved'),
@@ -317,8 +325,8 @@ export function registerCommands(bot: Pick<Bot, 'command' | 'callbackQuery'>) {
   bot.callbackQuery(/^bt:new:([a-z0-9]{1,40})$/, (ctx) =>
     handleBattleCreate(ctx, ctx.match[1] ?? ''),
   );
-  bot.callbackQuery(/^st:(dq|sr)$/, (ctx) =>
-    handleSettingsToggle(ctx, ctx.match[1] as 'dq' | 'sr'),
+  bot.callbackQuery(/^st:(dq|sr|rt)$/, (ctx) =>
+    handleSettingsToggle(ctx, ctx.match[1] as 'dq' | 'sr' | 'rt'),
   );
   bot.callbackQuery(/^dq:(\d{4}-\d{2}-\d{2}):([0-3])$/, (ctx) =>
     handleDailyAnswer(ctx, ctx.match[1] ?? '', Number(ctx.match[2])),

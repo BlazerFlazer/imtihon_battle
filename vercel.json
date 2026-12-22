@@ -11,7 +11,15 @@
     },
     {
       "path": "/api/cron/streak-reminder",
-      "schedule": "0 15 * * *"
+      "schedule": "0 14 * * *"
+    },
+    {
+      "path": "/api/cron/tournament",
+      "schedule": "0 16 * * 0"
+    },
+    {
+      "path": "/api/cron/fresh-start",
+      "schedule": "0 5 * * *"
     }
   ]
 }
