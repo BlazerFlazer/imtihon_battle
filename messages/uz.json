@@ -946,14 +946,17 @@
     "payments": "Toʻlovlar",
     "questions": "Savollar",
     "picker": {
-      "popular": "Ommabop",
       "perMonth": "{price} / oy",
-      "save": "{percent}% tejaysiz",
       "status": "Toʻlov holatini koʻrish",
       "extend": "PRO muddatini uzaytirish",
       "get": "PRO olish",
       "note": "Toʻlov Uzcard yoki Humo kartasiga oʻtkazma orqali. Muddat toʻlov tasdiqlangan kundan hisoblanadi.",
-      "noteExtend": "Toʻlov Uzcard yoki Humo kartasiga oʻtkazma orqali. Muddat toʻlov tasdiqlangan kundan hisoblanadi va joriy muddatga qoʻshiladi."
+      "noteExtend": "Toʻlov Uzcard yoki Humo kartasiga oʻtkazma orqali. Muddat toʻlov tasdiqlangan kundan hisoblanadi va joriy muddatga qoʻshiladi.",
+      "perDay": "kuniga ~{price}",
+      "anchor": "Oyma-oy toʻlasangiz {months} oy {full} boʻladi.",
+      "saved": "Tejaysiz: {amount}",
+      "mostChosen": "Eng koʻp tanlanadi",
+      "choose": "Yuqoridan tarif tanlang"
     },
     "checkout": {
       "metaTitle": "PRO uchun toʻlov",
@@ -1019,6 +1022,11 @@
       "freeTitle": "Bepul tarif",
       "freeText": "Kuniga {count} ta savol va asosiy mavzular.",
       "activeText": "PRO {date} gacha faol."
+    },
+    "example": {
+      "title": "PROda nima ochiladi",
+      "lead": "Bazadagi haqiqiy savol, fan: {subject}. Birinchi qadam hammaga ochiq.",
+      "locked": "Yana {count} ta qadam PRO bilan ochiladi."
     }
   },
   "tma": {

@@ -946,14 +946,17 @@
     "payments": "Payments",
     "questions": "Questions",
     "picker": {
-      "popular": "Popular",
       "perMonth": "{price} / month",
-      "save": "Save {percent}%",
       "status": "See payment status",
       "extend": "Extend PRO",
       "get": "Get PRO",
       "note": "Pay by transfer to an Uzcard or Humo card. Your term starts on the day the payment is approved.",
-      "noteExtend": "Pay by transfer to an Uzcard or Humo card. The term starts on the day it’s approved and is added to your current one."
+      "noteExtend": "Pay by transfer to an Uzcard or Humo card. The term starts on the day it’s approved and is added to your current one.",
+      "perDay": "~{price} a day",
+      "anchor": "Paid month by month, {months} months would be {full}.",
+      "saved": "You save {amount}",
+      "mostChosen": "Chosen most often",
+      "choose": "Pick a plan above"
     },
     "checkout": {
       "metaTitle": "Pay for PRO",
@@ -1019,6 +1022,11 @@
       "freeTitle": "Free plan",
       "freeText": "{count, plural, one {# question} other {# questions}} a day and the core topics.",
       "activeText": "PRO is active until {date}."
+    },
+    "example": {
+      "title": "What PRO opens",
+      "lead": "A real question from the bank, subject: {subject}. The first step is open to everyone.",
+      "locked": "{count, plural, one {# more step opens} other {# more steps open}} with PRO."
     }
   },
   "tma": {

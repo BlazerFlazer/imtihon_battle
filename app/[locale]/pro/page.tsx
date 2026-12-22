@@ -8,8 +8,9 @@ import { ArrowRight, Check, Clock, Minus, Plus } from '@/components/icons';
 import { PageHeader } from '@/components/paper/page-header';
 import { getCurrentUser } from '@/lib/auth/session';
 import { isProActive } from '@/lib/auth/users';
-import { listPayments } from '@/lib/payments/service';
-import { FREE_DAILY_QUESTION_LIMIT } from '@/lib/shared/constants';
+import { listPayments, mostChosenPlanMonths } from '@/lib/payments/service';
+import { proSolutionExample } from '@/lib/practice/pro-example';
+import { FREE_DAILY_QUESTION_LIMIT, type Locale } from '@/lib/shared/constants';
 import { formatDateTime, formatDay, formatUzs } from '@/lib/shared/format';
 import type { PaymentStatus } from '@/lib/shared/payments';
 import { isMiniApp } from '@/lib/tma/surface';
@@ -74,9 +75,13 @@ export default async function ProPage() {
   if (!user) return redirectTo('/login?next=/pro');
   const isPro = isProActive(user);
   if (await isMiniApp()) return <MiniAppStatus isPro={isPro} proUntil={user.proUntil} />;
-  const payments = await listPayments(user.id, 5);
+  const locale = (await getLocale()) as Locale;
+  const [payments, mostChosen, example] = await Promise.all([
+    listPayments(user.id, 5),
+    mostChosenPlanMonths(),
+    proSolutionExample(locale, isPro),
+  ]);
   const pending = payments.find((payment) => payment.status === 'PENDING');
-  const locale = await getLocale();
   const t = await getTranslations('pro');
   const tc = await getTranslations('common');
   const comparison: { feature: string; free: Cell; pro: Cell }[] = [
@@ -129,9 +134,53 @@ export default async function ProPage() {
             {t('choosePlan')}
           </h2>
           <ClientMessages namespaces={['pro']}>
-            <PlanPicker isPro={isPro} pendingId={pending?.id ?? null} />
+            <PlanPicker
+              isPro={isPro}
+              pendingId={pending?.id ?? null}
+              mostChosenMonths={mostChosen}
+            />
           </ClientMessages>
         </section>
+
+        {example ? (
+          <section
+            className="mt-12 border-t-2 border-border-strong pt-4"
+            aria-labelledby="example-title"
+          >
+            <h2 id="example-title" className="title text-2xl">
+              {t('example.title')}
+            </h2>
+            <p className="mt-1 text-ink-soft">{t('example.lead', { subject: example.subject })}</p>
+            <p className="mt-4 text-lg font-semibold text-pretty">{example.question}</p>
+            <ol className="mt-4 border-t border-border">
+              {[example.firstStep, ...example.moreSteps].map((step, index) => (
+                <li key={index} className="flex gap-4 border-b border-border py-3">
+                  <span className="w-6 shrink-0 data text-ink-soft">{index + 1}</span>
+                  <span className="text-pretty">{step}</span>
+                </li>
+              ))}
+              {/* Locked steps: bars only. Their text never leaves the server without PRO. */}
+              {Array.from({ length: example.hiddenSteps }, (_, index) => (
+                <li
+                  key={`locked-${index}`}
+                  aria-hidden="true"
+                  className="flex items-center gap-4 border-b border-border py-4"
+                >
+                  <span className="w-6 shrink-0 data text-ink-soft">{index + 2}</span>
+                  <span
+                    className="h-3 rounded-xs bg-ink-soft/40 blur-[3px]"
+                    style={{ width: `${[78, 56, 68, 44][index % 4]}%` }}
+                  />
+                </li>
+              ))}
+            </ol>
+            {example.hiddenSteps > 0 ? (
+              <p className="mt-3 text-sm font-semibold">
+                {t('example.locked', { count: example.hiddenSteps })}
+              </p>
+            ) : null}
+          </section>
+        ) : null}
 
         <section
           className="mt-12 border-t-2 border-border-strong pt-4"

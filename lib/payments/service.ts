@@ -159,3 +159,24 @@ export async function rejectPayment(
   const state = await current(id);
   return claimed.count > 0 && state.outcome !== 'missing' ? { ...state, outcome: 'done' } : state;
 }
+
+/** Below this many approved payments no plan is called "most chosen": too few to mean anything. */
+const MOST_CHOSEN_MIN_PAYMENTS = 5;
+
+/**
+ * The plan length (in months) people have actually paid for most often, from approved payments.
+ * Null when there are too few payments or two plans tie, so the label is never made up.
+ */
+export async function mostChosenPlanMonths(): Promise<number | null> {
+  const rows = await db.paymentRequest.groupBy({
+    by: ['months'],
+    where: { status: 'APPROVED' },
+    _count: { _all: true },
+  });
+  const total = rows.reduce((sum, row) => sum + row._count._all, 0);
+  if (total < MOST_CHOSEN_MIN_PAYMENTS) return null;
+  const sorted = [...rows].sort((a, b) => b._count._all - a._count._all);
+  const [first, second] = sorted;
+  if (!first || (second && second._count._all === first._count._all)) return null;
+  return first.months;
+}

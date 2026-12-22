@@ -10,11 +10,22 @@ export function monthlyPriceUzs(plan: ProPlan): number {
   return Math.round(plan.priceUzs / plan.months);
 }
 
-/** Percent saved per month compared with the shortest plan. */
-export function savingsPercent(plan: ProPlan): number {
-  const base = PRO_PLANS[0];
-  const baseMonthly = monthlyPriceUzs(base);
-  return Math.round((1 - monthlyPriceUzs(plan) / baseMonthly) * 100);
+/** What the same months cost bought one month at a time: the honest anchor. */
+export function monthByMonthUzs(plan: { months: number }): number {
+  return PRO_PLANS[0].priceUzs * plan.months;
+}
+
+/** Sums saved against paying month by month (0 for the one-month plan). */
+export function savedUzs(plan: ProPlan): number {
+  return Math.max(0, monthByMonthUzs(plan) - plan.priceUzs);
+}
+
+/**
+ * A plan's own price per PRO day it gives, rounded to 10 so'm ("~500 so'm a day"). Each plan is
+ * worked out from its own price: the yearly figure is never put on the monthly plan.
+ */
+export function perDayUzs(plan: ProPlan): number {
+  return Math.round(plan.priceUzs / proDurationDays(plan) / 10) * 10;
 }
 
 export function proDurationDays(plan: { months: number }): number {
