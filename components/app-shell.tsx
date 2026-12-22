@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react';
 import { BottomNav, SidebarNav } from '@/components/app-nav';
 import { BadgeCelebration } from '@/components/badge-celebration';
+import { TabSlide } from '@/components/motion/tab-slide';
 import { Moments } from '@/components/moments/moments';
 import { PresencePing } from '@/components/presence-ping';
 import { ThemeSync } from '@/components/theme-sync';
 import { getCurrentUser } from '@/lib/auth/session';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
+import { SoundSync } from '@/components/sound-sync';
 import { cn } from '@/lib/utils';
 
 /**
@@ -43,7 +45,7 @@ export async function AppShell({
             className,
           )}
         >
-          {children}
+          <TabSlide>{children}</TabSlide>
         </main>
       </div>
       <div className="pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">
@@ -56,6 +58,7 @@ export async function AppShell({
         <>
           <PresencePing />
           <ThemeSync theme={user.theme} />
+          <SoundSync enabled={user.soundEnabled} />
         </>
       ) : null}
     </div>

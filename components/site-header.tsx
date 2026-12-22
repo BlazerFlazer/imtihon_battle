@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { Brand } from '@/components/brand';
 import { LanguageSwitcher } from '@/components/language-switcher';
+import { LogoEgg } from '@/components/logo-egg';
 import { Button } from '@/components/ui/button';
 import { getCurrentUser } from '@/lib/auth/session';
 import { toSessionUser } from '@/lib/auth/users';
@@ -18,9 +19,10 @@ export async function SiteHeader({ showLogin = true }: { showLogin?: boolean }) 
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 tma:h-12">
         <Link
           href="/"
-          className="rounded-xs outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring focus-visible:outline-solid"
+          className="relative rounded-xs outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring focus-visible:outline-solid"
         >
           <Brand />
+          <LogoEgg />
         </Link>
         <div className="flex items-center gap-2">
           {user ? (

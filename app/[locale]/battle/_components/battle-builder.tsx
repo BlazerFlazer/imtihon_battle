@@ -261,7 +261,14 @@ export function BattleBuilder({ exams }: { exams: ExamOption[] }) {
           </p>
         ) : null}
 
-        <Button type="submit" size="lg" loading={busy} disabled={!subjectId || !enough} fullWidth>
+        <Button
+          magnetic
+          type="submit"
+          size="lg"
+          loading={busy}
+          disabled={!subjectId || !enough}
+          fullWidth
+        >
           {t('submit')}
         </Button>
       </form>

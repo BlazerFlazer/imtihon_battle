@@ -166,7 +166,8 @@
       "close": "Yopish",
       "identity": "Sen har kuni oʻqiydigan odamsan",
       "saveFailed": "Saqlab boʻlmadi. Qayta urinib koʻring."
-    }
+    },
+    "weekChart": "Bu hafta toʻgʻri javoblar: {count}"
   },
   "errors": {
     "BAD_REQUEST": "Soʻrov notoʻgʻri tuzilgan.",
@@ -223,7 +224,8 @@
       "answers": "javob berilgan",
       "questions": "savol bazada",
       "battlesToday": "battle bugun boshlangan",
-      "note": "Maʼlumotlar bazasidan olinadi va har 5 daqiqada yangilanadi."
+      "note": "Maʼlumotlar bazasidan olinadi va har 5 daqiqada yangilanadi.",
+      "retro": "Retro tablo: 10 soniya"
     },
     "how": {
       "title": "Qanday ishlaydi",
@@ -909,7 +911,9 @@
     "frame_fuchsia": "Fuksiya",
     "frame_ink": "Siyoh",
     "setRating": "Reyting xabarlari botda",
-    "setRatingHint": "Yakshanba kechqurun top-10 ga yaqin boʻlsang, dushanba va oy boshida, battldan erta chiqsang natija."
+    "setRatingHint": "Yakshanba kechqurun top-10 ga yaqin boʻlsang, dushanba va oy boshida, battldan erta chiqsang natija.",
+    "setSound": "Ovoz",
+    "setSoundHint": "Toʻgʻri va xato javob, oxirgi 5 soniya, gʻalaba va yangi daraja uchun qisqa, past ovozlar."
   },
   "pro": {
     "metaTitle": "PRO obuna",

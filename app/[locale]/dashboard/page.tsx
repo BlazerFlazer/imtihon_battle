@@ -123,7 +123,7 @@ export default async function DashboardPage() {
                 ))}
               </div>
             </div>
-            <Button asChild size="lg">
+            <Button asChild size="lg" magnetic>
               <Link href={`/practice/test/${resumable.id}`}>{tc('continue')}</Link>
             </Button>
           </section>

@@ -6,7 +6,6 @@ import { ClientMessages } from '@/components/client-messages';
 import { Plus, PaperPlane } from '@/components/icons';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
-import { AnimatedNumber } from '@/components/ui/animated-number';
 import { Button } from '@/components/ui/button';
 import {
   Table,
@@ -35,6 +34,7 @@ import { formatUzs } from '@/lib/shared/format';
 import { localizedSeo } from '@/lib/i18n/seo';
 import { monthlyPriceUzs } from '@/lib/shared/pricing';
 import { cn } from '@/lib/utils';
+import { Scoreboard } from './_landing/scoreboard';
 import { LiveQuestion } from './_landing/live-question';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -101,7 +101,7 @@ export default async function HomePage() {
             </h1>
             <p className="mt-6 max-w-xl text-lg text-ink-soft">{t('heroText')}</p>
             <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row">
-              <Button asChild size="lg">
+              <Button asChild size="lg" magnetic>
                 <Link href="/login">{t('ctaStart', { count: FREE_DAILY_QUESTION_LIMIT })}</Link>
               </Button>
               <Button asChild size="lg" variant="secondary" leftIcon={<PaperPlane />}>
@@ -121,24 +121,15 @@ export default async function HomePage() {
           <h2 id="stats" className="sr-only">
             {t('stats.title')}
           </h2>
-          <dl className={cn(container, 'grid grid-cols-2 md:grid-cols-4')}>
-            {scoreboard.map((item, index) => (
-              <div
-                key={item.key}
-                className={cn(
-                  'flex flex-col-reverse justify-end gap-2 py-8',
-                  index > 0 && 'md:border-l md:border-border md:pl-6',
-                  index % 2 === 1 && 'border-l border-border pl-4 sm:pl-6',
-                  index > 1 && 'border-t border-border md:border-t-0',
-                )}
-              >
-                <dt className="text-sm text-ink-soft">{t(`stats.${item.key}`)}</dt>
-                <dd className="data text-2xl leading-none font-semibold sm:text-3xl lg:text-4xl">
-                  <AnimatedNumber value={item.value} />
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <Scoreboard
+            className={cn(container, 'grid grid-cols-2 md:grid-cols-4')}
+            items={scoreboard.map((item) => ({
+              key: item.key,
+              label: t(`stats.${item.key}`),
+              value: item.value,
+            }))}
+            retroLabel={t('stats.retro')}
+          />
           <p className={cn(container, 'pb-4 text-xs text-ink-soft')}>{t('stats.note')}</p>
         </section>
 

@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { AnimatedNumber } from '@/components/ui/animated-number';
+import { playSound } from '@/lib/client/sound';
 import { useHaptics } from '@/lib/haptics/context';
 import { duration, ease } from '@/lib/motion';
 import { levelProgress } from '@/lib/shared/progression';
@@ -33,6 +34,7 @@ export default function LevelUpPanel({
 
   useEffect(() => {
     haptics.notify('success');
+    playSound('levelUp');
     // The number rolls over when the old bar is full.
     const roll = window.setTimeout(() => setShown(level), reduceMotion ? 0 : 520);
     const leave = window.setTimeout(onDone, SHOWN_MS);

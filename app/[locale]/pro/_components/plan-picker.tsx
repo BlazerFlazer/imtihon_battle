@@ -107,7 +107,7 @@ export function PlanPicker({
           <Link href={`/pro/payments/${pendingId}`}>{t('picker.status')}</Link>
         </Button>
       ) : selectedPlan ? (
-        <Button asChild size="xl" className="mt-6 w-full sm:w-auto">
+        <Button asChild size="xl" magnetic className="mt-6 w-full sm:w-auto">
           <Link href={`/pro/checkout?plan=${selectedPlan.id}`}>
             {isPro ? t('picker.extend') : t('picker.get')}
             {/* The total rolls to the newly picked plan's price. */}

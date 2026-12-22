@@ -18,6 +18,7 @@ import { Check, X } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { ApiRequestError } from '@/lib/client/api';
 import { burstFrom } from '@/lib/client/confetti';
+import { playSound } from '@/lib/client/sound';
 import { useTelegramMainButton } from '@/lib/tma/main-button';
 import { blur, exit, spring } from '@/lib/motion';
 import { useApiFetch } from '@/lib/client/api-context';
@@ -125,6 +126,7 @@ export function TestRunner({ initial }: { initial: AttemptState }) {
         window.dispatchEvent(
           new CustomEvent('ib:answered', { detail: { streak: result.user.streak } }),
         );
+        playSound(result.answer.isCorrect ? 'correct' : 'wrong');
         const earned = result.answer.xpAwarded;
         const pickedIndex = choice ?? result.answer.correctIndex;
         if (earned > 0) {

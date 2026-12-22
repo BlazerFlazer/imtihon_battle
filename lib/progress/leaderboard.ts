@@ -230,3 +230,29 @@ export async function getMyPlaces(
   ]);
   return { week, all };
 }
+
+/**
+ * Correct answers (practice and battles) on each day of this Tashkent week, Monday first: the
+ * small chart a ranking row shows on hover. Days still ahead count as 0.
+ */
+export async function weekActivity(userId: string, now: Date = new Date()): Promise<number[]> {
+  const weekKey = tashkentWeekStartKey(now);
+  const from = new Date(`${weekKey}T00:00:00+05:00`);
+  const rows = await db.$queryRaw<{ day: number; count: bigint }[]>`
+    -- createdAt is stored as UTC without a zone.
+    SELECT EXTRACT(ISODOW FROM (("createdAt" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Tashkent'))::int AS day,
+           COUNT(*) AS count
+    FROM (
+      SELECT "createdAt" FROM "Answer"
+        WHERE "userId" = ${userId} AND "isCorrect"
+          AND "createdAt" >= (${from}::timestamptz AT TIME ZONE 'UTC')
+      UNION ALL
+      SELECT "createdAt" FROM "BattleAnswer"
+        WHERE "userId" = ${userId} AND "isCorrect"
+          AND "createdAt" >= (${from}::timestamptz AT TIME ZONE 'UTC')
+    ) correct
+    GROUP BY 1`;
+  const days = Array.from({ length: 7 }, () => 0);
+  for (const row of rows) if (row.day >= 1 && row.day <= 7) days[row.day - 1] = Number(row.count);
+  return days;
+}

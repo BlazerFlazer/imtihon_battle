@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { motion, useAnimationControls, useReducedMotion } from 'framer-motion';
+import { useMagnetic } from '@/components/motion/use-magnetic';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Check, X } from '@/components/icons';
 import { useHaptics } from '@/lib/haptics/context';
@@ -60,6 +61,7 @@ export function AnswerOption({
   const haptics = useHaptics();
   const t = useTranslations('common');
   const previousState = useRef<AnswerState>(state);
+  const magnet = useMagnetic<HTMLButtonElement>();
 
   // Feedback fires once when the verdict arrives, not on re-renders.
   useEffect(() => {
@@ -83,6 +85,7 @@ export function AnswerOption({
 
   return (
     <motion.button
+      ref={magnet}
       type="button"
       animate={controls}
       disabled={locked}

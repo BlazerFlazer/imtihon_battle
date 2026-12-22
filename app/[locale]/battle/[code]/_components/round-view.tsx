@@ -25,6 +25,7 @@ import { localize } from '@/lib/shared/localized';
 import { cn } from '@/lib/utils';
 import { useTelegramMainButton } from '@/lib/tma/main-button';
 import { Leaderboard } from '../../_components/leaderboard';
+import { playSound } from '@/lib/client/sound';
 import { TimerRing } from '../../_components/timer-ring';
 import { AnsweredStrip } from './answered-strip';
 import { ComboNext, ComboVerdict } from './combo';
@@ -118,8 +119,20 @@ export function RoundView({
   const secondsLeft = question ? Math.ceil((Date.parse(question.deadline) - now) / 1000) : 0;
   const urgentTick = canAnswer && secondsLeft >= 1 && secondsLeft <= 5 ? secondsLeft : 0;
   useEffect(() => {
-    if (urgentTick > 0) haptics.impact('light');
+    if (urgentTick > 0) {
+      haptics.impact('light');
+      playSound('tick');
+    }
   }, [urgentTick, haptics]);
+
+  // My answer judged: one short sound when the right option is shown.
+  const myVerdict =
+    phase === 'reveal' && snapshot.reveal && snapshot.myAnswer
+      ? snapshot.myAnswer.selectedIndex === snapshot.reveal.correctIndex
+      : null;
+  useEffect(() => {
+    if (myVerdict !== null) playSound(myVerdict ? 'correct' : 'wrong');
+  }, [myVerdict, question?.index]);
 
   // Keyboard: 1–4 or A–D answers, the same keys as in practice tests.
   useEffect(() => {

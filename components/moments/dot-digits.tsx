@@ -29,7 +29,16 @@ function scatter(index: number) {
  * A number on a stadium scoreboard: every lit square flies in from somewhere on the screen and
  * locks into place, the dark squares of the board stay still. Reduced motion: it fades in.
  */
-export function DotDigits({ value, label }: { value: number; label: string }) {
+export function DotDigits({
+  value,
+  label,
+  dot,
+}: {
+  value: number;
+  label: string;
+  /** Square size (CSS length); by default it scales with the screen for one or two digits. */
+  dot?: string;
+}) {
   const reduceMotion = useReducedMotion();
   const digits = String(value).split('');
   const cells = useMemo(() => {
@@ -48,7 +57,13 @@ export function DotDigits({ value, label }: { value: number; label: string }) {
       role="img"
       aria-label={label}
       className="flex gap-[calc(var(--dot)*1.4)] [--dot:clamp(0.75rem,3.2vw,1.75rem)]"
-      style={digits.length > 2 ? { ['--dot' as string]: 'clamp(0.6rem,2.4vw,1.4rem)' } : undefined}
+      style={
+        dot
+          ? { ['--dot' as string]: dot }
+          : digits.length > 2
+            ? { ['--dot' as string]: 'clamp(0.6rem,2.4vw,1.4rem)' }
+            : undefined
+      }
     >
       {cells.map((glyph, digitIndex) => (
         <div

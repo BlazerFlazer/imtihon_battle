@@ -166,7 +166,8 @@
       "close": "Close",
       "identity": "You are someone who studies every day",
       "saveFailed": "Could not save. Try again."
-    }
+    },
+    "weekChart": "Right answers this week: {count}"
   },
   "errors": {
     "BAD_REQUEST": "The request is malformed.",
@@ -223,7 +224,8 @@
       "answers": "answers given",
       "questions": "questions in the bank",
       "battlesToday": "battles started today",
-      "note": "Read from the database and refreshed every 5 minutes."
+      "note": "Read from the database and refreshed every 5 minutes.",
+      "retro": "Retro board for 10 seconds"
     },
     "how": {
       "title": "How it works",
@@ -909,7 +911,9 @@
     "frame_fuchsia": "Fuchsia",
     "frame_ink": "Ink",
     "setRating": "Ranking in the bot",
-    "setRatingHint": "Sunday evening if you are close to the top 10, Mondays and the 1st, and the result of a battle you left early."
+    "setRatingHint": "Sunday evening if you are close to the top 10, Mondays and the 1st, and the result of a battle you left early.",
+    "setSound": "Sound",
+    "setSoundHint": "Short, quiet sounds: right and wrong answers, the last 5 seconds, a win, a new level."
   },
   "pro": {
     "metaTitle": "PRO subscription",

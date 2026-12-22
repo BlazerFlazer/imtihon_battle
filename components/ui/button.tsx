@@ -2,8 +2,15 @@
 
 import { useTranslations } from 'next-intl';
 import { cva, type VariantProps } from 'class-variance-authority';
+import { mergeRefs, useMagnetic } from '@/components/motion/use-magnetic';
 import { Slot } from 'radix-ui';
-import { forwardRef, type ButtonHTMLAttributes, type MouseEvent, type ReactNode } from 'react';
+import {
+  forwardRef,
+  useMemo,
+  type ButtonHTMLAttributes,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 import { type ImpactStyle, useHaptics } from '@/lib/haptics/context';
 import { cn } from '@/lib/utils';
 import { Spinner } from './spinner';
@@ -104,6 +111,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, Bu
   rightIcon?: ReactNode;
   /** Haptic impact on press inside the Telegram Mini App. Pass false to opt out. */
   haptic?: ImpactStyle | false;
+  /** Leans 2–3px towards a nearby cursor on desktop. Only for a screen's main action. */
+  magnetic?: boolean;
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
@@ -118,6 +127,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     leftIcon,
     rightIcon,
     haptic = 'light',
+    magnetic = false,
     disabled,
     type,
     onClick,
@@ -127,6 +137,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   ref,
 ) {
   const haptics = useHaptics();
+  const magnet = useMagnetic<HTMLButtonElement>(magnetic);
+  const mergedRef = useMemo(() => mergeRefs(ref, magnet), [ref, magnet]);
   const isDisabled = Boolean(disabled) || loading;
 
   const t = useTranslations('common');
@@ -140,7 +152,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 
   if (asChild) {
     return (
-      <Slot.Root ref={ref} className={classes} onClick={handleClick} {...props}>
+      <Slot.Root ref={mergedRef} className={classes} onClick={handleClick} {...props}>
         {leftIcon}
         <Slot.Slottable>{children}</Slot.Slottable>
         {rightIcon}
@@ -150,7 +162,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 
   return (
     <button
-      ref={ref}
+      ref={mergedRef}
       type={type ?? 'button'}
       className={classes}
       disabled={isDisabled}

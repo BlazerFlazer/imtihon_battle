@@ -19,6 +19,7 @@ import { Podium } from '../../_components/podium';
 import { AddOpponents } from './add-opponents';
 import { RewardCard } from './reward-card';
 import { celebrateLevel } from '@/components/moments/moments';
+import { playSound } from '@/lib/client/sound';
 import { ScrambleText } from '@/components/motion/scramble-text';
 import { useHaptics } from '@/lib/haptics/context';
 
@@ -64,8 +65,15 @@ export function ResultsView({
 
   useEffect(() => {
     // The winner feels it in the Mini App as the podium rises.
-    if (won) haptics.notify('success');
-  }, [won, haptics]);
+    if (!won) return;
+    haptics.notify('success');
+    // The win sound once per battle, not again when the page reloads.
+    const key = `ib-win-${snapshot.code}`;
+    if (!sessionStorage.getItem(key)) {
+      sessionStorage.setItem(key, '1');
+      playSound('win');
+    }
+  }, [won, haptics, snapshot.code]);
 
   useEffect(() => {
     if (!me) return;

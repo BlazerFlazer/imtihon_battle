@@ -17,6 +17,7 @@ import { PickerWheel } from '@/components/ui/picker-wheel';
 import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toaster';
 import { useApiFetch } from '@/lib/client/api-context';
+import { playSound, setSoundPreference } from '@/lib/client/sound';
 import { applyTheme, type ThemeChoice } from '@/lib/client/theme';
 import {
   AVATAR_FRAMES,
@@ -33,6 +34,7 @@ interface Settings {
   notifyDailyQuestion: boolean;
   notifyStreakReminder: boolean;
   notifyRating: boolean;
+  soundEnabled: boolean;
   /** The chosen title's key ("QUICK", "SUBJECT_WARRIOR:<subjectId>"). */
   titleCode: string | null;
   avatarFrame: string | null;
@@ -83,6 +85,7 @@ export function SettingsPanel({
     const before = settings;
     setSettings({ ...settings, ...patch });
     if (patch.theme) applyTheme(patch.theme);
+    if (patch.soundEnabled !== undefined) setSoundPreference(patch.soundEnabled);
     // The API takes the title as titleKey: only an earned one is accepted.
     const { titleCode, ...rest } = patch;
     const body = titleCode !== undefined ? { ...rest, titleKey: titleCode } : rest;
@@ -99,6 +102,7 @@ export function SettingsPanel({
     } catch {
       setSettings(before);
       if (patch.theme) applyTheme(before.theme);
+      if (patch.soundEnabled !== undefined) setSoundPreference(before.soundEnabled);
       toast.error(t('saveFailed'));
     }
   };
@@ -123,6 +127,20 @@ export function SettingsPanel({
         <Switch
           checked={settings.notifyStreakReminder}
           onCheckedChange={(value) => save({ notifyStreakReminder: value })}
+        />
+      </label>
+      <label className={cn(rowClass, 'cursor-pointer')}>
+        <span>
+          <span className="block font-semibold">{t('setSound')}</span>
+          <span className="block text-sm text-ink-soft">{t('setSoundHint')}</span>
+        </span>
+        <Switch
+          checked={settings.soundEnabled}
+          onCheckedChange={(value) => {
+            void save({ soundEnabled: value });
+            // Turning it on plays one sound, so the player hears what they chose.
+            if (value) playSound('correct');
+          }}
         />
       </label>
       <label className={cn(rowClass, 'cursor-pointer')}>
