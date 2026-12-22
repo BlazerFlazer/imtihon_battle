@@ -7,7 +7,13 @@ import {
   YUZLIK_WEEKLY_CORRECT,
 } from '@/lib/shared/constants';
 import { tashkentWeekStartKey } from '@/lib/shared/progression';
-import type { TitleCode, TitleView } from '@/lib/shared/titles';
+import {
+  parseTitleKey,
+  TITLE_CODES,
+  type TitleCode,
+  type TitleLabel,
+  type TitleView,
+} from '@/lib/shared/titles';
 
 type Tx = Prisma.TransactionClient;
 
@@ -35,17 +41,24 @@ export function isNightInTashkent(now: Date): boolean {
 /**
  * Awards the titles the checks have earned, inside the caller's transaction. Each check first
  * makes sure the title is not owned yet, so the counting queries run only until it is earned.
+ * Returns how many titles were awarded now.
  */
-export async function grantTitles(tx: Tx, userId: string, now: Date, checks: TitleChecks) {
+export async function grantTitles(
+  tx: Tx,
+  userId: string,
+  now: Date,
+  checks: TitleChecks,
+): Promise<number> {
+  let awarded = 0;
   if (checks.streak) {
-    await tx.$executeRaw`
+    awarded += await tx.$executeRaw`
       INSERT INTO "UserTitle" ("userId", "titleCode", "awardedAt")
       SELECT ${userId}, "code", ${now} FROM "Title"
       WHERE "code" IN ('STREAK_7', 'STREAK_30', 'STREAK_100') AND "threshold" <= ${checks.streak}
       ON CONFLICT DO NOTHING`;
   }
   if (checks.correctInTopicId) {
-    await tx.$executeRaw`
+    awarded += await tx.$executeRaw`
       INSERT INTO "UserTitle" ("userId", "titleCode", "subjectId", "awardedAt")
       SELECT ${userId}, 'SUBJECT_WARRIOR', t."subjectId", ${now} FROM "Topic" t
       WHERE t."id" = ${checks.correctInTopicId}
@@ -61,7 +74,7 @@ export async function grantTitles(tx: Tx, userId: string, now: Date, checks: Tit
       ON CONFLICT DO NOTHING`;
   }
   if (checks.battleFinished) {
-    await tx.$executeRaw`
+    awarded += await tx.$executeRaw`
       INSERT INTO "UserTitle" ("userId", "titleCode", "awardedAt")
       SELECT ${userId}, 'QUICK', ${now}
       WHERE NOT EXISTS (
@@ -75,7 +88,7 @@ export async function grantTitles(tx: Tx, userId: string, now: Date, checks: Tit
   }
   if (checks.nightAnswer) {
     const hours = [...NIGHT_HOURS];
-    await tx.$executeRaw`
+    awarded += await tx.$executeRaw`
       INSERT INTO "UserTitle" ("userId", "titleCode", "awardedAt")
       SELECT ${userId}, 'NIGHT_OWL', ${now}
       WHERE NOT EXISTS (
@@ -91,6 +104,7 @@ export async function grantTitles(tx: Tx, userId: string, now: Date, checks: Tit
         ) >= (SELECT "threshold" FROM "Title" WHERE "code" = 'NIGHT_OWL')
       ON CONFLICT DO NOTHING`;
   }
+  return awarded;
 }
 
 /**
@@ -120,6 +134,7 @@ const titleSelect = {
   subjectId: true,
   awardedAt: true,
   seenAt: true,
+  title: { select: { threshold: true } },
 } satisfies Prisma.UserTitleSelect;
 
 /** All titles the user has earned, newest first, with the subject name for per-subject ones. */
@@ -141,9 +156,39 @@ export async function listTitles(userId: string): Promise<TitleView[]> {
     code: row.titleCode as TitleCode,
     subjectId: row.subjectId || null,
     subjectTitle: (subjectTitle.get(row.subjectId) as TitleView['subjectTitle']) ?? null,
+    threshold: row.title.threshold,
     awardedAt: row.awardedAt.toISOString(),
     seen: row.seenAt !== null,
   }));
+}
+
+/**
+ * The titles shown under names (in the ranking): each chosen key with the subject name for a
+ * per-subject title. Keys whose subject no longer exists are left out.
+ */
+export async function titleLabels(keys: (string | null)[]): Promise<Map<string, TitleLabel>> {
+  const parsed = [...new Set(keys.filter((key): key is string => Boolean(key)))].map((key) => ({
+    key,
+    ...parseTitleKey(key),
+  }));
+  const subjectIds = [...new Set(parsed.map((item) => item.subjectId).filter(Boolean))];
+  const subjects = subjectIds.length
+    ? await db.subject.findMany({
+        where: { id: { in: subjectIds } },
+        select: { id: true, title: true },
+      })
+    : [];
+  const subjectTitle = new Map(
+    subjects.map((subject) => [subject.id, subject.title as TitleLabel['subject']]),
+  );
+  const labels = new Map<string, TitleLabel>();
+  for (const item of parsed) {
+    if (!(TITLE_CODES as readonly string[]).includes(item.code)) continue;
+    const subject = item.subjectId ? subjectTitle.get(item.subjectId) : null;
+    if (item.subjectId && !subject) continue;
+    labels.set(item.key, { code: item.code as TitleCode, subject: subject ?? null });
+  }
+  return labels;
 }
 
 export async function markTitlesSeen(userId: string): Promise<void> {

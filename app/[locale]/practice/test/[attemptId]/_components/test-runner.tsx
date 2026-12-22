@@ -18,7 +18,6 @@ import { Check, X } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { ApiRequestError } from '@/lib/client/api';
 import { burstFrom } from '@/lib/client/confetti';
-import { useHaptics } from '@/lib/haptics/context';
 import { useTelegramMainButton } from '@/lib/tma/main-button';
 import { blur, exit, spring } from '@/lib/motion';
 import { useApiFetch } from '@/lib/client/api-context';
@@ -28,6 +27,7 @@ import type { AnswerResponse, AttemptState, PracticeQuestion } from '@/lib/share
 import { cn } from '@/lib/utils';
 import { QuestionTimer } from './question-timer';
 import { ReportDialog } from './report-dialog';
+import { celebrateLevel } from '@/components/moments/moments';
 import { AnswerCrowd } from './answer-crowd';
 import { QuestionRating } from '@/components/question-rating';
 import { ResultsView } from './results-view';
@@ -72,7 +72,6 @@ export function TestRunner({ initial }: { initial: AttemptState }) {
       firstUnanswered(initial.questions) < initial.questions.length,
   );
   const shownAt = useRef(0);
-  const haptics = useHaptics();
   // The XP counter in the header shows what has landed; earned points fly to it first.
   const [shownXp, setShownXp] = useState(initial.xpEarned);
   const xpCounter = useRef<HTMLSpanElement>(null);
@@ -136,8 +135,7 @@ export function TestRunner({ initial }: { initial: AttemptState }) {
           setShownXp(result.attempt.xpEarned);
         }
         if (result.user.leveledUp) {
-          toast.success(t('newLevel', { level: result.user.level }));
-          haptics.notify('success');
+          celebrateLevel(result.user.level, result.user.xp);
           void burstFrom(xpCounter.current);
         }
         if (
@@ -154,7 +152,8 @@ export function TestRunner({ initial }: { initial: AttemptState }) {
               : t('streakStarted'),
           );
         }
-        if (result.user.newBadges > 0) requestBadgeCheck();
+        // A badge, a title or (after the first finished test) the newcomer gift may be waiting.
+        if (result.user.newBadges > 0 || result.attempt.finished) requestBadgeCheck();
       } catch (error) {
         if (error instanceof ApiRequestError && error.code === 'DAILY_LIMIT') {
           setLimitHit(true);
@@ -165,7 +164,7 @@ export function TestRunner({ initial }: { initial: AttemptState }) {
         setSubmitting(false);
       }
     },
-    [apiFetch, initial.id, question, submitting, t, flights, haptics],
+    [apiFetch, initial.id, question, submitting, t, flights],
   );
 
   const next = useCallback(() => setIndex((current) => current + 1), []);

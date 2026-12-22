@@ -1,7 +1,16 @@
 'use client';
 
 import { Avatar as AvatarPrimitive } from 'radix-ui';
+import type { AvatarFrame } from '@/lib/shared/constants';
 import { cn } from '@/lib/utils';
+
+/** The frame colour a player picked in the profile; it replaces the PRO ring. */
+const frameClasses: Record<AvatarFrame, string> = {
+  forest: 'bg-forest p-[2px] dark:bg-white',
+  lime: 'bg-lime p-[2px]',
+  fuchsia: 'bg-fuchsia p-[2px]',
+  ink: 'bg-ink p-[2px] dark:bg-white',
+};
 
 const sizeClasses = {
   sm: 'size-8 text-xs',
@@ -16,6 +25,7 @@ interface AvatarProps {
   size?: keyof typeof sizeClasses;
   /** A lime ring for PRO members. */
   pro?: boolean;
+  frame?: AvatarFrame | null;
   className?: string;
 }
 
@@ -39,12 +49,12 @@ function toneFor(name: string): string {
   return fallbackTones[hash % fallbackTones.length] ?? fallbackTones[0];
 }
 
-export function Avatar({ name, src, size = 'md', pro = false, className }: AvatarProps) {
+export function Avatar({ name, src, size = 'md', pro = false, frame, className }: AvatarProps) {
   return (
     <AvatarPrimitive.Root
       className={cn(
         'relative inline-flex shrink-0 overflow-hidden rounded-full select-none',
-        pro && 'bg-primary p-[2px]',
+        frame ? frameClasses[frame] : pro && 'bg-primary p-[2px]',
         sizeClasses[size],
         className,
       )}

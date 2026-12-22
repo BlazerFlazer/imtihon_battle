@@ -125,7 +125,48 @@
       "saved": "Спасибо, оценка сохранена",
       "failed": "Не удалось сохранить оценку."
     },
-    "streakLabel": "Серия: {count, plural, one {# день} few {# дня} many {# дней} other {# дня}}"
+    "streakLabel": "Серия: {count, plural, one {# день} few {# дня} many {# дней} other {# дня}}",
+    "titles": {
+      "STREAK_7": "7 дней подряд",
+      "STREAK_30": "30 дней подряд",
+      "STREAK_100": "100 дней подряд",
+      "SUBJECT_WARRIOR": "Воин предмета: {subject}",
+      "QUICK": "Быстрый",
+      "NIGHT_OWL": "Ночная сова"
+    },
+    "titleHints": {
+      "STREAK_7": "Дней подряд без пропуска: {count}",
+      "SUBJECT_WARRIOR": "Верных ответов по предмету {subject}: {count}",
+      "QUICK": "Верных ответов в батлах быстрее 3 секунд: {count}",
+      "NIGHT_OWL": "Ответов ночью, с 23:00 до 05:00: {count}",
+      "STREAK_30": "Дней подряд без пропуска: {count}",
+      "STREAK_100": "Дней подряд без пропуска: {count}"
+    },
+    "moments": {
+      "newTitle": "Новый титул",
+      "showTitle": "Показывать под именем",
+      "titleShown": "Титул показан под именем",
+      "ok": "Отлично",
+      "milestoneDays": "{count, plural, one {# день} few {# дня} many {# дней} other {# дня}} подряд",
+      "milestoneNote": "Твой Машъал теперь горит по-новому.",
+      "continue": "Продолжить",
+      "giftTitle": "Тебе подарок",
+      "giftLead": "За первый тест. Без условий.",
+      "giftOpen": "Открыть",
+      "giftTap": "Нажми на конверт",
+      "giftCard": "{days, plural, one {# день} few {# дня} many {# дней} other {# дня}} PRO. Тебе",
+      "giftUntil": "PRO открыт до {date}. Без оплаты и без автосписаний.",
+      "giftThanks": "Спасибо",
+      "giftLater": "Позже",
+      "giftFailed": "Не удалось открыть подарок. Попробуйте позже.",
+      "levelUp": "+1 уровень",
+      "levelLabel": "Уровень",
+      "levelReached": "Новый уровень: {level}",
+      "levelLeft": "До следующего {xp} XP",
+      "close": "Закрыть",
+      "identity": "Ты из тех, кто учится каждый день",
+      "saveFailed": "Не удалось сохранить. Попробуйте ещё раз."
+    }
   },
   "errors": {
     "BAD_REQUEST": "Некорректный запрос.",
@@ -166,7 +207,8 @@
     "COPY_FAILED": "Не удалось скопировать. Выделите текст вручную.",
     "LOGIN_FAILED": "Не удалось войти.",
     "NOT_ANSWERED": "Сначала ответьте на вопрос.",
-    "TITLE_NOT_OWNED": "Этого титула у вас пока нет."
+    "TITLE_NOT_OWNED": "Этого титула у вас пока нет.",
+    "GIFT_NOT_AVAILABLE": "Подарок уже открыт или пока недоступен."
   },
   "landing": {
     "metaTitle": "Imtihon Battle: подготовка к DTM и IELTS вместе с друзьями",
@@ -842,7 +884,18 @@
     "setGoal": "Цель на день",
     "setGoalValue": "{count, plural, one {# вопрос} few {# вопроса} many {# вопросов} other {# вопроса}}",
     "saved": "Сохранено",
-    "saveFailed": "Не удалось сохранить."
+    "saveFailed": "Не удалось сохранить.",
+    "titlesHeading": "Титулы",
+    "titlesEmpty": "Титулов пока нет. Их дают за серию, быстрые ответы и активность по предмету.",
+    "setTitle": "Титул под именем",
+    "setTitleHint": "Только титулы, которые ты заработал.",
+    "titleNone": "Не показывать",
+    "setFrame": "Рамка аватара",
+    "frameNone": "Без рамки",
+    "frame_forest": "Лес",
+    "frame_lime": "Лайм",
+    "frame_fuchsia": "Фуксия",
+    "frame_ink": "Чернила"
   },
   "pro": {
     "metaTitle": "Подписка PRO",

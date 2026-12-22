@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { redirectTo } from '@/lib/i18n/server';
 import { BadgeCelebration } from '@/components/badge-celebration';
+import { Moments } from '@/components/moments/moments';
 import { ClientMessages } from '@/components/client-messages';
 import { ApiError } from '@/lib/api/errors';
 import { getCurrentUser } from '@/lib/auth/session';
@@ -27,6 +28,7 @@ export default async function AttemptPage({ params }: { params: Promise<{ attemp
       <ClientMessages namespaces={['test']}>
         <TestRunner key={state.id} initial={state} />
         <BadgeCelebration />
+        <Moments />
       </ClientMessages>
     );
   } catch (error) {

@@ -18,6 +18,7 @@ import { Leaderboard } from '../../_components/leaderboard';
 import { Podium } from '../../_components/podium';
 import { AddOpponents } from './add-opponents';
 import { RewardCard } from './reward-card';
+import { celebrateLevel } from '@/components/moments/moments';
 import { ScrambleText } from '@/components/motion/scramble-text';
 import { useHaptics } from '@/lib/haptics/context';
 
@@ -69,7 +70,15 @@ export function ResultsView({
   useEffect(() => {
     if (!me) return;
     api<MyBattleSummary>(`/api/battle/${snapshot.code}/me`)
-      .then(setSummary)
+      .then((data) => {
+        setSummary(data);
+        // A new level from this battle, celebrated once (not again on a reload of the page).
+        const key = `ib-level-${snapshot.code}`;
+        if (data.leveledUp && !sessionStorage.getItem(key)) {
+          sessionStorage.setItem(key, '1');
+          celebrateLevel(data.level, data.xp);
+        }
+      })
       .catch(() => undefined);
   }, [api, snapshot.code, me]);
 

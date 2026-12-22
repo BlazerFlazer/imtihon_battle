@@ -1,3 +1,5 @@
+import type { AvatarFrame } from './constants';
+import type { TitleLabel } from './titles';
 import type { LocalizedText } from './localized';
 
 export const BADGE_CODES = [
@@ -46,6 +48,10 @@ export interface RankingEntry {
   streak: number;
   /** Ranked XP for the period. */
   xp: number;
+  /** The title the player chose to show under their name. */
+  title: TitleLabel | null;
+  /** The avatar frame colour the player chose. */
+  frame: AvatarFrame | null;
 }
 
 export interface RankingView {

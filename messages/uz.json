@@ -125,7 +125,48 @@
       "saved": "Rahmat, bahoingiz saqlandi",
       "failed": "Bahoni saqlab boʻlmadi."
     },
-    "streakLabel": "Seriya: {count} kun"
+    "streakLabel": "Seriya: {count} kun",
+    "titles": {
+      "STREAK_7": "7 kunlik",
+      "STREAK_30": "30 kunlik",
+      "STREAK_100": "100 kunlik",
+      "SUBJECT_WARRIOR": "{subject} jangchisi",
+      "QUICK": "Tezkor",
+      "NIGHT_OWL": "Tungi boyqush"
+    },
+    "titleHints": {
+      "STREAK_7": "{count} kun ketma-ket oʻqiding",
+      "SUBJECT_WARRIOR": "{subject} boʻyicha {count} ta toʻgʻri javob",
+      "QUICK": "Battlelarda 3 soniyadan tez {count} ta toʻgʻri javob",
+      "NIGHT_OWL": "Kechasi, 23:00 dan 05:00 gacha {count} ta javob",
+      "STREAK_30": "{count} kun ketma-ket oʻqiding",
+      "STREAK_100": "{count} kun ketma-ket oʻqiding"
+    },
+    "moments": {
+      "newTitle": "Yangi unvon",
+      "showTitle": "Ism ostida koʻrsatish",
+      "titleShown": "Unvon ism ostida koʻrsatiladi",
+      "ok": "Zoʻr",
+      "milestoneDays": "{count} kun ketma-ket",
+      "milestoneNote": "Mashʼaling endi yangi shaklda yonadi.",
+      "continue": "Davom etish",
+      "giftTitle": "Senga sovgʻa",
+      "giftLead": "Birinchi testing uchun. Shartlarsiz.",
+      "giftOpen": "Ochish",
+      "giftTap": "Konvertni bos",
+      "giftCard": "{days} kun PRO. Senga",
+      "giftUntil": "PRO {date} gacha ochiq. Toʻlov yoʻq, avtomatik yechib olish yoʻq.",
+      "giftThanks": "Rahmat",
+      "giftLater": "Keyinroq",
+      "giftFailed": "Sovgʻani ochib boʻlmadi. Keyinroq urinib koʻring.",
+      "levelUp": "+1 daraja",
+      "levelLabel": "Daraja",
+      "levelReached": "{level}-darajaga chiqding",
+      "levelLeft": "Keyingisigacha {xp} XP",
+      "close": "Yopish",
+      "identity": "Sen har kuni oʻqiydigan odamsan",
+      "saveFailed": "Saqlab boʻlmadi. Qayta urinib koʻring."
+    }
   },
   "errors": {
     "BAD_REQUEST": "Soʻrov notoʻgʻri tuzilgan.",
@@ -166,7 +207,8 @@
     "COPY_FAILED": "Nusxalab boʻlmadi. Matnni qoʻlda belgilang.",
     "LOGIN_FAILED": "Kirib boʻlmadi.",
     "NOT_ANSWERED": "Avval savolga javob bering.",
-    "TITLE_NOT_OWNED": "Bu unvon hali sizda yoʻq."
+    "TITLE_NOT_OWNED": "Bu unvon hali sizda yoʻq.",
+    "GIFT_NOT_AVAILABLE": "Sovgʻa allaqachon ochilgan yoki hali mavjud emas."
   },
   "landing": {
     "metaTitle": "Imtihon Battle: DTM va IELTSga doʻstlar bilan tayyorgarlik",
@@ -842,7 +884,18 @@
     "setGoal": "Kunlik maqsad",
     "setGoalValue": "{count} ta savol",
     "saved": "Saqlandi",
-    "saveFailed": "Saqlab boʻlmadi."
+    "saveFailed": "Saqlab boʻlmadi.",
+    "titlesHeading": "Unvonlar",
+    "titlesEmpty": "Hali unvon yoʻq. Ular seriya, tez javoblar va fan boʻyicha faollik uchun beriladi.",
+    "setTitle": "Ism ostidagi unvon",
+    "setTitleHint": "Faqat oʻzing olgan unvonlar.",
+    "titleNone": "Koʻrsatmaslik",
+    "setFrame": "Avatar ramkasi",
+    "frameNone": "Ramkasiz",
+    "frame_forest": "Oʻrmon",
+    "frame_lime": "Laym",
+    "frame_fuchsia": "Fuksiya",
+    "frame_ink": "Siyoh"
   },
   "pro": {
     "metaTitle": "PRO obuna",

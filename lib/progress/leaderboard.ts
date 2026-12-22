@@ -3,7 +3,12 @@ import { unstable_cache } from 'next/cache';
 import { isProActive } from '@/lib/auth/users';
 import { db, type User } from '@/lib/db';
 import { battleDisplayName } from '@/lib/shared/battle';
-import { LEADERBOARD_CACHE_SECONDS, LEADERBOARD_SIZE } from '@/lib/shared/constants';
+import {
+  AVATAR_FRAMES,
+  LEADERBOARD_CACHE_SECONDS,
+  LEADERBOARD_SIZE,
+  type AvatarFrame,
+} from '@/lib/shared/constants';
 import {
   currentStreak,
   dateKeyToDate,
@@ -17,6 +22,8 @@ import {
   type RankingEntry,
   type RankingView,
 } from '@/lib/shared/ranking';
+import type { TitleLabel } from '@/lib/shared/titles';
+import { titleLabels } from './titles';
 
 export const LEADERBOARD_CACHE_TAG = 'leaderboard';
 
@@ -35,6 +42,8 @@ const userSelect = {
   streak: true,
   lastActiveDate: true,
   lastFreezeWeek: true,
+  titleCode: true,
+  avatarFrame: true,
 } as const;
 
 type RankedUser = Pick<
@@ -48,9 +57,19 @@ type RankedUser = Pick<
   | 'streak'
   | 'lastActiveDate'
   | 'lastFreezeWeek'
+  | 'titleCode'
+  | 'avatarFrame'
 >;
 
-function toEntry(user: RankedUser, xp: number, rank: number, now: Date): RankingEntry {
+const NO_TITLES = new Map<string, TitleLabel>();
+
+function toEntry(
+  user: RankedUser,
+  xp: number,
+  rank: number,
+  now: Date,
+  titles: Map<string, TitleLabel> = NO_TITLES,
+): RankingEntry {
   return {
     rank,
     userId: user.id,
@@ -60,12 +79,22 @@ function toEntry(user: RankedUser, xp: number, rank: number, now: Date): Ranking
     isPro: isProActive(user, now),
     streak: currentStreak(user.streak, user.lastActiveDate, now, user.lastFreezeWeek),
     xp,
+    title: (user.titleCode && titles.get(user.titleCode)) || null,
+    frame: (AVATAR_FRAMES as readonly string[]).includes(user.avatarFrame ?? '')
+      ? (user.avatarFrame as AvatarFrame)
+      : null,
   };
 }
 
-function ranked(rows: { user: RankedUser; xp: number }[], now: Date): RankingEntry[] {
+async function ranked(
+  rows: { user: RankedUser; xp: number }[],
+  now: Date,
+): Promise<RankingEntry[]> {
   const ranks = competitionRanks(rows.map((row) => row.xp));
-  return rows.map((row, index) => toEntry(row.user, row.xp, ranks[index] ?? index + 1, now));
+  const titles = await titleLabels(rows.map((row) => row.user.titleCode));
+  return rows.map((row, index) =>
+    toEntry(row.user, row.xp, ranks[index] ?? index + 1, now, titles),
+  );
 }
 
 async function topAllTime(now: Date) {
@@ -125,7 +154,7 @@ async function myGlobalRow(
     const ahead = await db.user.count({
       where: { isBanned: false, rankedXp: { gt: user.rankedXp } },
     });
-    return toEntry(user, user.rankedXp, ahead + 1, now);
+    return toEntry(user, user.rankedXp, ahead + 1, now, await titleLabels([user.titleCode]));
   }
   const weekStart = dateKeyToDate(weekKey);
   const mine = await db.weeklyXp.findUnique({
@@ -136,7 +165,7 @@ async function myGlobalRow(
   const ahead = await db.weeklyXp.count({
     where: { weekStart, xp: { gt: mine.xp }, user: { isBanned: false } },
   });
-  return toEntry(user, mine.xp, ahead + 1, now);
+  return toEntry(user, mine.xp, ahead + 1, now, await titleLabels([user.titleCode]));
 }
 
 /** Me and my friends, everyone listed (also with 0 XP), never cached. */

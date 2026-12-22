@@ -18,7 +18,12 @@ import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toaster';
 import { useApiFetch } from '@/lib/client/api-context';
 import { applyTheme, type ThemeChoice } from '@/lib/client/theme';
-import { DAILY_GOAL_MAX, DAILY_GOAL_MIN } from '@/lib/shared/constants';
+import {
+  AVATAR_FRAMES,
+  DAILY_GOAL_MAX,
+  DAILY_GOAL_MIN,
+  type AvatarFrame,
+} from '@/lib/shared/constants';
 import { useInMiniApp } from '@/lib/tma/mini-app';
 import { cn } from '@/lib/utils';
 
@@ -27,7 +32,17 @@ interface Settings {
   theme: ThemeChoice;
   notifyDailyQuestion: boolean;
   notifyStreakReminder: boolean;
+  /** The chosen title's key ("QUICK", "SUBJECT_WARRIOR:<subjectId>"). */
+  titleCode: string | null;
+  avatarFrame: string | null;
 }
+
+const FRAME_SWATCH: Record<AvatarFrame, string> = {
+  forest: 'bg-forest',
+  lime: 'bg-lime',
+  fuchsia: 'bg-fuchsia',
+  ink: 'bg-ink',
+};
 
 const THEMES: { value: ThemeChoice; label: 'themeSystem' | 'themeLight' | 'themeDark' }[] = [
   { value: 'SYSTEM', label: 'themeSystem' },
@@ -46,7 +61,14 @@ const rowClass = 'flex min-h-16 items-center justify-between gap-4 border-b bord
  * Useful things are on by default (bot reminders, the system theme); each is one switch away.
  * A change shows at once and is saved; if saving fails it is put back.
  */
-export function SettingsPanel({ initial }: { initial: Settings }) {
+export function SettingsPanel({
+  initial,
+  titles,
+}: {
+  initial: Settings;
+  /** Titles the player has earned, already named in the page language. */
+  titles: { key: string; name: string }[];
+}) {
   const t = useTranslations('profile');
   const td = useTranslations('dashboard');
   const api = useApiFetch();
@@ -60,14 +82,19 @@ export function SettingsPanel({ initial }: { initial: Settings }) {
     const before = settings;
     setSettings({ ...settings, ...patch });
     if (patch.theme) applyTheme(patch.theme);
+    // The API takes the title as titleKey: only an earned one is accepted.
+    const { titleCode, ...rest } = patch;
+    const body = titleCode !== undefined ? { ...rest, titleKey: titleCode } : rest;
     try {
       await api('/api/me/settings', {
         method: 'PATCH',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(patch),
+        body: JSON.stringify(body),
       });
       toast.success(t('saved'));
-      if (patch.dailyGoal) router.refresh();
+      if (patch.dailyGoal || titleCode !== undefined || patch.avatarFrame !== undefined) {
+        router.refresh();
+      }
     } catch {
       setSettings(before);
       if (patch.theme) applyTheme(before.theme);
@@ -173,6 +200,78 @@ export function SettingsPanel({ initial }: { initial: Settings }) {
           </div>
         </div>
       ) : null}
+
+      <div className={cn(rowClass, 'flex-col items-start')}>
+        <div>
+          <p id="title-label" className="font-semibold">
+            {t('setTitle')}
+          </p>
+          <p className="text-sm text-ink-soft">
+            {titles.length ? t('setTitleHint') : t('titlesEmpty')}
+          </p>
+        </div>
+        {titles.length ? (
+          <div role="radiogroup" aria-labelledby="title-label" className="flex flex-wrap gap-2">
+            {[{ key: null, name: t('titleNone') }, ...titles].map((title) => {
+              const checked = settings.titleCode === title.key;
+              return (
+                <button
+                  key={title.key ?? 'none'}
+                  type="button"
+                  role="radio"
+                  aria-checked={checked}
+                  onClick={() => !checked && save({ titleCode: title.key })}
+                  className={cn(
+                    'min-h-10 cursor-pointer rounded-xs border-2 border-border-strong px-3 text-sm font-semibold transition-colors duration-100',
+                    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+                    checked ? 'bg-lime text-forest' : 'hover:bg-surface-2',
+                  )}
+                >
+                  {title.name}
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
+      </div>
+
+      <div className={cn(rowClass, 'flex-wrap')}>
+        <span id="frame-label" className="font-semibold">
+          {t('setFrame')}
+        </span>
+        <div role="radiogroup" aria-labelledby="frame-label" className="flex gap-2">
+          {[null, ...AVATAR_FRAMES].map((frame) => {
+            const checked = settings.avatarFrame === frame;
+            const label = frame ? t(`frame_${frame}`) : t('frameNone');
+            return (
+              <button
+                key={frame ?? 'none'}
+                type="button"
+                role="radio"
+                aria-checked={checked}
+                aria-label={label}
+                title={label}
+                onClick={() => !checked && save({ avatarFrame: frame })}
+                className={cn(
+                  'grid size-11 cursor-pointer place-items-center rounded-full border-2 transition-colors duration-100',
+                  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid',
+                  checked ? 'border-foreground' : 'border-transparent hover:border-border-strong',
+                )}
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'size-7 rounded-full',
+                    frame
+                      ? cn(FRAME_SWATCH[frame], 'ring-1 ring-border')
+                      : 'border-2 border-dashed border-border-strong',
+                  )}
+                />
+              </button>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }

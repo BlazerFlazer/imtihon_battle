@@ -107,7 +107,8 @@ export async function grantBadges(
       ON CONFLICT DO NOTHING`;
     awarded += await grantYuzlik(tx, userId, now);
   }
-  await grantTitles(tx, userId, now, checks);
+  // Titles count too: the client asks for both celebrations on the same signal.
+  awarded += await grantTitles(tx, userId, now, checks);
   return awarded;
 }
 

@@ -630,7 +630,7 @@ model Reward {
 }
 
 /// Titles earned by real activity. Names and descriptions live in the translations
-/// (profile.titles.<code>); the conditions are in lib/progress/titles.ts.
+/// (common.titles.<code>); the conditions are in lib/progress/titles.ts.
 model Title {
   code      String   @id
   /// How much of the activity the title needs (answers, days).

@@ -168,6 +168,9 @@ export interface MyBattleSummary {
   /** My level after this battle and the XP still needed for the next one. */
   level: number;
   xpToNext: number;
+  /** All my XP now, and whether this battle took me to a new level. */
+  xp: number;
+  leveledUp: boolean;
   /** The surprise after a ranked battle, if one fell to me (shown once). */
   rewards: { id: string; kind: 'BONUS_XP' | 'LUCKY_BADGE'; xp: number; seen: boolean }[];
 }

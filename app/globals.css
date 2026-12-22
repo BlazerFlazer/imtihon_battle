@@ -980,3 +980,29 @@
 main:focus {
   outline: none;
 }
+
+/* A new title's stamp lands: the page jolts once. Only with motion allowed; it moves the body,
+   so fixed layers (the stamp itself) jolt with it. */
+@media (prefers-reduced-motion: no-preference) {
+  .screen-shake body {
+    animation: screen-shake 300ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  }
+}
+@keyframes screen-shake {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  20% {
+    translate: -4px 2px;
+  }
+  40% {
+    translate: 3px -2px;
+  }
+  60% {
+    translate: -2px 1px;
+  }
+  80% {
+    translate: 1px 0;
+  }
+}

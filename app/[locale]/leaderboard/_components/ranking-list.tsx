@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl';
 import { Fire } from '@/components/icons';
 import { AnimatedNumber } from '@/components/ui/animated-number';
 import { Avatar } from '@/components/ui/avatar';
+import { TitleText } from '@/components/title-text';
 import { Badge } from '@/components/ui/badge';
 import type { RankingEntry } from '@/lib/shared/ranking';
 import { cn } from '@/lib/utils';
@@ -35,7 +36,13 @@ export function RankingRow({ entry, isMe }: { entry: RankingEntry; isMe: boolean
       aria-current={isMe ? 'true' : undefined}
     >
       <RankCell rank={entry.rank} />
-      <Avatar name={entry.name} src={entry.photoUrl} size="md" pro={entry.isPro} />
+      <Avatar
+        name={entry.name}
+        src={entry.photoUrl}
+        size="md"
+        pro={entry.isPro}
+        frame={entry.frame}
+      />
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-2 font-semibold">
           <span className="truncate">{entry.name}</span>
@@ -47,7 +54,14 @@ export function RankingRow({ entry, isMe }: { entry: RankingEntry; isMe: boolean
           ) : null}
         </p>
         <p className="flex items-center gap-4 text-sm text-ink-soft">
-          <span>{t('levelN', { level: entry.level })}</span>
+          {entry.title ? (
+            <TitleText
+              code={entry.title.code}
+              subject={entry.title.subject}
+              className="min-w-0 truncate font-semibold text-foreground"
+            />
+          ) : null}
+          <span className="shrink-0">{t('levelN', { level: entry.level })}</span>
           {entry.streak > 0 ? (
             <span
               className="flex items-center gap-1"

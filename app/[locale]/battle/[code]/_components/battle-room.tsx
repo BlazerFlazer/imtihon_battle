@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Link, useRouter } from '@/i18n/navigation';
 import { BadgeCelebration } from '@/components/badge-celebration';
+import { Moments } from '@/components/moments/moments';
 import { Eye, ProjectorScreen } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -134,7 +135,12 @@ export function BattleRoom({
     >
       {content}
       {/* Mounted once the game is over: the final standings may have earned a badge. */}
-      {phase === 'finished' ? <BadgeCelebration /> : null}
+      {phase === 'finished' ? (
+        <>
+          <BadgeCelebration />
+          <Moments />
+        </>
+      ) : null}
     </BattleFrame>
   );
 }

@@ -125,7 +125,48 @@
       "saved": "Thanks, your rating is saved",
       "failed": "Could not save the rating."
     },
-    "streakLabel": "Streak: {count, plural, one {# day} other {# days}}"
+    "streakLabel": "Streak: {count, plural, one {# day} other {# days}}",
+    "titles": {
+      "STREAK_7": "7 days straight",
+      "STREAK_30": "30 days straight",
+      "STREAK_100": "100 days straight",
+      "SUBJECT_WARRIOR": "{subject} warrior",
+      "QUICK": "Quick",
+      "NIGHT_OWL": "Night owl"
+    },
+    "titleHints": {
+      "STREAK_7": "Days in a row: {count}",
+      "SUBJECT_WARRIOR": "Correct answers in {subject}: {count}",
+      "QUICK": "Correct battle answers under 3 seconds: {count}",
+      "NIGHT_OWL": "Answers at night, 23:00 to 05:00: {count}",
+      "STREAK_30": "Days in a row: {count}",
+      "STREAK_100": "Days in a row: {count}"
+    },
+    "moments": {
+      "newTitle": "New title",
+      "showTitle": "Show under my name",
+      "titleShown": "The title is shown under your name",
+      "ok": "Great",
+      "milestoneDays": "{count, plural, one {# day} other {# days}} in a row",
+      "milestoneNote": "Your Mashʼal now burns in a new shape.",
+      "continue": "Continue",
+      "giftTitle": "A gift for you",
+      "giftLead": "For your first test. No strings attached.",
+      "giftOpen": "Open",
+      "giftTap": "Tap the envelope",
+      "giftCard": "{days, plural, one {# day} other {# days}} of PRO. For you",
+      "giftUntil": "PRO is on until {date}. No payment, nothing renews.",
+      "giftThanks": "Thanks",
+      "giftLater": "Later",
+      "giftFailed": "Could not open the gift. Try again later.",
+      "levelUp": "+1 level",
+      "levelLabel": "Level",
+      "levelReached": "You reached level {level}",
+      "levelLeft": "{xp} XP to the next",
+      "close": "Close",
+      "identity": "You are someone who studies every day",
+      "saveFailed": "Could not save. Try again."
+    }
   },
   "errors": {
     "BAD_REQUEST": "The request is malformed.",
@@ -166,7 +207,8 @@
     "COPY_FAILED": "Couldn’t copy. Select the text by hand.",
     "LOGIN_FAILED": "Couldn’t sign in.",
     "NOT_ANSWERED": "Answer the question first.",
-    "TITLE_NOT_OWNED": "You have not earned this title yet."
+    "TITLE_NOT_OWNED": "You have not earned this title yet.",
+    "GIFT_NOT_AVAILABLE": "The gift is already opened or not available yet."
   },
   "landing": {
     "metaTitle": "Imtihon Battle: prepare for DTM and IELTS with friends",
@@ -842,7 +884,18 @@
     "setGoal": "Daily goal",
     "setGoalValue": "{count, plural, one {# question} other {# questions}}",
     "saved": "Saved",
-    "saveFailed": "Could not save."
+    "saveFailed": "Could not save.",
+    "titlesHeading": "Titles",
+    "titlesEmpty": "No titles yet. They come for streaks, quick answers and activity in a subject.",
+    "setTitle": "Title under your name",
+    "setTitleHint": "Only titles you have earned.",
+    "titleNone": "Do not show",
+    "setFrame": "Avatar frame",
+    "frameNone": "No frame",
+    "frame_forest": "Forest",
+    "frame_lime": "Lime",
+    "frame_fuchsia": "Fuchsia",
+    "frame_ink": "Ink"
   },
   "pro": {
     "metaTitle": "PRO subscription",

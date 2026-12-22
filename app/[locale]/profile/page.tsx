@@ -17,7 +17,12 @@ import {
   AUTHOR_TELEGRAM_USERNAME,
   WEAK_TOPIC_ACCURACY_THRESHOLD,
   WEAK_TOPIC_MIN_ANSWERS,
+  AVATAR_FRAMES,
+  STREAK_MILESTONES,
+  type AvatarFrame,
 } from '@/lib/shared/constants';
+import { listTitles } from '@/lib/progress/titles';
+import { titleKey, type TitleView } from '@/lib/shared/titles';
 import { WebOnly } from '@/lib/tma/mini-app';
 import { getBattleHistory, getProfileOverview, getTestHistory } from '@/lib/profile/stats';
 import { formatDay, formatNumber, tashkentDateKey } from '@/lib/shared/format';
@@ -45,10 +50,11 @@ export default async function ProfilePage() {
   const user = await getCurrentUser();
   if (!user) return redirectTo('/login?next=/profile');
 
-  const [overview, tests, battles] = await Promise.all([
+  const [overview, tests, battles, titles] = await Promise.all([
     getProfileOverview(user),
     getTestHistory(user.id, undefined),
     getBattleHistory(user.id, undefined),
+    listTitles(user.id),
   ]);
   const locale = await getLocale();
   const t = await getTranslations('profile');
@@ -58,6 +64,16 @@ export default async function ProfilePage() {
   const me = overview.user;
   const name = [me.firstName, me.lastName].filter(Boolean).join(' ');
   const earned = overview.badges.filter((badge) => badge.awardedAt).length;
+  const titleName = (title: TitleView) =>
+    tc(`titles.${title.code}`, {
+      subject: title.subjectTitle ? localize(title.subjectTitle, locale) : '',
+    });
+  const shownTitle = titles.find(
+    (title) => titleKey(title.code, title.subjectId) === user.titleCode,
+  );
+  const frame = (AVATAR_FRAMES as readonly string[]).includes(user.avatarFrame ?? '')
+    ? (user.avatarFrame as AvatarFrame)
+    : null;
 
   const tiles = [
     { label: t('answered'), value: formatNumber(totals.answered, locale) },
@@ -76,12 +92,21 @@ export default async function ProfilePage() {
   return (
     <AppShell>
       <header className="flex flex-col gap-6 sm:flex-row sm:items-center">
-        <Avatar name={name} src={me.photoUrl} size="xl" pro={me.isPro} />
+        <Avatar name={name} src={me.photoUrl} size="xl" pro={me.isPro} frame={frame} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="title text-[2.5rem] break-words sm:text-4xl">{name}</h1>
             {me.isPro ? <Badge variant="pro">PRO</Badge> : null}
           </div>
+          {shownTitle ? (
+            <p className="mt-1 flex items-center gap-2 title text-xl">
+              <span aria-hidden="true" className="size-2.5 shrink-0 bg-lime" />
+              {titleName(shownTitle)}
+            </p>
+          ) : null}
+          {me.streak >= STREAK_MILESTONES[0] ? (
+            <p className="mt-1 font-semibold">{tc('moments.identity')}</p>
+          ) : null}
           <p className="mt-1 text-ink-soft">
             {me.username ? `@${me.username}, ` : ''}
             {t('memberSince', { date: formatDay(me.memberSince, locale) })}
@@ -273,6 +298,36 @@ export default async function ProfilePage() {
         </ul>
       </Panel>
 
+      <Panel
+        title={t('titlesHeading')}
+        action={<span className="data text-ink-soft">{titles.length}</span>}
+        className="mt-12"
+      >
+        {titles.length ? (
+          <ul className="mt-4 border-t border-border">
+            {titles.map((title) => (
+              <li
+                key={titleKey(title.code, title.subjectId)}
+                className="flex flex-col gap-1 border-b border-border py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
+              >
+                <span className="title text-xl">{titleName(title)}</span>
+                <span className="flex gap-4 text-sm text-ink-soft">
+                  <span>
+                    {tc(`titleHints.${title.code}`, {
+                      count: title.threshold,
+                      subject: title.subjectTitle ? localize(title.subjectTitle, locale) : '',
+                    })}
+                  </span>
+                  <span className="shrink-0 data">{formatDay(title.awardedAt, locale)}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-4 text-ink-soft">{t('titlesEmpty')}</p>
+        )}
+      </Panel>
+
       <Panel title={t('history')} className="mt-12">
         <div className="mt-4">
           <ClientMessages namespaces={['profile']}>
@@ -298,7 +353,13 @@ export default async function ProfilePage() {
 
       <Panel title={t('settings')} className="mt-12">
         <ClientMessages namespaces={['profile', 'dashboard']}>
-          <SettingsPanel initial={settingsView(user)} />
+          <SettingsPanel
+            initial={settingsView(user)}
+            titles={titles.map((title) => ({
+              key: titleKey(title.code, title.subjectId),
+              name: titleName(title),
+            }))}
+          />
         </ClientMessages>
       </Panel>
 

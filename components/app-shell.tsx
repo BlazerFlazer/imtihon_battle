@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { BottomNav, SidebarNav } from '@/components/app-nav';
 import { BadgeCelebration } from '@/components/badge-celebration';
+import { Moments } from '@/components/moments/moments';
 import { PresencePing } from '@/components/presence-ping';
 import { ThemeSync } from '@/components/theme-sync';
 import { getCurrentUser } from '@/lib/auth/session';
@@ -50,6 +51,7 @@ export async function AppShell({
       </div>
       <BottomNav />
       <BadgeCelebration />
+      {user ? <Moments /> : null}
       {user ? (
         <>
           <PresencePing />
