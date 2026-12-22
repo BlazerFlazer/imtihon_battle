@@ -213,9 +213,9 @@
   },
   "landing": {
     "metaTitle": "Imtihon Battle: DTM va IELTSga doʻstlar bilan tayyorgarlik",
-    "metaDescription": "Mavzuli testlar, har javobga izoh, zaif mavzular, 15 soniyalik battlelar va haftalik reyting. Saytda va Telegram Mini Appʼda.",
+    "metaDescription": "Mavzuli testlar, har javobga izoh, zaif mavzular, tezlik battlelari va haftalik reyting. Saytda va Telegram Mini Appʼda.",
     "heroTitle": "Imtihonga doʻstlar bilan tayyorlaning",
-    "heroText": "DTM va IELTS boʻyicha mavzuli testlar, har javobga izoh va 15 soniyalik battlelar. Saytda va Telegram ichida ishlaydi.",
+    "heroText": "DTM va IELTS boʻyicha mavzuli testlar, har javobga izoh va tezlik battlelari. Saytda va Telegram ichida ishlaydi.",
     "ctaStart": "{count} ta savolni bepul yechish",
     "openTelegram": "Telegramda ochish",
     "stats": {
@@ -246,14 +246,14 @@
         },
         "battle": {
           "title": "Doʻstlarni battlega chaqirasiz",
-          "text": "6 xonali kod bilan kirishadi. Har savolga 15 soniya, natijalar haftalik reytingga qoʻshiladi."
+          "text": "6 xonali kod bilan kirishadi. Har savolga 10 dan 30 soniyagacha, vaqtni xonani ochgan kishi tanlaydi. Natijalar haftalik reytingga qoʻshiladi."
         }
       }
     },
     "battle": {
       "title": "Battle",
       "text": "Hamma bir vaqtda bitta savolni koʻradi. Toʻgʻri javob {base} ball beradi, tezlik uchun yana {bonus} ballgacha qoʻshiladi. Sinfda natijalarni proyektorga chiqarish mumkin.",
-      "seconds": "soniya har savolga",
+      "seconds": "soniya har savolga, odatda",
       "today": "{count, plural, =0 {Bugun hali battle boshlanmadi} other {Bugun # ta battle boshlandi}}",
       "create": "Battle yaratish",
       "rankingTitle": "Bu hafta",
@@ -323,7 +323,7 @@
       },
       "battle": {
         "q": "Battle qanday oʻtadi?",
-        "a": "Hamma bir vaqtda bitta savolni koʻradi, javobga 15 soniya beriladi. Tez va toʻgʻri javob koʻproq ball beradi. Sinfda katta ekranga «Proyektor» rejimini chiqarish mumkin."
+        "a": "Hamma bir vaqtda bitta savolni koʻradi, javobga 10 dan 30 soniyagacha beriladi (odatda 15). Tez va toʻgʻri javob koʻproq ball beradi. Sinfda katta ekranga «Proyektor» rejimini chiqarish mumkin."
       },
       "payment": {
         "q": "PRO uchun qanday toʻlayman?",

@@ -213,9 +213,9 @@
   },
   "landing": {
     "metaTitle": "Imtihon Battle: prepare for DTM and IELTS with friends",
-    "metaDescription": "Topic tests, an explanation for every answer, weak topics, 15-second battles and a weekly ranking. On the website and in the Telegram Mini App.",
+    "metaDescription": "Topic tests, an explanation for every answer, weak topics, speed battles and a weekly ranking. On the website and in the Telegram Mini App.",
     "heroTitle": "Prepare for exams with your friends",
-    "heroText": "DTM and IELTS topic tests, an explanation for every answer and 15-second battles. Works on the website and inside Telegram.",
+    "heroText": "DTM and IELTS topic tests, an explanation for every answer and speed battles. Works on the website and inside Telegram.",
     "ctaStart": "Solve {count} questions free",
     "openTelegram": "Open in Telegram",
     "stats": {
@@ -246,14 +246,14 @@
         },
         "battle": {
           "title": "Invite friends to a battle",
-          "text": "They join with a 6-digit code. 15 seconds per question, results count for the weekly ranking."
+          "text": "They join with a 6-digit code. 10 to 30 seconds per question, chosen by whoever made the room. Results count for the weekly ranking."
         }
       }
     },
     "battle": {
       "title": "Battle",
       "text": "Everyone sees the same question at the same time. A right answer gives {base} points, speed adds up to {bonus} more. In class, the results can go up on a projector.",
-      "seconds": "seconds per question",
+      "seconds": "seconds per question by default",
       "today": "{count, plural, =0 {No battles started today yet} one {# battle started today} other {# battles started today}}",
       "create": "Create a battle",
       "rankingTitle": "This week",
@@ -323,7 +323,7 @@
       },
       "battle": {
         "q": "How does a battle work?",
-        "a": "Everyone sees the same question at once and has 15 seconds to answer. Fast right answers score more. In class, you can put the Projector view on a big screen."
+        "a": "Everyone sees the same question at once and has 10 to 30 seconds to answer (15 by default). Fast right answers score more. In class, you can put the Projector view on a big screen."
       },
       "payment": {
         "q": "How do I pay for PRO?",

@@ -223,7 +223,7 @@ export default async function HomePage() {
               </Link>
             </div>
           </div>
-          {/* The 15 seconds, set large on the lime end of the gradient. */}
+          {/* The default seconds per question, set large on the lime end of the gradient. */}
           <div className={cn(container, 'flex items-end gap-4 pt-16 pb-6 text-forest')}>
             <p className="data text-[8rem] leading-[0.8] font-semibold md:text-[14rem]">
               {seconds}
