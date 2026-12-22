@@ -7,11 +7,11 @@ import { ClientMessages } from '@/components/client-messages';
 import { ArrowRight } from '@/components/icons';
 import { PageHeader } from '@/components/paper/page-header';
 import { getCurrentUser } from '@/lib/auth/session';
-import { listActiveBattles } from '@/lib/battle/engine';
+import { battleQuestionCounts, listActiveBattles } from '@/lib/battle/engine';
 import { getCatalog } from '@/lib/practice/catalog';
 import { formatBattleCode } from '@/lib/shared/battle';
 import { localize } from '@/lib/shared/localized';
-import { CreateBattleForm } from './_components/create-battle-form';
+import { BattleBuilder } from './_components/battle-builder';
 import { JoinByCode } from './_components/join-by-code';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -22,7 +22,11 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function BattleHomePage() {
   const user = await getCurrentUser();
   if (!user) return redirectTo('/login?next=/battle');
-  const [catalog, active] = await Promise.all([getCatalog(), listActiveBattles(user.id)]);
+  const [catalog, active, counts] = await Promise.all([
+    getCatalog(),
+    listActiveBattles(user.id),
+    battleQuestionCounts(),
+  ]);
   const locale = await getLocale();
   const t = await getTranslations('battle');
   const tc = await getTranslations('common');
@@ -35,6 +39,7 @@ export default async function BattleHomePage() {
       topics: subject.topics.map((topic) => ({
         id: topic.id,
         title: localize(topic.title, locale),
+        available: counts.get(topic.id) ?? 0,
       })),
     })),
   }));
@@ -79,7 +84,7 @@ export default async function BattleHomePage() {
       <div className="mt-12 grid gap-12 lg:grid-cols-12 lg:items-start">
         <ClientMessages namespaces={['battle']}>
           <div className="lg:col-span-7">
-            <CreateBattleForm exams={exams} />
+            <BattleBuilder exams={exams} />
           </div>
           <div className="lg:col-span-5">
             <JoinByCode />

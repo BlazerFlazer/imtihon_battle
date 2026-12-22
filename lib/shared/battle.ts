@@ -69,9 +69,13 @@ export interface BattleSnapshot {
   isPlayer: boolean;
   /** Joining is possible (lobby or running, not full, not finished). */
   joinable: boolean;
+  /** The room's own name, if the host gave it one. */
+  title: string | null;
   subjectTitle: LocalizedText;
   topicTitle: LocalizedText | null;
   questionCount: number;
+  /** Time per question in this room. */
+  questionTimeMs: number;
   currentIndex: number;
   players: BattlePlayerView[];
   question: BattleQuestionView | null;

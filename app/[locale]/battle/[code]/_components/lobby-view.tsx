@@ -13,7 +13,7 @@ import {
   type BattleSnapshot,
   type QrMatrix,
 } from '@/lib/shared/battle';
-import { BATTLE_MAX_PLAYERS, BATTLE_QUESTION_TIME_MS, type Locale } from '@/lib/shared/constants';
+import { BATTLE_MAX_PLAYERS, type Locale } from '@/lib/shared/constants';
 import { localize } from '@/lib/shared/localized';
 import { cn } from '@/lib/utils';
 import { QrCode } from '../../_components/qr-code';
@@ -83,13 +83,18 @@ export function LobbyView({
           <p className="mt-2 data text-[3.5rem] leading-none font-semibold tracking-wider text-lime min-[400px]:text-[4.5rem] sm:text-[5.5rem]">
             <ScrambleText text={formatBattleCode(snapshot.code)} />
           </p>
-          <p className="mt-6 text-lg font-semibold">
+          {snapshot.title ? (
+            <h2 className="mt-6 title text-3xl text-balance break-words">{snapshot.title}</h2>
+          ) : null}
+          <p
+            className={snapshot.title ? 'mt-1 text-lg font-semibold' : 'mt-6 text-lg font-semibold'}
+          >
             {localize(snapshot.subjectTitle, locale)}, {topic}
           </p>
           <p className="text-ink-soft">
             {t('perQuestion', {
               questions: tc('questionsN', { count: snapshot.questionCount }),
-              seconds: BATTLE_QUESTION_TIME_MS / 1000,
+              seconds: snapshot.questionTimeMs / 1000,
             })}
           </p>
           <div className="mt-6 flex flex-wrap gap-2">

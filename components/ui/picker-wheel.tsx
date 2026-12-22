@@ -113,10 +113,19 @@ export function PickerWheel({
     if (!drag.current || !scroller.current) return;
     scroller.current.scrollTop = drag.current.top - (event.clientY - drag.current.y);
   };
-  const onPointerUp = () => {
-    if (!drag.current || !scroller.current) return;
+  const onPointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    const node = scroller.current;
+    if (!drag.current || !node) return;
+    const moved = Math.abs(event.clientY - drag.current.y);
     drag.current = null;
-    scrollToIndex(Math.round(scroller.current.scrollTop / ITEM), true);
+    if (moved < 4) {
+      // A click, not a drag: the pointer capture keeps it from the row, so find the row here.
+      const middle = node.getBoundingClientRect().top + PAD + ITEM / 2;
+      const index = activeRef.current + Math.round((event.clientY - middle) / ITEM);
+      scrollToIndex(Math.min(values.length - 1, Math.max(0, index)), true);
+      return;
+    }
+    scrollToIndex(Math.round(node.scrollTop / ITEM), true);
   };
 
   const step = (by: number) => {

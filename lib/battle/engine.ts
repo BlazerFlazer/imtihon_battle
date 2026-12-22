@@ -14,6 +14,7 @@ import {
   BATTLE_MIN_QUESTIONS,
   BATTLE_QUESTION_LEAD_MS,
   BATTLE_QUESTION_TIME_MS,
+  BATTLE_TITLE_MAX_LENGTH,
   BATTLE_RANKED_MIN_PLAYERS,
   BATTLE_REVEAL_MS,
   BATTLE_START_LEAD_MS,
@@ -73,6 +74,19 @@ function eligibleQuestions(subjectId: string, topicId: string | null): Prisma.Qu
     isPremium: false,
     topic: { isPublished: true, subjectId, ...(topicId ? { id: topicId } : {}) },
   };
+}
+
+/**
+ * How many questions a battle can draw from each topic (published, not PRO-only). The builder
+ * caps its question count with these, so the preview never promises more than there is.
+ */
+export async function battleQuestionCounts(): Promise<Map<string, number>> {
+  const rows = await db.question.groupBy({
+    by: ['topicId'],
+    where: { isPublished: true, isPremium: false, topic: { isPublished: true } },
+    _count: { _all: true },
+  });
+  return new Map(rows.map((row) => [row.topicId, row._count._all]));
 }
 
 function isUniqueViolation(error: unknown): boolean {
@@ -231,9 +245,11 @@ export async function getBattleSnapshot(user: User, code: string): Promise<Battl
     isHost: battle.hostId === user.id,
     isPlayer: me !== undefined,
     joinable: open && !me && battle.players.length < BATTLE_MAX_PLAYERS,
+    title: battle.title,
     subjectTitle: battle.subject.title as LocalizedText,
     topicTitle: (battle.topic?.title as LocalizedText | undefined) ?? null,
     questionCount: battle.questionCount,
+    questionTimeMs: battle.questionTimeMs,
     currentIndex: battle.currentIndex,
     players: battle.players.map((player) => toPlayerView(player, battle.hostId)),
     question,
@@ -254,6 +270,10 @@ export interface CreateBattleInput {
   topicId: string | null;
   questionCount: number;
   hostPlays: boolean;
+  /** The room's own name ("11-B: kvadrat tenglamalar"); null for none. */
+  title?: string | null;
+  /** Seconds per question, BATTLE_MIN..MAX_SECONDS_PER_QUESTION. */
+  questionSeconds?: number;
 }
 
 const MAX_OPEN_LOBBIES = 3;
@@ -282,6 +302,8 @@ export async function createBattle(user: User, input: CreateBattleInput): Promis
     subjectId: subject.id,
     topicId: input.topicId,
     questionCount: Math.min(input.questionCount, available),
+    title: cleanBattleTitle(input.title),
+    questionTimeMs: (input.questionSeconds ?? BATTLE_QUESTION_TIME_MS / 1000) * 1000,
     ...(input.hostPlays ? { players: { create: { userId: user.id } } } : {}),
   });
 }
@@ -437,12 +459,23 @@ async function answeredBy(battleId: string, index: number): Promise<string[]> {
   return rows.map((row) => row.userId);
 }
 
-function questionWindow(now: Date, lead: number = BATTLE_QUESTION_LEAD_MS) {
+/** One question's window: it opens after the lead and runs for the room's own time. */
+function questionWindow(now: Date, limitMs: number, lead: number = BATTLE_QUESTION_LEAD_MS) {
   const startsAt = new Date(now.getTime() + lead);
   return {
     questionStartedAt: startsAt,
-    deadline: new Date(startsAt.getTime() + BATTLE_QUESTION_TIME_MS),
+    deadline: new Date(startsAt.getTime() + limitMs),
   };
+}
+
+/** A room name as typed, with runs of spaces and control characters squeezed out. */
+function cleanBattleTitle(title: string | null | undefined): string | null {
+  const clean = (title ?? '')
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, BATTLE_TITLE_MAX_LENGTH);
+  return clean || null;
 }
 
 async function announceQuestion(code: string): Promise<void> {
@@ -465,6 +498,7 @@ export async function startBattle(user: User, code: string): Promise<void> {
       topicId: true,
       questionCount: true,
       questionIds: true,
+      questionTimeMs: true,
       _count: { select: { players: true } },
     },
   });
@@ -498,7 +532,7 @@ export async function startBattle(user: User, code: string): Promise<void> {
       currentIndex: 0,
       revealedIndex: -1,
       // The first question waits longer: "3, 2, 1, BOSHLA!" on every screen.
-      ...questionWindow(now, BATTLE_START_LEAD_MS),
+      ...questionWindow(now, battle.questionTimeMs, BATTLE_START_LEAD_MS),
     },
   });
   if (started.count > 0) await announceQuestion(code);
@@ -561,7 +595,9 @@ export async function submitBattleAnswer(
     const run = comboRun(new Set(before.map((row) => row.questionIndex)), input.index - 1) + 1;
     multiplier = comboMultiplier(run);
   }
-  const points = battlePoints(isCorrect, timeMs) * multiplier;
+  // The speed bonus falls to zero at this room's own deadline.
+  const limitMs = battle.deadline.getTime() - battle.questionStartedAt.getTime();
+  const points = battlePoints(isCorrect, timeMs, limitMs) * multiplier;
 
   try {
     await db.$transaction(async (tx) => {
@@ -740,6 +776,7 @@ export async function advanceBattle(
       revealedAt: true,
       deadline: true,
       questionIds: true,
+      questionTimeMs: true,
       _count: { select: { players: true } },
     },
   });
@@ -776,7 +813,7 @@ export async function advanceBattle(
   }
   const moved = await db.battle.updateMany({
     where: { id: battle.id, status: 'IN_PROGRESS', currentIndex: index, revealedIndex: index },
-    data: { currentIndex: index + 1, ...questionWindow(new Date()) },
+    data: { currentIndex: index + 1, ...questionWindow(new Date(), battle.questionTimeMs) },
   });
   if (moved.count > 0) await announceQuestion(code);
 }
